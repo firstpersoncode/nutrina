@@ -4,6 +4,7 @@ import { idr } from "../lib/format";
 
 export interface ProductCardData {
   id: string;
+  code: string | null;
   title: string;
   price: number;
   pictures: string[];
@@ -14,7 +15,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   const img = product.pictures[0];
   return (
     <Link
-      href={`/products/${product.id}`}
+      href={`/products/${product.code ?? product.id}`}
       className="group block overflow-hidden rounded-lg border bg-white transition hover:shadow-md"
     >
       <div className="relative aspect-square bg-gray-100">

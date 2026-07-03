@@ -35,8 +35,8 @@ export function RefundManager() {
       key: "orderId",
       header: "Order",
       render: (r) => (
-        <Link href={`/admin/orders/${r.orderId}`} className="font-mono text-xs text-brand-dark hover:underline">
-          {r.orderId.slice(0, 8)}
+        <Link href={`/admin/orders/${r.orderCode ?? r.orderId}`} className="font-mono text-xs text-brand-dark hover:underline">
+          {r.orderCode ?? r.orderId.slice(0, 8)}
         </Link>
       ),
     },
@@ -77,14 +77,14 @@ export function RefundManager() {
         emptyMessage="No refunds found."
         actions={(r) => (
           <div className="flex justify-end gap-3">
-            <button onClick={() => setViewingId(r.id)} className="text-sm text-gray-600 hover:underline">View</button>
+            <button onClick={() => setViewingId(r.code ?? r.id)} className="text-sm text-gray-600 hover:underline">View</button>
             {r.status !== "cancelled" && r.status !== "finished" && (
               <>
-                <button onClick={() => finishMut.mutate(r.id)} className="text-sm text-green-600 hover:underline">
+                <button onClick={() => finishMut.mutate(r.code ?? r.id)} className="text-sm text-green-600 hover:underline">
                   Finish
                 </button>
                 <button
-                  onClick={() => { if (confirm("Cancel refund?")) cancelMut.mutate(r.id); }}
+                  onClick={() => { if (confirm("Cancel refund?")) cancelMut.mutate(r.code ?? r.id); }}
                   className="text-sm text-red-600 hover:underline"
                 >
                   Cancel

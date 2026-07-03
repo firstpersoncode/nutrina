@@ -31,16 +31,16 @@ export default async function ProductDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
-  const product = await getPublicProduct(id);
+  const { id: code } = await params;
+  const product = await getPublicProduct(code);
   if (!product) notFound();
 
   const [promos, related] = await Promise.all([
-    promosForProduct(id),
+    promosForProduct(product.id),
     relatedProducts(product.relatedProducts),
   ]);
 
-  const productUrl = `${env.appUrl()}/products/${product.id}`;
+  const productUrl = `${env.appUrl()}/products/${product.code ?? product.id}`;
   const waHref = adminWaLink(
     env.adminWhatsapp(),
     orderInquiryMessage(product, productUrl),

@@ -14,3 +14,5 @@ export const productCode = () => genCode("PD");
 export const orderCode = () => genCode("O");
 export const invoiceCode = () => genCode("IV");
 export const refundCode = () => genCode("RF");
+export const deliveryCode = () => genCode("DL");
+export const fulfillmentCode = () => genCode("FF");

@@ -18,7 +18,7 @@ export async function POST(_req: NextRequest, { params }: Ctx) {
       .set({ status: "finished", finishedAt: new Date(), finishedBy: admin.sub })
       .where(
         and(
-          eq(deliveries.id, id),
+          eq(deliveries.code, id),
           isNotNull(deliveries.deliveredAt),
           notInArray(deliveries.status, ["cancelled", "finished"]),
         ),

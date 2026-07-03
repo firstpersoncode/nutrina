@@ -10,3 +10,5 @@ export function genCode(prefix: string): string {
 }
 
 export const productCode = () => genCode("PD");
+export const deliveryCode = () => genCode("DL");
+export const fulfillmentCode = () => genCode("FF");

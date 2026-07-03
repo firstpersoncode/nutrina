@@ -25,7 +25,7 @@ export async function POST(_req: NextRequest, { params }: Ctx) {
       })
       .where(
         and(
-          eq(refunds.id, id),
+          eq(refunds.code, id),
           notInArray(refunds.status, ["cancelled", "finished"]),
         ),
       )

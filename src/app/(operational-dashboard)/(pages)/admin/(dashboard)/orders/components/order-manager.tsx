@@ -26,7 +26,7 @@ export function OrderManager() {
       key: "id",
       header: "Order",
       render: (o) => (
-        <Link href={`/admin/orders/${o.id}`} className="font-mono text-xs text-brand-dark hover:underline">
+        <Link href={`/admin/orders/${o.code ?? o.id}`} className="font-mono text-xs text-brand-dark hover:underline">
           {o.code ?? o.id.slice(0, 8)}
         </Link>
       ),
@@ -81,13 +81,13 @@ export function OrderManager() {
         emptyMessage="No orders found."
         actions={(o) => (
           <div className="flex justify-end gap-3">
-            <Link href={`/admin/orders/${o.id}`} className="text-sm text-brand-dark hover:underline">
+            <Link href={`/admin/orders/${o.code ?? o.id}`} className="text-sm text-brand-dark hover:underline">
               View
             </Link>
             {o.status !== "cancelled" && (
               <button
                 onClick={() => {
-                  if (confirm("Cancel this order?")) cancelMut.mutate(o.id);
+                  if (confirm("Cancel this order?")) cancelMut.mutate(o.code ?? o.id);
                 }}
                 className="text-sm text-red-600 hover:underline"
               >

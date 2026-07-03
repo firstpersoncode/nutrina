@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { fulfillments, payments } from "@/db/schema";
 import { requireAdmin } from "@/app/(operational-dashboard)/lib/auth";
 import { errorResponse, handle, ok } from "@/app/(operational-dashboard)/lib/http";
+import { fulfillmentCode } from "@/app/(operational-dashboard)/lib/code";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -18,7 +19,7 @@ export async function POST(_req: NextRequest, { params }: Ctx) {
       const [paid] = await tx
         .update(payments)
         .set({ status: "paid", paidAt: new Date() })
-        .where(and(eq(payments.id, id), eq(payments.status, "pending")))
+        .where(and(eq(payments.code, id), eq(payments.status, "pending")))
         .returning();
       if (!paid) return null;
 
@@ -29,7 +30,7 @@ export async function POST(_req: NextRequest, { params }: Ctx) {
         .where(eq(fulfillments.orderId, paid.orderId))
         .limit(1);
       if (existing.length === 0) {
-        await tx.insert(fulfillments).values({ orderId: paid.orderId, status: "active" });
+        await tx.insert(fulfillments).values({ code: fulfillmentCode(), orderId: paid.orderId, status: "active" });
       }
       return paid;
     });

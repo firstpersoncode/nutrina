@@ -129,7 +129,7 @@ export function ProductManager({ canDelete }: { canDelete: boolean }) {
             {canDelete && (
               <button
                 onClick={() => {
-                  if (confirm(`Delete ${p.title}?`)) deleteMut.mutate(p.id);
+                  if (confirm(`Delete ${p.title}?`)) deleteMut.mutate(p.code ?? p.id);
                 }}
                 className="text-sm text-red-600 hover:underline"
               >
@@ -147,7 +147,7 @@ export function ProductManager({ canDelete }: { canDelete: boolean }) {
 }
 
 function EditProduct({ product, onDone }: { product: ProductRow; onDone: () => void }) {
-  const updateMut = useUpdateProduct(product.id);
+  const updateMut = useUpdateProduct(product.code ?? product.id);
   return (
     <ProductForm
       initial={product}

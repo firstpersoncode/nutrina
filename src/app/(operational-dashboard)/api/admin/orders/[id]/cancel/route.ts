@@ -20,7 +20,7 @@ export async function POST(_req: NextRequest, { params }: Ctx) {
         cancelledAt: new Date(),
         cancelledBy: admin.sub,
       })
-      .where(and(eq(orders.id, id), ne(orders.status, "cancelled")))
+      .where(and(eq(orders.code, id), ne(orders.status, "cancelled")))
       .returning();
 
     if (!row) {

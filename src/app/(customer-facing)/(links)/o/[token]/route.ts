@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { products } from "@/db/schema";
 import { verifyOrderLink } from "@/app/(customer-facing)/lib/order-link";
 import { setCustomerCookie } from "@/app/(customer-facing)/lib/customer-session";
 import { env } from "@/app/(customer-facing)/lib/env";
@@ -17,7 +20,16 @@ export async function GET(
   }
 
   await setCustomerCookie(link.customerId);
+
+  // Redirect using the product's user-facing code (never the uuid).
+  const [product] = await db
+    .select({ code: products.code })
+    .from(products)
+    .where(eq(products.id, link.productId))
+    .limit(1);
+  const productParam = product?.code ?? link.productId;
+
   return NextResponse.redirect(
-    new URL(`/order?product=${link.productId}`, env.appUrl()),
+    new URL(`/order?product=${productParam}`, env.appUrl()),
   );
 }

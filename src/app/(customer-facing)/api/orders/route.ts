@@ -104,6 +104,6 @@ export async function POST(req: NextRequest) {
       return o;
     });
 
-    return created({ orderId: order.id });
+    return created({ orderCode: order.code });
   });
 }

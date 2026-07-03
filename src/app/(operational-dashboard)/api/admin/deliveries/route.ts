@@ -7,6 +7,7 @@ import { created, errorResponse, handle, ok, parseListParams } from "@/app/(oper
 import { listDeliveries } from "./services/server";
 import { canCreateDeliveryOnDay } from "./lib/delivery-rules";
 import { deliveryCreateSchema } from "./lib/schema";
+import { deliveryCode } from "@/app/(operational-dashboard)/lib/code";
 
 // GET /api/admin/deliveries — level 2, default closest-time sort
 export async function GET(req: NextRequest) {
@@ -31,7 +32,7 @@ export async function POST(req: NextRequest) {
     const body = deliveryCreateSchema.parse(await req.json());
 
     const order = await db.query.orders.findFirst({
-      where: eq(orders.id, body.orderId),
+      where: eq(orders.code, body.orderCode),
     });
     if (!order) return errorResponse("Order not found", 404);
     if (order.status === "cancelled") {
@@ -49,7 +50,7 @@ export async function POST(req: NextRequest) {
     const existing = await db
       .select({ status: deliveries.status, scheduledAt: deliveries.scheduledAt })
       .from(deliveries)
-      .where(eq(deliveries.orderId, body.orderId));
+      .where(eq(deliveries.orderId, order.id));
 
     if (!canCreateDeliveryOnDay(existing, body.scheduledAt)) {
       return errorResponse(
@@ -61,7 +62,8 @@ export async function POST(req: NextRequest) {
     const [row] = await db
       .insert(deliveries)
       .values({
-        orderId: body.orderId,
+        code: deliveryCode(),
+        orderId: order.id,
         deliveryAddress: body.deliveryAddress,
         lat: body.lat,
         lng: body.lng,

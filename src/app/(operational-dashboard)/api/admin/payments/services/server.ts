@@ -25,6 +25,7 @@ export interface PaymentListRow {
   id: string;
   code: string | null;
   orderId: string;
+  orderCode: string | null;
   status: string;
   method: string | null;
   total: number;
@@ -49,6 +50,7 @@ export async function listPayments(
       id: payments.id,
       code: payments.code,
       orderId: payments.orderId,
+      orderCode: orders.code,
       status: payments.status,
       method: payments.method,
       total: payments.total,
@@ -75,7 +77,7 @@ export async function listPayments(
 
 export async function getPayment(id: string) {
   return db.query.payments.findFirst({
-    where: eq(payments.id, id),
+    where: eq(payments.code, id),
     with: { order: { with: { customer: true } } },
   });
 }

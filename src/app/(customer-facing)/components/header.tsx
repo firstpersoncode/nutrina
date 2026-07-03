@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 interface DropdownItem {
-  id: string;
   title: string;
+  href: string;
 }
 
 export function Header({
@@ -35,14 +35,14 @@ export function Header({
             href="/products"
             open={open === "products"}
             onToggle={() => setOpen(open === "products" ? null : "products")}
-            items={featuredProducts.map((p) => ({ label: p.title, href: `/products/${p.id}` }))}
+            items={featuredProducts.map((p) => ({ label: p.title, href: p.href }))}
           />
           <Dropdown
             label="Promo"
             href="/promo"
             open={open === "promo"}
             onToggle={() => setOpen(open === "promo" ? null : "promo")}
-            items={featuredPromos.map((p) => ({ label: p.title, href: `/promo/${p.id}` }))}
+            items={featuredPromos.map((p) => ({ label: p.title, href: p.href }))}
           />
 
           <NavLink href="/blog">Blog</NavLink>

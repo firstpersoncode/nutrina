@@ -15,7 +15,7 @@ import {
 import type { DeliveryListRow } from "./server";
 
 export type DeliveryCreateInput = {
-  orderId: string;
+  orderCode: string;
   deliveryAddress: string;
   lat?: number;
   lng?: number;

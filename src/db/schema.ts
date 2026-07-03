@@ -310,6 +310,7 @@ export const deliveries = pgTable(
   "deliveries",
   {
     id: uuid("id").primaryKey().defaultRandom(),
+    code: text("code"), // user-facing DL_xxxxxxxxxx
     orderId: uuid("order_id")
       .notNull()
       .references(() => orders.id, { onDelete: "cascade" }),
@@ -337,6 +338,7 @@ export const deliveries = pgTable(
     statusIdx: index("deliveries_status_idx").on(t.status),
     scheduledIdx: index("deliveries_scheduled_idx").on(t.scheduledAt),
     pickedByIdx: index("deliveries_picked_by_idx").on(t.pickedBy),
+    codeUq: uniqueIndex("deliveries_code_uq").on(t.code),
   }),
 );
 
@@ -410,6 +412,7 @@ export const fulfillments = pgTable(
   "fulfillments",
   {
     id: uuid("id").primaryKey().defaultRandom(),
+    code: text("code"), // user-facing FF_xxxxxxxxxx
     orderId: uuid("order_id")
       .notNull()
       .references(() => orders.id, { onDelete: "cascade" }),
@@ -422,6 +425,7 @@ export const fulfillments = pgTable(
   (t) => ({
     orderIdx: index("fulfillments_order_idx").on(t.orderId),
     statusIdx: index("fulfillments_status_idx").on(t.status),
+    codeUq: uniqueIndex("fulfillments_code_uq").on(t.code),
   }),
 );
 

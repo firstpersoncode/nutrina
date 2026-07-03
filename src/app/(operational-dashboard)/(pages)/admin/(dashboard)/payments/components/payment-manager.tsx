@@ -35,8 +35,8 @@ export function PaymentManager() {
       key: "orderId",
       header: "Order",
       render: (p) => (
-        <Link href={`/admin/orders/${p.orderId}`} className="font-mono text-xs text-brand-dark hover:underline">
-          {p.orderId.slice(0, 8)}
+        <Link href={`/admin/orders/${p.orderCode ?? p.orderId}`} className="font-mono text-xs text-brand-dark hover:underline">
+          {p.orderCode ?? p.orderId.slice(0, 8)}
         </Link>
       ),
     },
@@ -77,14 +77,14 @@ export function PaymentManager() {
         emptyMessage="No payments found."
         actions={(p) => (
           <div className="flex justify-end gap-3">
-            <button onClick={() => setViewingId(p.id)} className="text-sm text-gray-600 hover:underline">View</button>
+            <button onClick={() => setViewingId(p.code ?? p.id)} className="text-sm text-gray-600 hover:underline">View</button>
             {p.status === "pending" && (
-              <button onClick={() => markPaidMut.mutate(p.id)} className="text-sm text-green-600 hover:underline">
+              <button onClick={() => markPaidMut.mutate(p.code ?? p.id)} className="text-sm text-green-600 hover:underline">
                 Mark paid
               </button>
             )}
             {p.status === "paid" && (
-              <button onClick={() => finishMut.mutate(p.id)} className="text-sm text-green-600 hover:underline">
+              <button onClick={() => finishMut.mutate(p.code ?? p.id)} className="text-sm text-green-600 hover:underline">
                 Finish
               </button>
             )}

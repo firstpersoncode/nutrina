@@ -27,8 +27,8 @@ export default async function CustomerFacingLayout({
         <QueryProvider>
           <div className="flex min-h-screen flex-col">
             <Header
-              featuredProducts={content.featuredProducts.map((p) => ({ id: p.id, title: p.title }))}
-              featuredPromos={content.featuredPromos.map((p) => ({ id: p.id, title: p.title }))}
+              featuredProducts={content.featuredProducts.map((p) => ({ title: p.title, href: `/products/${p.code ?? p.id}` }))}
+              featuredPromos={content.featuredPromos.map((p) => ({ title: p.title, href: `/promo/${p.id}` }))}
             />
             <main className="flex-1">{children}</main>
             <Footer />

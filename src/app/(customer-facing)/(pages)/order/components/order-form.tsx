@@ -36,7 +36,7 @@ export function OrderForm({
     setPending(true);
     setError(null);
     try {
-      const { data } = await apiClient.post<{ orderId: string }>("/api/orders", {
+      const { data } = await apiClient.post<{ orderCode: string }>("/api/orders", {
         productIds: [productId],
         durationKind,
         durationN: durationKind === "months" ? Number(durationN) : undefined,
@@ -45,7 +45,7 @@ export function OrderForm({
         promoCode: promoCode || undefined,
         notes: note ? { [productId]: note } : undefined,
       });
-      router.push(`/invoice/${data.orderId}`);
+      router.push(`/invoice/${data.orderCode}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create order");
     } finally {

@@ -10,7 +10,9 @@ import {
 
 export interface DeliveryListRow {
   id: string;
+  code: string | null;
   orderId: string;
+  orderCode: string | null;
   status: string;
   deliveryAddress: string;
   scheduledAt: Date | null;
@@ -29,7 +31,9 @@ export async function listDeliveries(
   const rows = await db
     .select({
       id: deliveries.id,
+      code: deliveries.code,
       orderId: deliveries.orderId,
+      orderCode: orders.code,
       status: deliveries.status,
       deliveryAddress: deliveries.deliveryAddress,
       scheduledAt: deliveries.scheduledAt,
@@ -58,7 +62,7 @@ export async function listDeliveries(
 
 export async function getDelivery(id: string) {
   return db.query.deliveries.findFirst({
-    where: eq(deliveries.id, id),
+    where: eq(deliveries.code, id),
     with: { order: { with: { customer: true } }, courier: true },
   });
 }

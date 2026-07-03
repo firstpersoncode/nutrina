@@ -5,6 +5,7 @@ import { customers, deliveries, orders } from "@/db/schema";
 
 export interface CourierDelivery {
   id: string;
+  code: string | null;
   orderId: string;
   status: string;
   deliveryAddress: string;
@@ -20,6 +21,7 @@ export interface CourierDelivery {
 
 const SELECT = {
   id: deliveries.id,
+  code: deliveries.code,
   orderId: deliveries.orderId,
   status: deliveries.status,
   deliveryAddress: deliveries.deliveryAddress,

@@ -24,6 +24,7 @@ export interface RefundListRow {
   id: string;
   code: string | null;
   orderId: string;
+  orderCode: string | null;
   status: string;
   method: string | null;
   total: number;
@@ -46,6 +47,7 @@ export async function listRefunds(
       id: refunds.id,
       code: refunds.code,
       orderId: refunds.orderId,
+      orderCode: orders.code,
       status: refunds.status,
       method: refunds.method,
       total: refunds.total,
@@ -70,7 +72,7 @@ export async function listRefunds(
 
 export async function getRefund(id: string) {
   return db.query.refunds.findFirst({
-    where: eq(refunds.id, id),
+    where: eq(refunds.code, id),
     with: { order: { with: { customer: true } } },
   });
 }

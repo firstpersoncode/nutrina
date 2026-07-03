@@ -13,10 +13,10 @@ export default async function OrderPage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const sp = await searchParams;
-  const productId = sp.product;
+  const productCode = sp.product;
   const customerId = await getCustomerId();
 
-  if (!productId) {
+  if (!productCode) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12 text-center">
         <p className="text-gray-600">No product selected.</p>
@@ -27,7 +27,7 @@ export default async function OrderPage({
     );
   }
 
-  const product = await getPublicProduct(productId);
+  const product = await getPublicProduct(productCode);
   if (!product) {
     return <div className="mx-auto max-w-2xl px-4 py-12 text-center text-gray-600">Product not found.</div>;
   }
@@ -38,7 +38,7 @@ export default async function OrderPage({
         <h1 className="text-2xl font-semibold">Almost there</h1>
         <p className="mt-2 text-gray-600">Save your delivery info before ordering.</p>
         <Link
-          href={`/customer-info?redirect=${encodeURIComponent(`/order?product=${productId}`)}`}
+          href={`/customer-info?redirect=${encodeURIComponent(`/order?product=${productCode}`)}`}
           className="mt-4 inline-block rounded-md bg-brand px-6 py-3 font-medium text-white hover:bg-brand-dark"
         >
           Enter my info
@@ -47,7 +47,7 @@ export default async function OrderPage({
     );
   }
 
-  const promos = await promosForProduct(productId);
+  const promos = await promosForProduct(product.id);
   const autoPromo = promos.length === 1 ? promos[0] : null;
 
   return (

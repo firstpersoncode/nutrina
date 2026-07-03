@@ -24,7 +24,7 @@ export function DeliveryBoard({ initial }: { initial: DeliveryScreen }) {
     return (
       <ActiveDelivery
         delivery={screen.active}
-        onDeliver={() => deliverMut.mutate(screen.active!.id)}
+        onDeliver={() => deliverMut.mutate(screen.active!.code ?? screen.active!.id)}
         delivering={deliverMut.isPending}
       />
     );
@@ -46,7 +46,7 @@ export function DeliveryBoard({ initial }: { initial: DeliveryScreen }) {
           <div className="text-sm text-gray-600">{d.deliveryAddress}</div>
           <div className="mt-1 text-xs text-gray-400">Scheduled {fmt(d.scheduledAt)}</div>
           <button
-            onClick={() => pickMut.mutate(d.id)}
+            onClick={() => pickMut.mutate(d.code ?? d.id)}
             disabled={pickMut.isPending}
             className="mt-3 w-full rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-60"
           >

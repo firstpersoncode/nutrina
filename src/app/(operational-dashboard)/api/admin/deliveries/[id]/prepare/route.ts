@@ -16,7 +16,7 @@ export async function POST(_req: NextRequest, { params }: Ctx) {
     const [row] = await db
       .update(deliveries)
       .set({ status: "prepared", preparedAt: new Date() })
-      .where(and(eq(deliveries.id, id), eq(deliveries.status, "pending")))
+      .where(and(eq(deliveries.code, id), eq(deliveries.status, "pending")))
       .returning();
 
     if (!row) {

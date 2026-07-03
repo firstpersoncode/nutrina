@@ -36,8 +36,8 @@ export function DeliveryManager() {
       key: "orderId",
       header: "Order",
       render: (d) => (
-        <Link href={`/admin/orders/${d.orderId}`} className="font-mono text-xs text-brand-dark hover:underline">
-          {d.orderId.slice(0, 8)}
+        <Link href={`/admin/orders/${d.orderCode ?? d.orderId}`} className="font-mono text-xs text-brand-dark hover:underline">
+          {d.orderCode ?? d.orderId.slice(0, 8)}
         </Link>
       ),
     },
@@ -102,22 +102,22 @@ export function DeliveryManager() {
         emptyMessage="No deliveries found."
         actions={(d) => (
           <div className="flex justify-end gap-3">
-            <button onClick={() => setViewingId(d.id)} className="text-sm text-gray-600 hover:underline">
+            <button onClick={() => setViewingId(d.code ?? d.id)} className="text-sm text-gray-600 hover:underline">
               View
             </button>
             {d.status === "pending" && (
-              <button onClick={() => prepareMut.mutate(d.id)} className="text-sm text-indigo-600 hover:underline">
+              <button onClick={() => prepareMut.mutate(d.code ?? d.id)} className="text-sm text-indigo-600 hover:underline">
                 Prepare
               </button>
             )}
             {d.deliveredAt && d.status !== "finished" && (
-              <button onClick={() => finishMut.mutate(d.id)} className="text-sm text-green-600 hover:underline">
+              <button onClick={() => finishMut.mutate(d.code ?? d.id)} className="text-sm text-green-600 hover:underline">
                 Finish
               </button>
             )}
             {d.status !== "cancelled" && d.status !== "finished" && (
               <button
-                onClick={() => { if (confirm("Cancel delivery?")) cancelMut.mutate(d.id); }}
+                onClick={() => { if (confirm("Cancel delivery?")) cancelMut.mutate(d.code ?? d.id); }}
                 className="text-sm text-red-600 hover:underline"
               >
                 Cancel
@@ -168,11 +168,11 @@ function CreateDeliveryForm({
   pending,
   error,
 }: {
-  onSubmit: (v: { orderId: string; deliveryAddress: string; scheduledAt: string }) => void;
+  onSubmit: (v: { orderCode: string; deliveryAddress: string; scheduledAt: string }) => void;
   pending: boolean;
   error?: string;
 }) {
-  const [orderId, setOrderId] = useState("");
+  const [orderCode, setOrderCode] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
 
@@ -180,11 +180,11 @@ function CreateDeliveryForm({
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        onSubmit({ orderId, deliveryAddress, scheduledAt });
+        onSubmit({ orderCode, deliveryAddress, scheduledAt });
       }}
       className="grid grid-cols-1 gap-3 rounded-lg border bg-white p-4 md:grid-cols-4"
     >
-      <input className="input" placeholder="Order ID" value={orderId} onChange={(e) => setOrderId(e.target.value)} required />
+      <input className="input" placeholder="Order code" value={orderCode} onChange={(e) => setOrderCode(e.target.value)} required />
       <input className="input" placeholder="Delivery address" value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} required />
       <input className="input" type="datetime-local" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} required />
       <button disabled={pending} className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-60">

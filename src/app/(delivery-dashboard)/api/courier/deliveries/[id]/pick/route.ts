@@ -25,7 +25,7 @@ export async function POST(_req: NextRequest, { params }: Ctx) {
       .set({ status: "picked", pickedAt: new Date(), pickedBy: courier.sub })
       .where(
         and(
-          eq(deliveries.id, id),
+          eq(deliveries.code, id),
           eq(deliveries.status, "prepared"),
           isNull(deliveries.pickedBy),
         ),

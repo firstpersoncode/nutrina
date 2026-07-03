@@ -3,10 +3,10 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { orders } from "@/db/schema";
 
-/** Full order aggregate for the admin order detail. */
-export async function getOrderDetail(id: string) {
+/** Full order aggregate for the admin order detail (looked up by order code). */
+export async function getOrderDetail(code: string) {
   return db.query.orders.findFirst({
-    where: eq(orders.id, id),
+    where: eq(orders.code, code),
     with: {
       customer: true,
       promo: true,

@@ -57,6 +57,13 @@
       "when": 1783105537115,
       "tag": "0007_bright_alex_wilder",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1783106354780,
+      "tag": "0008_minor_forgotten_one",
+      "breakpoints": true
     }
   ]
 }

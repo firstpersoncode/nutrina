@@ -67,11 +67,11 @@ export async function getActiveProductLabels(): Promise<string[]> {
   return Array.from(set).sort();
 }
 
-export async function getPublicProduct(id: string): Promise<PublicProduct | null> {
+export async function getPublicProduct(code: string): Promise<PublicProduct | null> {
   const [row] = await db
     .select()
     .from(products)
-    .where(and(eq(products.id, id), eq(products.status, "active")))
+    .where(and(eq(products.code, code), eq(products.status, "active")))
     .limit(1);
   return row ?? null;
 }
