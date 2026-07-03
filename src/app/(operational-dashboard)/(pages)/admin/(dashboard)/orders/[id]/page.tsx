@@ -1,0 +1,144 @@
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { requireAdminPage } from "@/app/(operational-dashboard)/api/admin/auth/services/server";
+import { getOrderDetail } from "@/app/(operational-dashboard)/lib/orders";
+import { StatusBadge } from "@/app/(operational-dashboard)/components/status-badge";
+import { idr, dateTime, shortDate } from "@/app/(operational-dashboard)/lib/format";
+
+export const metadata = { title: "Order detail" };
+
+export default async function OrderDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  await requireAdminPage(2, `/admin/orders/${id}`);
+  const order = await getOrderDetail(id);
+  if (!order) notFound();
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <Link href="/admin/orders" className="text-sm text-brand-dark hover:underline">
+          ← Orders
+        </Link>
+        <h1 className="text-2xl font-semibold">Order {order.code ?? order.id.slice(0, 8)}</h1>
+        <StatusBadge status={order.status} />
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <Card title="Customer">
+          <div className="font-medium">{order.customer?.name}</div>
+          <div className="text-sm text-gray-500">{order.customer?.email}</div>
+          <div className="text-sm text-gray-500">{order.customer?.phone}</div>
+        </Card>
+        <Card title="Schedule">
+          <Row k="Starts" v={shortDate(order.startsAt)} />
+          <Row k="Ends" v={shortDate(order.endsAt)} />
+          <Row k="Delivery time" v={order.deliveryTime ?? "—"} />
+        </Card>
+        <Card title="Billing">
+          <Row k="Fees" v={idr(order.fees)} />
+          <Row k="Total" v={idr(order.total)} />
+          <Row k="Promo" v={order.promo?.code ?? "—"} />
+        </Card>
+      </div>
+
+      <Section title="Items">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b bg-gray-50 text-gray-600">
+            <tr><th className="px-4 py-2">Product</th><th className="px-4 py-2">Price</th><th className="px-4 py-2">Note</th></tr>
+          </thead>
+          <tbody>
+            {order.items.map((it) => (
+              <tr key={it.id} className="border-b last:border-0">
+                <td className="px-4 py-2">{it.product?.title}</td>
+                <td className="px-4 py-2">{idr(it.product?.price ?? 0)}</td>
+                <td className="px-4 py-2 text-gray-500">{it.note ?? "—"}</td>
+              </tr>
+            ))}
+            {order.items.length === 0 && <tr><td colSpan={3} className="px-4 py-4 text-center text-gray-500">No items</td></tr>}
+          </tbody>
+        </table>
+      </Section>
+
+      <Section title="Deliveries">
+        {order.deliveries.length === 0 ? (
+          <Empty />
+        ) : (
+          <ul className="divide-y">
+            {order.deliveries.map((d) => (
+              <li key={d.id} className="flex items-center justify-between px-4 py-2 text-sm">
+                <span>{d.deliveryAddress}</span>
+                <span className="flex items-center gap-3">
+                  <span className="text-gray-500">{d.courier?.name ?? "unassigned"}</span>
+                  <span className="text-gray-500">sched {shortDate(d.scheduledAt)}</span>
+                  <StatusBadge status={d.status} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <Section title="Payments">
+          {order.payments.length === 0 ? <Empty /> : (
+            <ul className="divide-y">
+              {order.payments.map((p) => (
+                <li key={p.id} className="flex items-center justify-between px-4 py-2 text-sm">
+                  <span>{idr(p.total)} · {p.method ?? "—"}</span>
+                  <span className="flex items-center gap-3">
+                    <span className="text-gray-500">{dateTime(p.paidAt)}</span>
+                    <StatusBadge status={p.status} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+        <Section title="Refunds">
+          {order.refunds.length === 0 ? <Empty /> : (
+            <ul className="divide-y">
+              {order.refunds.map((r) => (
+                <li key={r.id} className="flex items-center justify-between px-4 py-2 text-sm">
+                  <span>{idr(r.total)} · {r.method ?? "—"}</span>
+                  <StatusBadge status={r.status} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+      </div>
+    </div>
+  );
+}
+
+function Card({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-lg border bg-white p-4">
+      <div className="mb-2 text-xs font-semibold uppercase text-gray-400">{title}</div>
+      {children}
+    </div>
+  );
+}
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="overflow-hidden rounded-lg border bg-white">
+      <div className="border-b bg-gray-50 px-4 py-2 text-sm font-semibold">{title}</div>
+      {children}
+    </div>
+  );
+}
+function Row({ k, v }: { k: string; v: string }) {
+  return (
+    <div className="flex justify-between text-sm">
+      <span className="text-gray-500">{k}</span>
+      <span>{v}</span>
+    </div>
+  );
+}
+function Empty() {
+  return <div className="px-4 py-4 text-center text-sm text-gray-500">None</div>;
+}

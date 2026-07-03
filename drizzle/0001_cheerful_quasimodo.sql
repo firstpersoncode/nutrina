@@ -1,0 +1,1 @@
+ALTER TABLE "site_config" ADD COLUMN "product_filters" jsonb DEFAULT '[]'::jsonb NOT NULL;

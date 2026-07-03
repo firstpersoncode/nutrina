@@ -1,0 +1,73 @@
+"use client";
+
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { apiClient } from "@/app/(operational-dashboard)/api/api-client";
+import type { Paginated } from "@/app/(operational-dashboard)/lib/http";
+import {
+  listParamsToQuery,
+  type ListParams,
+} from "@/app/(operational-dashboard)/lib/list-store";
+import type { PaymentListRow } from "./server";
+
+export const paymentKeys = {
+  all: ["admin", "payments"] as const,
+  list: (p: ListParams) => ["admin", "payments", "list", p] as const,
+  detail: (id: string) => ["admin", "payments", "detail", id] as const,
+};
+
+export interface PaymentDetail {
+  id: string;
+  code: string | null;
+  orderId: string;
+  status: string;
+  method: string | null;
+  total: number;
+  createdAt: string;
+  expiredAt: string | null;
+  paidAt: string | null;
+  finishedAt: string | null;
+  paymentProof: string | null;
+  gatewayRef: string | null;
+  order: { id: string; customer: { name: string; email: string; phone: string } | null } | null;
+}
+
+export function usePayment(id: string | null) {
+  return useQuery({
+    queryKey: paymentKeys.detail(id ?? ""),
+    enabled: !!id,
+    queryFn: async (): Promise<PaymentDetail> => {
+      const { data } = await apiClient.get<PaymentDetail>(
+        `/api/admin/payments/${id}`,
+      );
+      return data;
+    },
+  });
+}
+
+export function usePayments(params: ListParams) {
+  return useQuery({
+    queryKey: paymentKeys.list(params),
+    queryFn: async (): Promise<Paginated<PaymentListRow>> => {
+      const { data } = await apiClient.get<Paginated<PaymentListRow>>(
+        `/api/admin/payments?${listParamsToQuery(params)}`,
+      );
+      return data;
+    },
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useFinishPayment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await apiClient.post(`/api/admin/payments/${id}/finish`);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: paymentKeys.all }),
+  });
+}

@@ -1,0 +1,81 @@
+import "server-only";
+import { count, eq, type SQL } from "drizzle-orm";
+import { db } from "@/db";
+import { customers, orders, payments } from "@/db/schema";
+import { paginated, type Paginated } from "@/app/(operational-dashboard)/lib/http";
+import { orderClause, pickSort } from "@/app/(operational-dashboard)/lib/query";
+
+const SORT_COLUMNS = {
+  createdAt: payments.createdAt,
+  total: payments.total,
+  paidAt: payments.paidAt,
+} as const;
+
+const STATUSES = ["pending", "paid", "finished", "expired"] as const;
+
+export interface PaymentListInput {
+  page: number;
+  pageSize: number;
+  sort?: string;
+  order?: "asc" | "desc";
+  filters?: { status?: string };
+}
+
+export interface PaymentListRow {
+  id: string;
+  code: string | null;
+  orderId: string;
+  status: string;
+  method: string | null;
+  total: number;
+  createdAt: Date;
+  paidAt: Date | null;
+  finishedAt: Date | null;
+  customerName: string;
+}
+
+export async function listPayments(
+  input: PaymentListInput,
+): Promise<Paginated<PaymentListRow>> {
+  const sortColumn = pickSort(SORT_COLUMNS, input.sort, "createdAt");
+  const status = input.filters?.status;
+  const where =
+    status && (STATUSES as readonly string[]).includes(status)
+      ? (eq(payments.status, status as (typeof STATUSES)[number]) as SQL)
+      : undefined;
+
+  const rows = await db
+    .select({
+      id: payments.id,
+      code: payments.code,
+      orderId: payments.orderId,
+      status: payments.status,
+      method: payments.method,
+      total: payments.total,
+      createdAt: payments.createdAt,
+      paidAt: payments.paidAt,
+      finishedAt: payments.finishedAt,
+      customerName: customers.name,
+    })
+    .from(payments)
+    .innerJoin(orders, eq(payments.orderId, orders.id))
+    .innerJoin(customers, eq(orders.customerId, customers.id))
+    .where(where)
+    .orderBy(orderClause(SORT_COLUMNS[sortColumn], input.order))
+    .limit(input.pageSize)
+    .offset((input.page - 1) * input.pageSize);
+
+  const [{ value: total }] = await db
+    .select({ value: count() })
+    .from(payments)
+    .where(where);
+
+  return paginated(rows, total, input.page, input.pageSize);
+}
+
+export async function getPayment(id: string) {
+  return db.query.payments.findFirst({
+    where: eq(payments.id, id),
+    with: { order: { with: { customer: true } } },
+  });
+}

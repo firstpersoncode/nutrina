@@ -1,0 +1,524 @@
+import {
+  pgTable,
+  uuid,
+  text,
+  integer,
+  bigint,
+  boolean,
+  timestamp,
+  jsonb,
+  doublePrecision,
+  pgEnum,
+  index,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
+
+/* ------------------------------------------------------------------ enums */
+
+export const productStatus = pgEnum("product_status", [
+  "draft",
+  "active",
+  "archived",
+]);
+export const promoStatus = pgEnum("promo_status", [
+  "draft",
+  "active",
+  "expired",
+  "archived",
+]);
+export const blogStatus = pgEnum("blog_status", [
+  "draft",
+  "published",
+  "archived",
+]);
+export const orderStatus = pgEnum("order_status", [
+  "pending",
+  "active",
+  "completed",
+  "cancelled",
+]);
+export const deliveryStatus = pgEnum("delivery_status", [
+  "pending",
+  "prepared",
+  "picked",
+  "delivered",
+  "finished",
+  "cancelled",
+]);
+export const paymentStatus = pgEnum("payment_status", [
+  "pending",
+  "paid",
+  "finished",
+  "expired",
+]);
+export const refundStatus = pgEnum("refund_status", [
+  "requested",
+  "refunded",
+  "finished",
+  "cancelled",
+]);
+export const otpPurpose = pgEnum("otp_purpose", [
+  "courier_signin",
+  "refund_request",
+]);
+export const otpRequestStatus = pgEnum("otp_request_status", [
+  "pending",
+  "approved",
+  "rejected",
+]);
+
+/* ------------------------------------------------------------------ admins */
+
+export const admins = pgTable(
+  "admins",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    username: text("username").notNull(),
+    password: text("password").notNull(), // bcrypt hash
+    accessLevel: integer("access_level").notNull().default(0), // 0..9
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    usernameUq: uniqueIndex("admins_username_uq").on(t.username),
+  }),
+);
+
+/* ---------------------------------------------------------------- couriers */
+
+export const couriers = pgTable(
+  "couriers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    phone: text("phone").notNull(), // whatsapp, E.164
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    phoneUq: uniqueIndex("couriers_phone_uq").on(t.phone),
+  }),
+);
+
+/* --------------------------------------------------------------- customers */
+
+export const customers = pgTable(
+  "customers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone").notNull(), // whatsapp
+    // lead capture: admin-generated session token; identifies the customer when
+    // they open the info-capture link and submit the form.
+    leadToken: uuid("lead_token").defaultRandom(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    createdBy: uuid("created_by").references(() => admins.id),
+  },
+  (t) => ({
+    emailUq: uniqueIndex("customers_email_uq").on(t.email),
+    phoneIdx: index("customers_phone_idx").on(t.phone),
+    leadTokenIdx: uniqueIndex("customers_lead_token_uq").on(t.leadToken),
+  }),
+);
+
+export const addresses = pgTable(
+  "addresses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: uuid("owner_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    province: text("province").notNull(),
+    city: text("city").notNull(),
+    address: text("address").notNull(),
+    lat: doublePrecision("lat"),
+    lng: doublePrecision("lng"),
+    contact: text("contact"),
+    isPrimary: boolean("is_primary").notNull().default(false),
+  },
+  (t) => ({
+    ownerIdx: index("addresses_owner_idx").on(t.ownerId),
+  }),
+);
+
+/* ---------------------------------------------------------------- products */
+
+export const products = pgTable(
+  "products",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    code: text("code"), // user-facing PD_xxxxxxxxxx
+    status: productStatus("status").notNull().default("draft"),
+    title: text("title").notNull(),
+    sku: text("sku"),
+    pictures: jsonb("pictures").$type<string[]>().notNull().default([]),
+    labels: jsonb("labels").$type<string[]>().notNull().default([]),
+    description: text("description"),
+    content: text("content"), // rich text / html
+    metaPicture: text("meta_picture"),
+    metaDescription: text("meta_description"),
+    metaTitle: text("meta_title"),
+    metaTags: jsonb("meta_tags").$type<string[]>().notNull().default([]),
+    relatedProducts: jsonb("related_products")
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    price: bigint("price", { mode: "number" }).notNull().default(0), // rupiah
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    createdBy: uuid("created_by").references(() => admins.id),
+  },
+  (t) => ({
+    statusIdx: index("products_status_idx").on(t.status),
+    codeUq: uniqueIndex("products_code_uq").on(t.code),
+  }),
+);
+
+/* ------------------------------------------------------------------ promos */
+
+export const promos = pgTable(
+  "promos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    code: text("code").notNull(),
+    status: promoStatus("status").notNull().default("draft"),
+    title: text("title").notNull(),
+    pictures: jsonb("pictures").$type<string[]>().notNull().default([]),
+    labels: jsonb("labels").$type<string[]>().notNull().default([]),
+    description: text("description"),
+    content: text("content"),
+    metaPicture: text("meta_picture"),
+    metaDescription: text("meta_description"),
+    metaTitle: text("meta_title"),
+    metaTags: jsonb("meta_tags").$type<string[]>().notNull().default([]),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    createdBy: uuid("created_by").references(() => admins.id),
+    startsAt: timestamp("starts_at", { withTimezone: true }),
+    endsAt: timestamp("ends_at", { withTimezone: true }),
+    applicableProducts: jsonb("applicable_products")
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    // applicable order duration window, in days (a week=7, etc)
+    applicableOrderMinDays: integer("applicable_order_min_days"),
+    applicableOrderMaxDays: integer("applicable_order_max_days"),
+    quantity: integer("quantity"), // null = unlimited
+    // discount: percent (0..100) or flat amount; keep both, null when unused
+    discountPercent: integer("discount_percent"),
+    discountAmount: bigint("discount_amount", { mode: "number" }),
+  },
+  (t) => ({
+    codeUq: uniqueIndex("promos_code_uq").on(t.code),
+    statusIdx: index("promos_status_idx").on(t.status),
+  }),
+);
+
+/* ------------------------------------------------------------------- blogs */
+
+export const blogs = pgTable(
+  "blogs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    status: blogStatus("status").notNull().default("draft"),
+    title: text("title").notNull(),
+    pictures: jsonb("pictures").$type<string[]>().notNull().default([]),
+    labels: jsonb("labels").$type<string[]>().notNull().default([]),
+    description: text("description"),
+    content: text("content"),
+    metaPicture: text("meta_picture"),
+    metaDescription: text("meta_description"),
+    metaTitle: text("meta_title"),
+    metaTags: jsonb("meta_tags").$type<string[]>().notNull().default([]),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    createdBy: uuid("created_by").references(() => customers.id),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    publishedBy: uuid("published_by").references(() => admins.id),
+  },
+  (t) => ({
+    statusIdx: index("blogs_status_idx").on(t.status),
+    publishedAtIdx: index("blogs_published_at_idx").on(t.publishedAt),
+  }),
+);
+
+/* ------------------------------------------------------------------ orders */
+
+export const orders = pgTable(
+  "orders",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    code: text("code"), // user-facing O_xxxxxxxxxx
+    customerId: uuid("customer_id")
+      .notNull()
+      .references(() => customers.id),
+    status: orderStatus("status").notNull().default("pending"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    createdBy: uuid("created_by").references(() => customers.id),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    cancelledBy: uuid("cancelled_by").references(() => admins.id),
+    startsAt: timestamp("starts_at", { withTimezone: true }),
+    endsAt: timestamp("ends_at", { withTimezone: true }),
+    deliveryTime: text("delivery_time"), // e.g. "08:00"
+    fees: bigint("fees", { mode: "number" }).notNull().default(0),
+    total: bigint("total", { mode: "number" }).notNull().default(0),
+    promoId: uuid("promo_id").references(() => promos.id),
+  },
+  (t) => ({
+    customerIdx: index("orders_customer_idx").on(t.customerId),
+    statusIdx: index("orders_status_idx").on(t.status),
+    codeUq: uniqueIndex("orders_code_uq").on(t.code),
+  }),
+);
+
+export const orderItems = pgTable(
+  "order_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id),
+    note: text("note"),
+  },
+  (t) => ({
+    orderIdx: index("order_items_order_idx").on(t.orderId),
+    productIdx: index("order_items_product_idx").on(t.productId),
+  }),
+);
+
+export const deliveries = pgTable(
+  "deliveries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    status: deliveryStatus("status").notNull().default("pending"),
+    deliveryAddress: text("delivery_address").notNull(),
+    lat: doublePrecision("lat"),
+    lng: doublePrecision("lng"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    createdBy: uuid("created_by").references(() => admins.id),
+    // scheduled delivery moment used for "closest delivery time" sorting
+    scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
+    preparedAt: timestamp("prepared_at", { withTimezone: true }),
+    pickedAt: timestamp("picked_at", { withTimezone: true }),
+    pickedBy: uuid("picked_by").references(() => couriers.id),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    cancelledBy: uuid("cancelled_by").references(() => admins.id),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    finishedBy: uuid("finished_by").references(() => admins.id),
+  },
+  (t) => ({
+    orderIdx: index("deliveries_order_idx").on(t.orderId),
+    statusIdx: index("deliveries_status_idx").on(t.status),
+    scheduledIdx: index("deliveries_scheduled_idx").on(t.scheduledAt),
+    pickedByIdx: index("deliveries_picked_by_idx").on(t.pickedBy),
+  }),
+);
+
+export const payments = pgTable(
+  "payments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    code: text("code"), // user-facing invoice IV_xxxxxxxxxx
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    status: paymentStatus("status").notNull().default("pending"),
+    method: text("method"),
+    total: bigint("total", { mode: "number" }).notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    createdBy: uuid("created_by").references(() => customers.id),
+    expiredAt: timestamp("expired_at", { withTimezone: true }),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    paidBy: uuid("paid_by").references(() => customers.id),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    finishedBy: uuid("finished_by").references(() => admins.id),
+    paymentProof: text("payment_proof"),
+    // payment gateway reference
+    gatewayRef: text("gateway_ref"),
+    gatewayPayload: jsonb("gateway_payload"),
+  },
+  (t) => ({
+    orderIdx: index("payments_order_idx").on(t.orderId),
+    statusIdx: index("payments_status_idx").on(t.status),
+    codeUq: uniqueIndex("payments_code_uq").on(t.code),
+  }),
+);
+
+export const refunds = pgTable(
+  "refunds",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    code: text("code"), // user-facing RF_xxxxxxxxxx
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    status: refundStatus("status").notNull().default("requested"),
+    method: text("method"),
+    total: bigint("total", { mode: "number" }).notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    createdBy: uuid("created_by").references(() => customers.id),
+    expiredAt: timestamp("expired_at", { withTimezone: true }),
+    refundAt: timestamp("refund_at", { withTimezone: true }),
+    refundBy: uuid("refund_by").references(() => admins.id),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    cancelledBy: uuid("cancelled_by").references(() => admins.id),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    finishedBy: uuid("finished_by").references(() => admins.id),
+    refundProof: text("refund_proof"),
+  },
+  (t) => ({
+    orderIdx: index("refunds_order_idx").on(t.orderId),
+    statusIdx: index("refunds_status_idx").on(t.status),
+    codeUq: uniqueIndex("refunds_code_uq").on(t.code),
+  }),
+);
+
+/* ------------------------------------------------------------------- otps */
+
+export const otps = pgTable(
+  "otps",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    phone: text("phone").notNull(),
+    codeHash: text("code_hash").notNull(),
+    purpose: otpPurpose("purpose").notNull(),
+    // optional reference (e.g. order id for refund otp)
+    refId: text("ref_id"),
+    // failed verification attempts; the OTP is locked once this hits the cap
+    attempts: integer("attempts").notNull().default(0),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    phonePurposeIdx: index("otps_phone_purpose_idx").on(t.phone, t.purpose),
+  }),
+);
+
+/**
+ * MVP manual OTP delivery: users request an OTP, an admin approves it, the
+ * system generates the code (stored hashed in `otps`), and the admin sends it
+ * manually via a prefilled WhatsApp link.
+ */
+export const otpRequests = pgTable(
+  "otp_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    phone: text("phone").notNull(),
+    purpose: otpPurpose("purpose").notNull(),
+    refId: text("ref_id"),
+    // display label so admins recognize who is requesting (courier/customer name)
+    label: text("label"),
+    status: otpRequestStatus("status").notNull().default("pending"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    approvedBy: uuid("approved_by").references(() => admins.id),
+  },
+  (t) => ({
+    statusIdx: index("otp_requests_status_idx").on(t.status),
+    createdIdx: index("otp_requests_created_idx").on(t.createdAt),
+  }),
+);
+
+/* ---------------------------------------------------- content / site config */
+// Single-row config for customer-facing curated content.
+
+export const siteConfig = pgTable("site_config", {
+  id: integer("id").primaryKey().default(1), // enforce single row = 1
+  featuredProducts: jsonb("featured_products").$type<string[]>().notNull().default([]),
+  featuredPromos: jsonb("featured_promos").$type<string[]>().notNull().default([]),
+  heroBanners: jsonb("hero_banners")
+    .$type<{ image: string; title?: string; href?: string }[]>()
+    .notNull()
+    .default([]),
+  sectionProducts: jsonb("section_products").$type<string[]>().notNull().default([]),
+  sectionPromos: jsonb("section_promos").$type<string[]>().notNull().default([]),
+  featuredBlogs: jsonb("featured_blogs").$type<string[]>().notNull().default([]),
+  // Product page filter chips configured by admin: label/tag or promo code.
+  productFilters: jsonb("product_filters")
+    .$type<{ label: string; type: "label" | "promo"; value: string }[]>()
+    .notNull()
+    .default([]),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+/* --------------------------------------------------------------- relations */
+
+export const customersRelations = relations(customers, ({ many }) => ({
+  addresses: many(addresses),
+  orders: many(orders),
+}));
+
+export const addressesRelations = relations(addresses, ({ one }) => ({
+  owner: one(customers, {
+    fields: [addresses.ownerId],
+    references: [customers.id],
+  }),
+}));
+
+export const ordersRelations = relations(orders, ({ one, many }) => ({
+  customer: one(customers, {
+    fields: [orders.customerId],
+    references: [customers.id],
+  }),
+  promo: one(promos, { fields: [orders.promoId], references: [promos.id] }),
+  items: many(orderItems),
+  deliveries: many(deliveries),
+  payments: many(payments),
+  refunds: many(refunds),
+}));
+
+export const orderItemsRelations = relations(orderItems, ({ one }) => ({
+  order: one(orders, { fields: [orderItems.orderId], references: [orders.id] }),
+  product: one(products, {
+    fields: [orderItems.productId],
+    references: [products.id],
+  }),
+}));
+
+export const deliveriesRelations = relations(deliveries, ({ one }) => ({
+  order: one(orders, { fields: [deliveries.orderId], references: [orders.id] }),
+  courier: one(couriers, {
+    fields: [deliveries.pickedBy],
+    references: [couriers.id],
+  }),
+}));
+
+export const paymentsRelations = relations(payments, ({ one }) => ({
+  order: one(orders, { fields: [payments.orderId], references: [orders.id] }),
+}));
+
+export const refundsRelations = relations(refunds, ({ one }) => ({
+  order: one(orders, { fields: [refunds.orderId], references: [orders.id] }),
+}));
