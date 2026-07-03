@@ -1,0 +1,40 @@
+import Link from "next/link";
+import Image from "next/image";
+import { idr } from "../lib/format";
+
+export interface ProductCardData {
+  id: string;
+  title: string;
+  price: number;
+  pictures: string[];
+  labels: string[];
+}
+
+export function ProductCard({ product }: { product: ProductCardData }) {
+  const img = product.pictures[0];
+  return (
+    <Link
+      href={`/products/${product.id}`}
+      className="group block overflow-hidden rounded-lg border bg-white transition hover:shadow-md"
+    >
+      <div className="relative aspect-square bg-gray-100">
+        {img ? (
+          <Image src={img} alt={product.title} fill className="object-cover" sizes="(max-width:768px) 50vw, 25vw" />
+        ) : (
+          <div className="flex h-full items-center justify-center text-gray-300">No image</div>
+        )}
+      </div>
+      <div className="p-3">
+        <div className="line-clamp-1 font-medium">{product.title}</div>
+        <div className="mt-1 text-brand-dark">{idr(product.price)}</div>
+        {product.labels.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-1">
+            {product.labels.slice(0, 3).map((l) => (
+              <span key={l} className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{l}</span>
+            ))}
+          </div>
+        )}
+      </div>
+    </Link>
+  );
+}
