@@ -82,6 +82,21 @@ export default async function OrderDetailPage({
         )}
       </Section>
 
+      <Section title="Fulfillment">
+        {order.fulfillments.length === 0 ? (
+          <Empty />
+        ) : (
+          <ul className="divide-y">
+            {order.fulfillments.map((f) => (
+              <li key={f.id} className="flex items-center justify-between px-4 py-2 text-sm">
+                <span className="text-gray-500">started {dateTime(f.startedAt)}</span>
+                <StatusBadge status={f.status} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Section title="Payments">
           {order.payments.length === 0 ? <Empty /> : (

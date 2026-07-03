@@ -62,6 +62,16 @@ export function usePayments(params: ListParams) {
   });
 }
 
+export function useMarkPaid() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await apiClient.post(`/api/admin/payments/${id}/paid`);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: paymentKeys.all }),
+  });
+}
+
 export function useFinishPayment() {
   const qc = useQueryClient();
   return useMutation({

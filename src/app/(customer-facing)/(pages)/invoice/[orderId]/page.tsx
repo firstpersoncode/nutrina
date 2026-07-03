@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
 import { getOrderDetail } from "@/app/(customer-facing)/lib/orders";
 import { getCustomerId } from "@/app/(customer-facing)/lib/customer-session";
+import { listActivePaymentMethods } from "@/app/(customer-facing)/lib/payment-methods";
+import { env } from "@/app/(customer-facing)/lib/env";
+import { adminWaLink, paymentProofMessage } from "../../../lib/whatsapp";
 import { idr, shortDate } from "../../../lib/format";
-import { PayButton } from "./components/pay-button";
+import { PaymentPanel } from "./components/payment-panel";
 import { RefundFlow } from "./components/refund-flow";
 
 export const metadata = { title: "Invoice" };
@@ -16,15 +19,21 @@ export default async function InvoicePage({
   const customerId = await getCustomerId();
   if (!customerId) notFound();
   const order = await getOrderDetail(orderId);
-
-  // Only the owning customer may view their invoice.
   if (!order || order.customerId !== customerId) notFound();
 
   const payment = order.payments[0];
+  const methods = await listActivePaymentMethods();
+
   const activeRefund = order.refunds.find((r) =>
     ["requested", "refunded", "finished"].includes(r.status),
   );
-  const canRefund = Boolean(payment?.finishedAt) && !activeRefund;
+  const isPaid = payment?.status === "paid" || payment?.status === "finished";
+  const canRefund = isPaid && !activeRefund;
+
+  const proofWaLink =
+    payment?.code
+      ? adminWaLink(env.adminWhatsapp(), paymentProofMessage(payment.code, payment.total))
+      : undefined;
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
@@ -40,7 +49,6 @@ export default async function InvoicePage({
         </div>
         <div className="space-y-2 p-4 text-sm">
           <Row k="Invoice" v={payment?.code ?? "—"} />
-          <Row k="Payment method" v={payment?.method ?? "—"} />
           <Row k="Plan" v={`${shortDate(order.startsAt)} – ${shortDate(order.endsAt)}`} />
           <Row k="Delivery time" v={order.deliveryTime ?? "—"} />
           <div className="border-t pt-2">
@@ -60,18 +68,29 @@ export default async function InvoicePage({
         </div>
       </div>
 
-      {/* Payment */}
+      {/* Bank-transfer payment flow (pending only) */}
       {payment && payment.status === "pending" && (
-        <div className="mt-6 rounded-lg border bg-white p-4">
-          <p className="mb-3 text-sm text-gray-600">
-            Complete your payment securely via our payment gateway.
-          </p>
-          <PayButton orderId={order.id} />
+        <div className="mt-6">
+          <PaymentPanel
+            orderId={order.id}
+            total={payment.total}
+            expiresAt={payment.expiredAt ? new Date(payment.expiredAt).toISOString() : null}
+            selectedMethod={payment.method ?? null}
+            methods={methods.map((m) => ({
+              id: m.id,
+              bankName: m.bankName,
+              accountName: m.accountName,
+              accountNumber: m.accountNumber,
+              note: m.note,
+            }))}
+            proofWaLink={proofWaLink}
+          />
         </div>
       )}
-      {payment && payment.status !== "pending" && (
+
+      {isPaid && (
         <div className="mt-6 rounded-lg border bg-green-50 p-4 text-sm text-green-800">
-          Payment {payment.status}. Thank you!
+          Payment {payment?.status}. Thank you!
         </div>
       )}
 

@@ -58,6 +58,11 @@ export const refundStatus = pgEnum("refund_status", [
   "finished",
   "cancelled",
 ]);
+export const fulfillmentStatus = pgEnum("fulfillment_status", [
+  "active",
+  "completed",
+  "cancelled",
+]);
 export const otpPurpose = pgEnum("otp_purpose", [
   "courier_signin",
   "refund_request",
@@ -398,6 +403,28 @@ export const refunds = pgTable(
   }),
 );
 
+/* ----------------------------------------------------------- fulfillments */
+// Created when an order's invoice is paid; tracks fulfilling the order.
+
+export const fulfillments = pgTable(
+  "fulfillments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    status: fulfillmentStatus("status").notNull().default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+  },
+  (t) => ({
+    orderIdx: index("fulfillments_order_idx").on(t.orderId),
+    statusIdx: index("fulfillments_status_idx").on(t.status),
+  }),
+);
+
 /* ------------------------------------------------------------------- otps */
 
 export const otps = pgTable(
@@ -449,6 +476,26 @@ export const otpRequests = pgTable(
   }),
 );
 
+/* ------------------------------------------------------- payment methods */
+// Admin-configured bank-transfer accounts shown to customers on the invoice.
+
+export const paymentMethods = pgTable(
+  "payment_methods",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    bankName: text("bank_name").notNull(),
+    accountName: text("account_name").notNull(),
+    accountNumber: text("account_number").notNull(),
+    note: text("note"),
+    isActive: boolean("is_active").notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    activeIdx: index("payment_methods_active_idx").on(t.isActive),
+  }),
+);
+
 /* ---------------------------------------------------- content / site config */
 // Single-row config for customer-facing curated content.
 
@@ -497,6 +544,11 @@ export const ordersRelations = relations(orders, ({ one, many }) => ({
   deliveries: many(deliveries),
   payments: many(payments),
   refunds: many(refunds),
+  fulfillments: many(fulfillments),
+}));
+
+export const fulfillmentsRelations = relations(fulfillments, ({ one }) => ({
+  order: one(orders, { fields: [fulfillments.orderId], references: [orders.id] }),
 }));
 
 export const orderItemsRelations = relations(orderItems, ({ one }) => ({

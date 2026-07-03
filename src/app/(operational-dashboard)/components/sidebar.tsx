@@ -21,6 +21,7 @@ const NAV: NavItem[] = [
   { label: "Order management", href: "/admin/orders", minLevel: 2 },
   { label: "Delivery management", href: "/admin/deliveries", minLevel: 2 },
   { label: "Payment management", href: "/admin/payments", minLevel: 3 },
+  { label: "Payment methods", href: "/admin/payment-methods", minLevel: 3 },
   { label: "Refund management", href: "/admin/refunds", minLevel: 3 },
   { label: "Content management", href: "/admin/content", minLevel: 0 },
 ];

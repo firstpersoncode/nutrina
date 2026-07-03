@@ -6,6 +6,7 @@ import { useState } from "react";
 import {
   usePayments,
   usePayment,
+  useMarkPaid,
   useFinishPayment,
 } from "@/app/(operational-dashboard)/api/admin/payments/services/client";
 import {
@@ -19,6 +20,7 @@ import type { PaymentListRow } from "@/app/(operational-dashboard)/api/admin/pay
 export function PaymentManager() {
   const store = usePaymentStore();
   const query = usePayments(store.params);
+  const markPaidMut = useMarkPaid();
   const finishMut = useFinishPayment();
   const [viewingId, setViewingId] = useState<string | null>(null);
   const result = query.data ?? store.initialData;
@@ -76,6 +78,11 @@ export function PaymentManager() {
         actions={(p) => (
           <div className="flex justify-end gap-3">
             <button onClick={() => setViewingId(p.id)} className="text-sm text-gray-600 hover:underline">View</button>
+            {p.status === "pending" && (
+              <button onClick={() => markPaidMut.mutate(p.id)} className="text-sm text-green-600 hover:underline">
+                Mark paid
+              </button>
+            )}
             {p.status === "paid" && (
               <button onClick={() => finishMut.mutate(p.id)} className="text-sm text-green-600 hover:underline">
                 Finish
