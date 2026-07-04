@@ -16,10 +16,7 @@ import type { DeliveryListRow } from "./server";
 
 export type DeliveryCreateInput = {
   orderCode: string;
-  deliveryAddress: string;
-  lat?: number;
-  lng?: number;
-  scheduledAt: string;
+  deliveryDate: string; // YYYY-MM-DD; time-of-day derived from the order
 };
 
 export const deliveryKeys = {

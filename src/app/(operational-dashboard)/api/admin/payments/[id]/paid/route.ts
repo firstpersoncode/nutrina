@@ -25,7 +25,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const row = await db.transaction(async (tx) => {
       const [paid] = await tx
         .update(payments)
-        .set({ status: "paid", paidAt: new Date(), paymentProof: body.key })
+        .set({ status: "paid", paidAt: new Date() })
         .where(and(eq(payments.code, id), eq(payments.status, "pending")))
         .returning();
       if (!paid) return null;

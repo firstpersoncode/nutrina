@@ -8,13 +8,14 @@ export async function getOrderDetail(code: string) {
   return db.query.orders.findFirst({
     where: eq(orders.code, code),
     with: {
-      customer: true,
+      customer: { with: { addresses: true } },
       promo: true,
       items: { with: { product: true } },
       deliveries: { with: { courier: true } },
       payments: true,
       refunds: true,
       fulfillments: { with: { paymentProofs: true } },
+      receipts: { with: { refundProofs: true } },
     },
   });
 }

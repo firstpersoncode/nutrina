@@ -11,7 +11,7 @@ const SORT_COLUMNS = {
   paidAt: payments.paidAt,
 } as const;
 
-const STATUSES = ["pending", "paid", "finished", "expired"] as const;
+const STATUSES = ["pending", "paid", "finished", "expired", "cancelled"] as const;
 
 export interface PaymentListInput {
   page: number;
@@ -90,8 +90,17 @@ export async function listPayments(
 }
 
 export async function getPayment(id: string) {
+  // Payment proof is sourced via the order's fulfillment (payment_proofs), never
+  // stored on the payment itself.
   return db.query.payments.findFirst({
     where: eq(payments.code, id),
-    with: { order: { with: { customer: true } } },
+    with: {
+      order: {
+        with: {
+          customer: true,
+          fulfillments: { with: { paymentProofs: true } },
+        },
+      },
+    },
   });
 }

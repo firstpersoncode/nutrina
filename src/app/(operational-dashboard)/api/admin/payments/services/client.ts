@@ -31,9 +31,23 @@ export interface PaymentDetail {
   expiredAt: string | null;
   paidAt: string | null;
   finishedAt: string | null;
-  paymentProof: string | null;
+  cancelledAt: string | null;
   gatewayRef: string | null;
-  order: { id: string; customer: { name: string; email: string; phone: string } | null } | null;
+  order:
+    | {
+        id: string;
+        customer: { name: string; email: string; phone: string } | null;
+        // Proof lives in payment_proofs, reached through the fulfillment.
+        fulfillments: {
+          paymentProofs: {
+            id: string;
+            objectKey: string | null;
+            url: string | null;
+            fileName: string | null;
+          }[];
+        }[];
+      }
+    | null;
 }
 
 export function usePayment(id: string | null) {
@@ -86,6 +100,16 @@ export function useFinishPayment() {
   return useMutation({
     mutationFn: async (id: string) => {
       await apiClient.post(`/api/admin/payments/${id}/finish`);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: paymentKeys.all }),
+  });
+}
+
+export function useCancelPayment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await apiClient.post(`/api/admin/payments/${id}/cancel`);
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: paymentKeys.all }),
   });

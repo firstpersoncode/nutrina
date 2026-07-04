@@ -64,25 +64,6 @@ export default async function OrderDetailPage({
         </table>
       </Section>
 
-      <Section title="Deliveries">
-        {order.deliveries.length === 0 ? (
-          <Empty />
-        ) : (
-          <ul className="divide-y">
-            {order.deliveries.map((d) => (
-              <li key={d.id} className="flex items-center justify-between px-4 py-2 text-sm">
-                <span>{d.deliveryAddress}</span>
-                <span className="flex items-center gap-3">
-                  <span className="text-gray-500">{d.courier?.name ?? "unassigned"}</span>
-                  <span className="text-gray-500">sched {shortDate(d.scheduledAt)}</span>
-                  <StatusBadge status={d.status} />
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
-
       <Section title="Fulfillment">
         {order.fulfillments.length === 0 ? (
           <Empty />
@@ -92,7 +73,12 @@ export default async function OrderDetailPage({
               <li key={f.id} className="px-4 py-2 text-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-gray-500">
-                    <span className="font-mono text-xs">{f.code}</span> · started {dateTime(f.startedAt)}
+                    {f.code ? (
+                      <a href={`/admin/fulfillments/${f.code}`} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-brand-dark hover:underline">
+                        {f.code}
+                      </a>
+                    ) : <span className="font-mono text-xs">—</span>}
+                    {" "}· started {dateTime(f.startedAt)}
                   </span>
                   <StatusBadge status={f.status} />
                 </div>
@@ -117,7 +103,14 @@ export default async function OrderDetailPage({
             <ul className="divide-y">
               {order.payments.map((p) => (
                 <li key={p.id} className="flex items-center justify-between px-4 py-2 text-sm">
-                  <span>{idr(p.total)} · {p.method ?? "—"}</span>
+                  <span className="flex items-center gap-2">
+                    {p.code ? (
+                      <a href={`/admin/payments/${p.code}`} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-brand-dark hover:underline">
+                        {p.code}
+                      </a>
+                    ) : null}
+                    {idr(p.total)} · {p.method ?? "—"}
+                  </span>
                   <span className="flex items-center gap-3">
                     <span className="text-gray-500">{dateTime(p.paidAt)}</span>
                     <StatusBadge status={p.status} />

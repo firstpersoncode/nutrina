@@ -31,9 +31,7 @@ export function OrderManager() {
       key: "id",
       header: "Order",
       render: (o) => (
-        <button onClick={() => setViewing(o.code ?? o.id)} className="font-mono text-xs text-brand-dark hover:underline">
-          {o.code ?? o.id.slice(0, 8)}
-        </button>
+        <div className="font-medium">{o.code}</div>
       ),
     },
     {
@@ -139,15 +137,19 @@ function OrderDetail({ code }: { code: string }) {
         ))}
       </Section>
 
-      <Section title="Deliveries">
-        {any.deliveries.length === 0 ? <Empty /> : any.deliveries.map((d: any) => (
-          <Row key={d.id} l={`${d.deliveryAddress}`} r={<StatusBadge status={d.status} />} />
-        ))}
-      </Section>
-
       <Section title="Payments">
         {any.payments.map((p: any) => (
-          <Row key={p.id} l={`${p.code ?? "—"} · ${idr(p.total)}`} r={<StatusBadge status={p.status} />} />
+          <Row
+            key={p.id}
+            l={
+              p.code ? (
+                <a href={`/admin/payments/${p.code}`} target="_blank" rel="noopener noreferrer" className="font-mono text-brand-dark hover:underline">
+                  {p.code}
+                </a>
+              ) : "—"
+            }
+            r={<span className="flex items-center gap-3">{idr(p.total)}<StatusBadge status={p.status} /></span>}
+          />
         ))}
       </Section>
 
@@ -162,7 +164,16 @@ function OrderDetail({ code }: { code: string }) {
       <Section title="Fulfillment">
         {any.fulfillments.length === 0 ? <Empty /> : any.fulfillments.map((f: any) => (
           <div key={f.id} className="space-y-1">
-            <Row l={`${f.code} · started ${dateTime(f.startedAt)}`} r={<StatusBadge status={f.status} />} />
+            <Row
+              l={
+                f.code ? (
+                  <a href={`/admin/fulfillments/${f.code}`} target="_blank" rel="noopener noreferrer" className="font-mono text-brand-dark hover:underline">
+                    {f.code}
+                  </a>
+                ) : "—"
+              }
+              r={<span className="flex items-center gap-3"><span className="text-xs text-gray-500">started {dateTime(f.startedAt)}</span><StatusBadge status={f.status} /></span>}
+            />
             {f.paymentProofs?.map((pp: any) => (
               <a key={pp.id} href={fileUrl(pp.objectKey ?? pp.url)} target="_blank" rel="noopener noreferrer" className="block text-xs text-brand-dark hover:underline">
                 Proof: {pp.fileName ?? "image"}

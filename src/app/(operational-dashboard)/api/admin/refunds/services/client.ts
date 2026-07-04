@@ -32,8 +32,21 @@ export interface RefundDetail {
   refundAt: string | null;
   cancelledAt: string | null;
   finishedAt: string | null;
-  refundProof: string | null;
-  order: { id: string; customer: { name: string; email: string; phone: string } | null } | null;
+  order:
+    | {
+        id: string;
+        customer: { name: string; email: string; phone: string } | null;
+        // Proof lives in refund_proofs, reached through the receipt.
+        receipts: {
+          refundProofs: {
+            id: string;
+            objectKey: string | null;
+            url: string | null;
+            fileName: string | null;
+          }[];
+        }[];
+      }
+    | null;
 }
 
 export function useRefund(id: string | null) {
@@ -74,3 +87,23 @@ function useRefundAction(action: "cancel" | "finish") {
 
 export const useCancelRefund = () => useRefundAction("cancel");
 export const useFinishRefund = () => useRefundAction("finish");
+
+// Approve a refund with a proof image (mirror of useMarkPaid).
+export function useRefundRefunded() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      code: string;
+      key: string;
+      fileName?: string;
+      contentType?: string;
+    }) => {
+      await apiClient.post(`/api/admin/refunds/${input.code}/refunded`, {
+        key: input.key,
+        fileName: input.fileName,
+        contentType: input.contentType,
+      });
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: refundKeys.all }),
+  });
+}

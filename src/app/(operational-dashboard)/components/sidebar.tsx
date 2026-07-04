@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSignOut } from "@/app/(operational-dashboard)/api/admin/auth/services/client";
@@ -10,21 +11,59 @@ interface NavItem {
   minLevel: number;
 }
 
+interface NavGroup {
+  label: string;
+  items: NavItem[];
+}
+
 // Access levels mirror OPERATIONAL_DASHBOARD.md.
-const NAV: NavItem[] = [
-  { label: "Dashboard", href: "/admin", minLevel: 0 },
-  { label: "OTP requests", href: "/admin/otp-requests", minLevel: 1 },
-  { label: "Customer management", href: "/admin/customers", minLevel: 1 },
-  { label: "Courier management", href: "/admin/couriers", minLevel: 1 },
-  { label: "Product management", href: "/admin/products", minLevel: 0 },
-  { label: "Promo management", href: "/admin/promos", minLevel: 0 },
-  { label: "Order management", href: "/admin/orders", minLevel: 2 },
-  { label: "Delivery management", href: "/admin/deliveries", minLevel: 2 },
-  { label: "Payment management", href: "/admin/payments", minLevel: 3 },
-  { label: "Payment methods", href: "/admin/payment-methods", minLevel: 3 },
-  { label: "Refund management", href: "/admin/refunds", minLevel: 3 },
-  { label: "Content management", href: "/admin/content", minLevel: 0 },
+const DASHBOARD: NavItem = { label: "Dashboard", href: "/admin", minLevel: 0 };
+
+const GROUPS: NavGroup[] = [
+  {
+    label: "Account manager",
+    items: [
+      { label: "Customers", href: "/admin/customers", minLevel: 1 },
+      { label: "Couriers", href: "/admin/couriers", minLevel: 1 },
+      { label: "Payment methods", href: "/admin/payment-methods", minLevel: 3 },
+    ],
+  },
+  {
+    label: "Store manager",
+    items: [
+      { label: "Products", href: "/admin/products", minLevel: 0 },
+      { label: "Promo", href: "/admin/promos", minLevel: 0 },
+    ],
+  },
+  {
+    label: "Operational",
+    items: [
+      { label: "OTP requests", href: "/admin/otp-requests", minLevel: 1 },
+      { label: "Orders", href: "/admin/orders", minLevel: 2 },
+      { label: "Deliveries", href: "/admin/deliveries", minLevel: 2 },
+    ],
+  },
+  {
+    label: "Finance",
+    items: [
+      { label: "Invoices", href: "/admin/payments", minLevel: 3 },
+      { label: "Fulfillments", href: "/admin/fulfillments", minLevel: 2 },
+      { label: "Refunds", href: "/admin/refunds", minLevel: 3 },
+      { label: "Receipts", href: "/admin/receipts", minLevel: 3 },
+    ],
+  },
+  {
+    label: "CMS",
+    items: [
+      { label: "Site config", href: "/admin/site-config", minLevel: 0 },
+      { label: "Blogs", href: "/admin/blogs", minLevel: 0 },
+    ],
+  },
 ];
+
+function isActive(pathname: string, href: string): boolean {
+  return href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
+}
 
 export function Sidebar({
   accessLevel,
@@ -37,7 +76,18 @@ export function Sidebar({
   const router = useRouter();
   const signOut = useSignOut();
 
-  const items = NAV.filter((n) => accessLevel >= n.minLevel);
+  // Only groups with at least one accessible item are shown.
+  const groups = GROUPS.map((g) => ({
+    ...g,
+    items: g.items.filter((i) => accessLevel >= i.minLevel),
+  })).filter((g) => g.items.length > 0);
+
+  // A group is open by default if it contains the active page.
+  const [open, setOpen] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(
+      GROUPS.map((g) => [g.label, g.items.some((i) => isActive(pathname, i.href))]),
+    ),
+  );
 
   async function onSignOut() {
     await signOut.mutateAsync();
@@ -52,24 +102,29 @@ export function Sidebar({
         <div className="text-xs text-gray-500">Operational dashboard</div>
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto p-2">
-        {items.map((item) => {
-          const active =
-            item.href === "/admin"
-              ? pathname === "/admin"
-              : pathname.startsWith(item.href);
+      <nav className="flex-1 space-y-2 overflow-y-auto p-2">
+        <ItemLink item={DASHBOARD} active={isActive(pathname, DASHBOARD.href)} />
+
+        {groups.map((g) => {
+          const isOpen = open[g.label] ?? false;
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`block rounded-md px-3 py-2 text-sm ${
-                active
-                  ? "bg-brand text-white"
-                  : "text-gray-700 hover:bg-gray-100"
-              }`}
-            >
-              {item.label}
-            </Link>
+            <div key={g.label}>
+              <button
+                type="button"
+                onClick={() => setOpen((o) => ({ ...o, [g.label]: !isOpen }))}
+                className="flex w-full items-center justify-between rounded-md px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500 hover:bg-gray-100"
+              >
+                {g.label}
+                <span className={`text-[10px] transition-transform ${isOpen ? "rotate-180" : ""}`}>▾</span>
+              </button>
+              {isOpen && (
+                <div className="mt-1 space-y-1 pl-2">
+                  {g.items.map((item) => (
+                    <ItemLink key={item.href} item={item} active={isActive(pathname, item.href)} />
+                  ))}
+                </div>
+              )}
+            </div>
           );
         })}
       </nav>
@@ -86,5 +141,18 @@ export function Sidebar({
         </button>
       </div>
     </aside>
+  );
+}
+
+function ItemLink({ item, active }: { item: NavItem; active: boolean }) {
+  return (
+    <Link
+      href={item.href}
+      className={`block rounded-md px-3 py-2 text-sm ${
+        active ? "bg-brand text-white" : "text-gray-700 hover:bg-gray-100"
+      }`}
+    >
+      {item.label}
+    </Link>
   );
 }

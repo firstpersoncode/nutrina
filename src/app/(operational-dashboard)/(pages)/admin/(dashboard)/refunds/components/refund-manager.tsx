@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { apiClient } from "@/app/(operational-dashboard)/api/api-client";
 import { useRefundStore } from "@/app/(operational-dashboard)/stores/refunds/context";
 import {
   useRefunds,
   useRefund,
   useCancelRefund,
   useFinishRefund,
+  useRefundRefunded,
 } from "@/app/(operational-dashboard)/api/admin/refunds/services/client";
 import {
   DataTable,
@@ -17,6 +19,7 @@ import { StatusBadge } from "@/app/(operational-dashboard)/components/status-bad
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { SearchBar } from "@/app/(operational-dashboard)/components/search-bar";
 import { idr, shortDate, dateTime } from "@/app/(operational-dashboard)/lib/format";
+import { fileUrl } from "@/app/(operational-dashboard)/lib/env";
 import type { RefundListRow } from "@/app/(operational-dashboard)/api/admin/refunds/services/server";
 
 export function RefundManager() {
@@ -25,6 +28,7 @@ export function RefundManager() {
   const cancelMut = useCancelRefund();
   const finishMut = useFinishRefund();
   const [viewingId, setViewingId] = useState<string | null>(null);
+  const [refundingCode, setRefundingCode] = useState<string | null>(null);
   const result = query.data ?? store.initialData;
 
   const columns: Column<RefundListRow>[] = [
@@ -87,10 +91,10 @@ export function RefundManager() {
         actions={(r) => (
           <div className="flex justify-end gap-3">
             <button onClick={() => setViewingId(r.code ?? r.id)} className="text-sm text-gray-600 hover:underline">View</button>
-            {r.status !== "cancelled" && r.status !== "finished" && (
+            {r.status === "requested" && (
               <>
-                <button onClick={() => finishMut.mutate(r.code ?? r.id)} className="text-sm text-green-600 hover:underline">
-                  Finish
+                <button onClick={() => setRefundingCode(r.code ?? r.id)} className="text-sm text-green-600 hover:underline">
+                  Refund
                 </button>
                 <button
                   onClick={() => { if (confirm("Cancel refund?")) cancelMut.mutate(r.code ?? r.id); }}
@@ -100,9 +104,17 @@ export function RefundManager() {
                 </button>
               </>
             )}
+            {r.status === "refunded" && (
+              <button onClick={() => finishMut.mutate(r.code ?? r.id)} className="text-sm text-green-600 hover:underline">
+                Finish
+              </button>
+            )}
           </div>
         )}
       />
+      <Modal open={!!refundingCode} onClose={() => setRefundingCode(null)} title="Refund — upload refund proof" maxWidth="max-w-md">
+        {refundingCode && <MarkRefundedPanel code={refundingCode} onClose={() => setRefundingCode(null)} />}
+      </Modal>
       <Modal open={!!viewingId} onClose={() => setViewingId(null)} title="Refund details">
         {viewingId && <RefundDetailPanel id={viewingId} />}
       </Modal>
@@ -133,14 +145,93 @@ function RefundDetailPanel({ id }: { id: string }) {
           <div><span className="text-gray-500">Refunded:</span> {dateTime(data.refundAt)}</div>
           <div><span className="text-gray-500">Finished:</span> {dateTime(data.finishedAt)}</div>
           <div><span className="text-gray-500">Cancelled:</span> {dateTime(data.cancelledAt)}</div>
-          {data.refundProof && (
-            <div className="md:col-span-2">
-              <span className="text-gray-500">Proof:</span>{" "}
-              <a href={data.refundProof} target="_blank" rel="noopener noreferrer" className="text-brand-dark hover:underline">View image</a>
-            </div>
-          )}
+          {(() => {
+            const proofs = (data.order?.receipts ?? []).flatMap((rc) => rc.refundProofs);
+            if (proofs.length === 0) return null;
+            return (
+              <div className="md:col-span-2">
+                <span className="text-gray-500">Proof:</span>{" "}
+                {proofs.map((pp, i) => (
+                  <a
+                    key={pp.id}
+                    href={fileUrl(pp.objectKey ?? pp.url)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mr-3 text-brand-dark hover:underline"
+                  >
+                    {pp.fileName ?? `Image ${i + 1}`}
+                  </a>
+                ))}
+              </div>
+            );
+          })()}
         </div>
       )}
     </>
+  );
+}
+
+function MarkRefundedPanel({ code, onClose }: { code: string; onClose: () => void }) {
+  const refundMut = useRefundRefunded();
+  const [file, setFile] = useState<File | null>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit() {
+    if (!file) { setError("Please choose the refund proof image."); return; }
+    setPending(true);
+    setError(null);
+    try {
+      // 1) ask backend for a presigned PUT url
+      const { data: presign } = await apiClient.post<{
+        uploadUrl: string;
+        key: string;
+      }>("/api/admin/uploads/presign", {
+        fileName: file.name,
+        contentType: file.type,
+        folder: "refund-proofs",
+      });
+      // 2) FE uploads the file directly to the bucket
+      const put = await fetch(presign.uploadUrl, {
+        method: "PUT",
+        body: file,
+        headers: { "Content-Type": file.type },
+      });
+      if (!put.ok) throw new Error("Upload to storage failed");
+      // 3) send the object key back to approve the refund
+      await refundMut.mutateAsync({
+        code,
+        key: presign.key,
+        fileName: file.name,
+        contentType: file.type,
+      });
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to refund");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      <input
+        type="file"
+        accept="image/*"
+        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+        className="block text-sm"
+      />
+      {error && <p className="text-sm text-red-600">{error}</p>}
+      <div className="flex gap-2">
+        <button
+          onClick={submit}
+          disabled={pending || !file}
+          className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-60"
+        >
+          {pending ? "Uploading…" : "Confirm refund"}
+        </button>
+        <button onClick={onClose} className="rounded-md border px-4 py-2 text-sm hover:bg-gray-50">Cancel</button>
+      </div>
+    </div>
   );
 }

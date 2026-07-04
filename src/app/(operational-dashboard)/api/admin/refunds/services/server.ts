@@ -85,8 +85,17 @@ export async function listRefunds(
 }
 
 export async function getRefund(id: string) {
+  // Refund proof is sourced via the order's receipt (refund_proofs), never
+  // stored on the refund itself.
   return db.query.refunds.findFirst({
     where: eq(refunds.code, id),
-    with: { order: { with: { customer: true } } },
+    with: {
+      order: {
+        with: {
+          customer: true,
+          receipts: { with: { refundProofs: true } },
+        },
+      },
+    },
   });
 }

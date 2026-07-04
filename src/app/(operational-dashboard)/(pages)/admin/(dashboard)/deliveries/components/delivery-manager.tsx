@@ -172,26 +172,28 @@ function CreateDeliveryForm({
   pending,
   error,
 }: {
-  onSubmit: (v: { orderCode: string; deliveryAddress: string; scheduledAt: string }) => void;
+  onSubmit: (v: { orderCode: string; deliveryDate: string }) => void;
   onCancel: () => void;
   pending: boolean;
   error?: string;
 }) {
   const [orderCode, setOrderCode] = useState("");
-  const [deliveryAddress, setDeliveryAddress] = useState("");
-  const [scheduledAt, setScheduledAt] = useState("");
+  const [deliveryDate, setDeliveryDate] = useState("");
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        onSubmit({ orderCode, deliveryAddress, scheduledAt });
+        onSubmit({ orderCode, deliveryDate });
       }}
       className="space-y-3"
     >
       <input className="input" placeholder="Order code" value={orderCode} onChange={(e) => setOrderCode(e.target.value)} required />
-      <input className="input" placeholder="Delivery address" value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} required />
-      <input className="input" type="datetime-local" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} required />
+      <p className="text-xs text-gray-500">
+        Address is taken from the customer&apos;s primary address, and the time of
+        day from the order&apos;s delivery time. Pick the delivery date only.
+      </p>
+      <input className="input" type="date" value={deliveryDate} onChange={(e) => setDeliveryDate(e.target.value)} required />
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="flex gap-2">
         <button disabled={pending} className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-60">

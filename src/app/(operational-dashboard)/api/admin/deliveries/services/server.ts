@@ -1,12 +1,28 @@
 import "server-only";
-import { and, count, eq, ilike, or, type SQL } from "drizzle-orm";
+import { and, count, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
-import { couriers, customers, deliveries, orders } from "@/db/schema";
+import { addresses, couriers, customers, deliveries, orders } from "@/db/schema";
 import { paginated, type Paginated } from "@/app/(operational-dashboard)/lib/http";
 import {
   buildDeliveryListQuery,
   type DeliveryListInput,
 } from "../lib/delivery-query";
+
+/** One-line address string from an address record. */
+export function formatAddress(
+  a?: { address: string; city: string; province: string } | null,
+): string {
+  if (!a) return "—";
+  return [a.address, a.city, a.province].filter(Boolean).join(", ") || "—";
+}
+
+// Delivery address is derived from the order customer's PRIMARY address.
+const primaryAddressJoin = and(
+  eq(addresses.ownerId, customers.id),
+  eq(addresses.isPrimary, true),
+);
+// SQL fragment producing the one-line address (empty string if none).
+const addressExpr = sql<string>`concat_ws(', ', ${addresses.address}, ${addresses.city}, ${addresses.province})`;
 
 export interface DeliveryListRow {
   id: string;
@@ -35,7 +51,8 @@ export async function listDeliveries(
         ilike(deliveries.code, `%${term}%`),
         ilike(orders.code, `%${term}%`),
         ilike(customers.name, `%${term}%`),
-        ilike(deliveries.deliveryAddress, `%${term}%`),
+        ilike(addresses.address, `%${term}%`),
+        ilike(addresses.city, `%${term}%`),
       )
     : undefined;
   const where = and(...([plan.where, search].filter(Boolean) as SQL[]));
@@ -47,7 +64,7 @@ export async function listDeliveries(
       orderId: deliveries.orderId,
       orderCode: orders.code,
       status: deliveries.status,
-      deliveryAddress: deliveries.deliveryAddress,
+      deliveryAddress: addressExpr,
       scheduledAt: deliveries.scheduledAt,
       preparedAt: deliveries.preparedAt,
       pickedAt: deliveries.pickedAt,
@@ -58,6 +75,7 @@ export async function listDeliveries(
     .from(deliveries)
     .innerJoin(orders, eq(deliveries.orderId, orders.id))
     .innerJoin(customers, eq(orders.customerId, customers.id))
+    .leftJoin(addresses, primaryAddressJoin)
     .leftJoin(couriers, eq(deliveries.pickedBy, couriers.id))
     .where(where)
     .orderBy(plan.orderBy)
@@ -69,14 +87,48 @@ export async function listDeliveries(
     .from(deliveries)
     .innerJoin(orders, eq(deliveries.orderId, orders.id))
     .innerJoin(customers, eq(orders.customerId, customers.id))
+    .leftJoin(addresses, primaryAddressJoin)
     .where(where);
 
   return paginated(rows, total, input.page, input.pageSize);
 }
 
 export async function getDelivery(id: string) {
-  return db.query.deliveries.findFirst({
+  const row = await db.query.deliveries.findFirst({
     where: eq(deliveries.code, id),
-    with: { order: { with: { customer: true } }, courier: true },
+    with: {
+      order: { with: { customer: { with: { addresses: true } } } },
+      courier: true,
+    },
   });
+  if (!row) return null;
+
+  const addrs = row.order?.customer?.addresses ?? [];
+  const primary = addrs.find((a) => a.isPrimary) ?? addrs[0] ?? null;
+
+  return {
+    id: row.id,
+    orderId: row.orderId,
+    status: row.status,
+    deliveryAddress: formatAddress(primary),
+    lat: primary?.lat ?? null,
+    lng: primary?.lng ?? null,
+    scheduledAt: row.scheduledAt,
+    preparedAt: row.preparedAt,
+    pickedAt: row.pickedAt,
+    deliveredAt: row.deliveredAt,
+    cancelledAt: row.cancelledAt,
+    finishedAt: row.finishedAt,
+    courier: row.courier
+      ? { name: row.courier.name, phone: row.courier.phone }
+      : null,
+    order: row.order
+      ? {
+          id: row.order.id,
+          customer: row.order.customer
+            ? { name: row.order.customer.name, phone: row.order.customer.phone }
+            : null,
+        }
+      : null,
+  };
 }

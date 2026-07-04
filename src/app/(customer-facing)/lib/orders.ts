@@ -4,13 +4,14 @@ import { db } from "@/db";
 import { orders, payments } from "@/db/schema";
 
 const ORDER_WITH = {
-  customer: true,
+  customer: { with: { addresses: true } },
   promo: true,
   items: { with: { product: true } },
   deliveries: { with: { courier: true } },
   payments: true,
   refunds: true,
   fulfillments: { with: { paymentProofs: true } },
+  receipts: { with: { refundProofs: true } },
 } as const;
 
 /** Full order aggregate looked up by an invoice (payment) code. */

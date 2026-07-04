@@ -9,6 +9,7 @@ import {
   usePayment,
   useMarkPaid,
   useFinishPayment,
+  useCancelPayment,
 } from "@/app/(operational-dashboard)/api/admin/payments/services/client";
 import {
   DataTable,
@@ -25,6 +26,7 @@ export function PaymentManager() {
   const store = usePaymentStore();
   const query = usePayments(store.params);
   const finishMut = useFinishPayment();
+  const cancelMut = useCancelPayment();
   const [viewingId, setViewingId] = useState<string | null>(null);
   const [payingCode, setPayingCode] = useState<string | null>(null);
   const result = query.data ?? store.initialData;
@@ -71,7 +73,7 @@ export function PaymentManager() {
           onChange={(e) => store.setFilter("status", e.target.value || undefined)}
         >
           <option value="">All statuses</option>
-          {["pending", "paid", "finished", "expired"].map((s) => (
+          {["pending", "paid", "finished", "expired", "cancelled"].map((s) => (
             <option key={s} value={s}>{s}</option>
           ))}
         </select>
@@ -99,6 +101,14 @@ export function PaymentManager() {
                 Finish
               </button>
             )}
+            {p.status !== "finished" && p.status !== "cancelled" && (
+              <button
+                onClick={() => { if (confirm("Cancel payment?")) cancelMut.mutate(p.code ?? p.id); }}
+                className="text-sm text-red-600 hover:underline"
+              >
+                Cancel
+              </button>
+            )}
           </div>
         )}
       />
@@ -108,7 +118,9 @@ export function PaymentManager() {
       <Modal open={!!viewingId} onClose={() => setViewingId(null)} title="Invoice details">
         {viewingId && <PaymentDetailPanel id={viewingId} />}
       </Modal>
-      {finishMut.isError && <p className="text-sm text-red-600">{finishMut.error.message}</p>}
+      {(finishMut.isError || cancelMut.isError) && (
+        <p className="text-sm text-red-600">{finishMut.error?.message || cancelMut.error?.message}</p>
+      )}
     </div>
   );
 }
@@ -195,13 +207,28 @@ function PaymentDetailPanel({ id }: { id: string }) {
           <div><span className="text-gray-500">Expires:</span> {dateTime(data.expiredAt)}</div>
           <div><span className="text-gray-500">Paid:</span> {dateTime(data.paidAt)}</div>
           <div><span className="text-gray-500">Finished:</span> {dateTime(data.finishedAt)}</div>
+          <div><span className="text-gray-500">Cancelled:</span> {dateTime(data.cancelledAt)}</div>
           <div><span className="text-gray-500">Gateway ref:</span> {data.gatewayRef ?? "—"}</div>
-          {data.paymentProof && (
-            <div className="md:col-span-2">
-              <span className="text-gray-500">Proof:</span>{" "}
-              <a href={fileUrl(data.paymentProof)} target="_blank" rel="noopener noreferrer" className="text-brand-dark hover:underline">View image</a>
-            </div>
-          )}
+          {(() => {
+            const proofs = (data.order?.fulfillments ?? []).flatMap((f) => f.paymentProofs);
+            if (proofs.length === 0) return null;
+            return (
+              <div className="md:col-span-2">
+                <span className="text-gray-500">Proof:</span>{" "}
+                {proofs.map((pp, i) => (
+                  <a
+                    key={pp.id}
+                    href={fileUrl(pp.objectKey ?? pp.url)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mr-3 text-brand-dark hover:underline"
+                  >
+                    {pp.fileName ?? `Image ${i + 1}`}
+                  </a>
+                ))}
+              </div>
+            );
+          })()}
         </div>
       )}
     </>

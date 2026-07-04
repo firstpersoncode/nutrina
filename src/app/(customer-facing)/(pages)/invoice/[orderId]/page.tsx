@@ -121,8 +121,30 @@ export default async function InvoicePage({
       {/* Refund */}
       <div className="mt-6">
         {activeRefund ? (
-          <div className="rounded-lg border bg-white p-4 text-sm">
-            Refund status: <span className="font-medium capitalize">{activeRefund.status}</span>
+          <div className="space-y-3 rounded-lg border bg-white p-4 text-sm">
+            <div>
+              Refund status: <span className="font-medium capitalize">{activeRefund.status}</span>
+            </div>
+            {(() => {
+              const proofs = order.receipts.flatMap((rc) => rc.refundProofs);
+              if (proofs.length === 0) return null;
+              return (
+                <div className="space-y-2">
+                  <div className="font-medium">Refund proof</div>
+                  <div className="flex flex-wrap gap-3">
+                    {proofs.map((pp) => {
+                      const src = fileUrl(pp.objectKey ?? pp.url);
+                      return (
+                        <a key={pp.id} href={src} target="_blank" rel="noopener noreferrer" className="overflow-hidden rounded border bg-white">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={src} alt={pp.fileName ?? "refund proof"} className="h-24 w-24 object-cover" />
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         ) : canRefund ? (
           <RefundFlow orderId={order.id} />
