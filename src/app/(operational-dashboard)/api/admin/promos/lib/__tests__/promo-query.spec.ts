@@ -8,15 +8,15 @@ describe("buildPromoListQuery", () => {
     expect(q.where).toBeUndefined();
   });
 
-  it("supports endsAt sort and combined filters", () => {
+  it("supports title sort and combined filters", () => {
     const q = buildPromoListQuery({
       page: 1,
       pageSize: 20,
-      sort: "endsAt",
+      sort: "title",
       q: "SUMMER",
       filters: { status: "active", label: "seasonal" },
     });
-    expect(q.sortColumn).toBe("endsAt");
+    expect(q.sortColumn).toBe("title");
     expect(q.where).toBeDefined();
   });
 });

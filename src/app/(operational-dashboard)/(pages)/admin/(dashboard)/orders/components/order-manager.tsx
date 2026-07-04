@@ -5,8 +5,8 @@ import { useOrderStore } from "@/app/(operational-dashboard)/stores/orders/conte
 import {
   useOrders,
   useOrder,
-  useCancelOrder,
 } from "@/app/(operational-dashboard)/api/admin/orders/services/client";
+import { OrderActions } from "./order-actions";
 import {
   DataTable,
   type Column,
@@ -22,7 +22,6 @@ import type { OrderListRow } from "@/app/(operational-dashboard)/api/admin/order
 export function OrderManager() {
   const store = useOrderStore();
   const query = useOrders(store.params);
-  const cancelMut = useCancelOrder();
   const [viewing, setViewing] = useState<string | null>(null);
   const result = query.data ?? store.initialData;
 
@@ -92,23 +91,13 @@ export function OrderManager() {
             <button onClick={() => setViewing(o.code ?? o.id)} className="text-sm text-brand-dark hover:underline">
               View
             </button>
-            {o.status !== "cancelled" && (
-              <button
-                onClick={() => {
-                  if (confirm("Cancel this order?")) cancelMut.mutate(o.code ?? o.id);
-                }}
-                className="text-sm text-red-600 hover:underline"
-              >
-                Cancel
-              </button>
-            )}
+            <OrderActions code={o.code ?? o.id} status={o.status} />
           </div>
         )}
       />
       <Modal open={!!viewing} onClose={() => setViewing(null)} title="Order details">
         {viewing && <OrderDetail code={viewing} />}
       </Modal>
-      {cancelMut.isError && <p className="text-sm text-red-600">{cancelMut.error.message}</p>}
     </div>
   );
 }
@@ -123,6 +112,9 @@ function OrderDetail({ code }: { code: string }) {
       <div className="flex items-center gap-3">
         <span className="font-mono">{any.code}</span>
         <StatusBadge status={any.status} />
+        <div className="ml-auto">
+          <OrderActions code={any.code ?? any.id} status={any.status} />
+        </div>
       </div>
       <div className="grid grid-cols-1 gap-1 md:grid-cols-2">
         <div><span className="text-gray-500">Customer:</span> {any.customer?.name} · {any.customer?.phone}</div>

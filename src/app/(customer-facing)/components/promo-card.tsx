@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Image from "next/image";
-import { shortDate } from "../lib/format";
 
 export interface PromoCardData {
   id: string;
@@ -8,7 +7,6 @@ export interface PromoCardData {
   title: string;
   pictures: string[];
   labels: string[];
-  endsAt: Date | string | null;
 }
 
 export function PromoCard({ promo }: { promo: PromoCardData }) {
@@ -30,9 +28,6 @@ export function PromoCard({ promo }: { promo: PromoCardData }) {
       </div>
       <div className="p-3">
         <div className="line-clamp-1 font-medium">{promo.title}</div>
-        {promo.endsAt && (
-          <div className="mt-1 text-xs text-gray-500">Ends {shortDate(promo.endsAt)}</div>
-        )}
       </div>
     </Link>
   );

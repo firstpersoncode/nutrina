@@ -22,12 +22,6 @@ export type PromoInput = {
   labels?: string[];
   description?: string;
   content?: string;
-  startsAt?: string;
-  endsAt?: string;
-  applicableProducts?: string[];
-  applicableOrderMinDays?: number;
-  applicableOrderMaxDays?: number;
-  quantity?: number;
   discountPercent?: number;
   discountAmount?: number;
 };

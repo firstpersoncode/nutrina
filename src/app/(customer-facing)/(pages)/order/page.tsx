@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getPublicProduct, promosForProduct } from "@/app/(customer-facing)/lib/catalog";
+import { getPublicProduct, activePromoOf } from "@/app/(customer-facing)/lib/catalog";
 import { getCustomerId } from "@/app/(customer-facing)/lib/customer-session";
 import { applyDiscount } from "@/app/(customer-facing)/lib/order-pricing";
 import { idr } from "../../lib/format";
@@ -47,8 +47,7 @@ export default async function OrderPage({
     );
   }
 
-  const promos = await promosForProduct(product.id);
-  const autoPromo = promos.length === 1 ? promos[0] : null;
+  const autoPromo = activePromoOf(product);
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
@@ -61,7 +60,9 @@ export default async function OrderPage({
       <div className="mt-6 space-y-2 rounded-lg border bg-white p-4">
         <div className="flex items-center justify-between">
           <span className="font-medium">{product.title}</span>
-          <span>{idr(product.price)}</span>
+          <span className={autoPromo ? "text-gray-400 line-through" : undefined}>
+            {idr(product.price)}
+          </span>
         </div>
         {autoPromo && (
           <>
@@ -85,11 +86,7 @@ export default async function OrderPage({
       </div>
 
       <div className="mt-6">
-        <OrderForm
-          productId={product.id}
-          autoPromoCode={autoPromo?.code}
-          promoOptions={promos.map((p) => ({ code: p.code, title: p.title }))}
-        />
+        <OrderForm productId={product.id} />
       </div>
     </div>
   );

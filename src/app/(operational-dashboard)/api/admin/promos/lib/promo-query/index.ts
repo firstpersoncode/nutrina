@@ -6,7 +6,6 @@ const SORT_COLUMNS = {
   title: promos.title,
   code: promos.code,
   createdAt: promos.createdAt,
-  endsAt: promos.endsAt,
 } as const;
 
 export interface PromoListInput {

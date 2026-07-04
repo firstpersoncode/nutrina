@@ -39,6 +39,12 @@ export interface DeliveryDetail {
   cancelledAt: string | null;
   finishedAt: string | null;
   courier: { name: string; phone: string } | null;
+  courierLocation: {
+    lat: number;
+    lng: number;
+    province: string | null;
+    city: string | null;
+  } | null;
   order: { id: string; customer: { name: string; phone: string } | null } | null;
 }
 

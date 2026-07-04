@@ -11,12 +11,6 @@ export const promoWriteSchema = z.object({
   metaTitle: z.string().optional(),
   metaDescription: z.string().optional(),
   metaTags: z.array(z.string()).default([]),
-  startsAt: z.coerce.date().optional(),
-  endsAt: z.coerce.date().optional(),
-  applicableProducts: z.array(z.string()).default([]),
-  applicableOrderMinDays: z.number().int().positive().optional(),
-  applicableOrderMaxDays: z.number().int().positive().optional(),
-  quantity: z.number().int().nonnegative().optional(),
   discountPercent: z.number().int().min(0).max(100).optional(),
   discountAmount: z.number().int().nonnegative().optional(),
 });

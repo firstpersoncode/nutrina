@@ -1,7 +1,14 @@
 import "server-only";
-import { and, count, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
-import { addresses, couriers, customers, deliveries, orders } from "@/db/schema";
+import {
+  addresses,
+  courierCoordinates,
+  couriers,
+  customers,
+  deliveries,
+  orders,
+} from "@/db/schema";
 import { paginated, type Paginated } from "@/app/(operational-dashboard)/lib/http";
 import {
   buildDeliveryListQuery,
@@ -106,7 +113,30 @@ export async function getDelivery(id: string) {
   const addrs = row.order?.customer?.addresses ?? [];
   const primary = addrs.find((a) => a.isPrimary) ?? addrs[0] ?? null;
 
+  // If picked, include the courier's latest recorded location.
+  let courierLocation: {
+    lat: number;
+    lng: number;
+    province: string | null;
+    city: string | null;
+  } | null = null;
+  if (row.pickedBy) {
+    const [loc] = await db
+      .select({
+        lat: courierCoordinates.lat,
+        lng: courierCoordinates.lng,
+        province: courierCoordinates.province,
+        city: courierCoordinates.city,
+      })
+      .from(courierCoordinates)
+      .where(eq(courierCoordinates.courierId, row.pickedBy))
+      .orderBy(desc(courierCoordinates.createdAt))
+      .limit(1);
+    courierLocation = loc ?? null;
+  }
+
   return {
+    courierLocation,
     id: row.id,
     orderId: row.orderId,
     status: row.status,

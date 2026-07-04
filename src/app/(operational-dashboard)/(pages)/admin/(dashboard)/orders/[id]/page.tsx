@@ -5,6 +5,7 @@ import { getOrderDetail } from "@/app/(operational-dashboard)/lib/orders";
 import { StatusBadge } from "@/app/(operational-dashboard)/components/status-badge";
 import { idr, dateTime, shortDate } from "@/app/(operational-dashboard)/lib/format";
 import { fileUrl } from "@/app/(operational-dashboard)/lib/env";
+import { OrderActions } from "../components/order-actions";
 
 export const metadata = { title: "Order detail" };
 
@@ -26,6 +27,9 @@ export default async function OrderDetailPage({
         </Link>
         <h1 className="text-2xl font-semibold">Order {order.code ?? order.id.slice(0, 8)}</h1>
         <StatusBadge status={order.status} />
+        <div className="ml-auto">
+          <OrderActions code={order.code ?? order.id} status={order.status} />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">

@@ -33,10 +33,10 @@ export function PromoManager({ canDelete }: { canDelete: boolean }) {
     { key: "title", header: "Title", sortable: true },
     { key: "status", header: "Status", render: (p) => <span className="rounded bg-gray-100 px-2 py-0.5 text-xs">{p.status}</span> },
     {
-      key: "endsAt",
-      header: "Ends",
+      key: "createdAt",
+      header: "Created",
       sortable: true,
-      render: (p) => (p.endsAt ? new Date(p.endsAt).toLocaleDateString() : "—"),
+      render: (p) => new Date(p.createdAt).toLocaleDateString(),
     },
     {
       key: "discount",

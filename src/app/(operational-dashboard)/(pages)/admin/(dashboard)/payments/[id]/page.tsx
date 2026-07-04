@@ -5,6 +5,7 @@ import { getPayment } from "@/app/(operational-dashboard)/api/admin/payments/ser
 import { StatusBadge } from "@/app/(operational-dashboard)/components/status-badge";
 import { idr, dateTime } from "@/app/(operational-dashboard)/lib/format";
 import { fileUrl } from "@/app/(operational-dashboard)/lib/env";
+import { PaymentActions } from "../components/payment-actions";
 
 export const metadata = { title: "Payment detail" };
 
@@ -28,6 +29,9 @@ export default async function PaymentDetailPage({
         </Link>
         <h1 className="text-2xl font-semibold">Invoice {payment.code ?? payment.id.slice(0, 8)}</h1>
         <StatusBadge status={payment.status} />
+        <div className="ml-auto">
+          <PaymentActions code={payment.code ?? payment.id} status={payment.status} />
+        </div>
       </div>
 
       <div className="rounded-lg border bg-white">

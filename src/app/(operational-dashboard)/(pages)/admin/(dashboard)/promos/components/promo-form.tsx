@@ -6,8 +6,6 @@ import type { PromoInput } from "@/app/(operational-dashboard)/api/admin/promos/
 import type { PromoRow } from "@/app/(operational-dashboard)/api/admin/promos/services/server";
 
 const csv = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
-const dateInput = (d: Date | string | null | undefined) =>
-  d ? new Date(d).toISOString().slice(0, 10) : "";
 
 export function PromoForm({
   initial,
@@ -28,14 +26,6 @@ export function PromoForm({
   const [labels, setLabels] = useState((initial?.labels ?? []).join(", "));
   const [pictures, setPictures] = useState<string[]>(initial?.pictures ?? []);
   const [description, setDescription] = useState(initial?.description ?? "");
-  const [startsAt, setStartsAt] = useState(dateInput(initial?.startsAt));
-  const [endsAt, setEndsAt] = useState(dateInput(initial?.endsAt));
-  const [applicableProducts, setApplicableProducts] = useState(
-    (initial?.applicableProducts ?? []).join(", "),
-  );
-  const [minDays, setMinDays] = useState(String(initial?.applicableOrderMinDays ?? ""));
-  const [maxDays, setMaxDays] = useState(String(initial?.applicableOrderMaxDays ?? ""));
-  const [quantity, setQuantity] = useState(String(initial?.quantity ?? ""));
   const [discountPercent, setDiscountPercent] = useState(
     String(initial?.discountPercent ?? ""),
   );
@@ -56,12 +46,6 @@ export function PromoForm({
           labels: csv(labels),
           pictures,
           description,
-          startsAt: startsAt || undefined,
-          endsAt: endsAt || undefined,
-          applicableProducts: csv(applicableProducts),
-          applicableOrderMinDays: num(minDays),
-          applicableOrderMaxDays: num(maxDays),
-          quantity: num(quantity),
           discountPercent: num(discountPercent),
           discountAmount: num(discountAmount),
         });
@@ -80,19 +64,17 @@ export function PromoForm({
           </select>
         </F>
         <F label="Labels (comma)"><input className="input" value={labels} onChange={(e) => setLabels(e.target.value)} /></F>
-        <F label="Starts at"><input className="input" type="date" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} /></F>
-        <F label="Ends at"><input className="input" type="date" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} /></F>
       </div>
 
       <ImageUploader value={pictures} onChange={setPictures} folder="promos" />
 
       <F label="Description"><textarea className="input" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} /></F>
-      <F label="Applicable product IDs (comma)"><input className="input" value={applicableProducts} onChange={(e) => setApplicableProducts(e.target.value)} /></F>
+      <p className="text-xs text-gray-500">
+        Assign this promo to products from the Product manager. A promo is just a
+        discount — set percent or a flat IDR amount.
+      </p>
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
-        <F label="Order min days"><input className="input" type="number" value={minDays} onChange={(e) => setMinDays(e.target.value)} /></F>
-        <F label="Order max days"><input className="input" type="number" value={maxDays} onChange={(e) => setMaxDays(e.target.value)} /></F>
-        <F label="Quantity"><input className="input" type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} /></F>
+      <div className="grid grid-cols-2 gap-4">
         <F label="Discount %"><input className="input" type="number" value={discountPercent} onChange={(e) => setDiscountPercent(e.target.value)} /></F>
         <F label="Discount IDR"><input className="input" type="number" value={discountAmount} onChange={(e) => setDiscountAmount(e.target.value)} /></F>
       </div>

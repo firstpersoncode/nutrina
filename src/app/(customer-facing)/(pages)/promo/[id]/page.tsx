@@ -2,8 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { getPublicPromo } from "@/app/(customer-facing)/lib/catalog";
-import { shortDate } from "../../../lib/format";
+import { getPublicPromo, productsForPromo } from "@/app/(customer-facing)/lib/catalog";
+import { idr } from "../../../lib/format";
 
 export async function generateMetadata({
   params,
@@ -28,6 +28,24 @@ export default async function PromoDetailPage({
   const promo = await getPublicPromo(id);
   if (!promo) notFound();
 
+  // CTA target: single eligible product → its detail; else the filtered list.
+  const eligible = await productsForPromo(promo.id);
+  const single = eligible.length === 1 ? eligible[0] : null;
+  const ctaHref = single
+    ? `/products/${single.code ?? single.id}`
+    : `/products?promo=${encodeURIComponent(promo.code)}`;
+  const ctaLabel = single
+    ? `See ${single.title}`
+    : eligible.length === 0
+      ? "See products"
+      : "See eligible products";
+
+  const discountText = promo.discountPercent
+    ? `${promo.discountPercent}% off`
+    : promo.discountAmount
+      ? `${idr(promo.discountAmount)} off`
+      : null;
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
       {promo.pictures[0] && (
@@ -41,10 +59,11 @@ export default async function PromoDetailPage({
         <h1 className="text-3xl font-semibold">{promo.title}</h1>
       </div>
 
-      <div className="mt-2 text-sm text-gray-500">
-        {promo.startsAt && <>Valid {shortDate(promo.startsAt)} </>}
-        {promo.endsAt && <>– {shortDate(promo.endsAt)}</>}
-      </div>
+      {discountText && (
+        <div className="mt-3 inline-block rounded-md bg-brand/10 px-3 py-1 text-lg font-semibold text-brand-dark">
+          {discountText}
+        </div>
+      )}
 
       {promo.description && <p className="mt-4 text-gray-600">{promo.description}</p>}
 
@@ -57,10 +76,10 @@ export default async function PromoDetailPage({
 
       <div className="mt-8">
         <Link
-          href={`/products?promo=${encodeURIComponent(promo.code)}`}
+          href={ctaHref}
           className="rounded-md bg-brand px-6 py-3 font-medium text-white hover:bg-brand-dark"
         >
-          Apply promo — see eligible products
+          {ctaLabel}
         </Link>
       </div>
     </div>

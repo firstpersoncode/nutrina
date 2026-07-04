@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { idr } from "../lib/format";
+import { applyDiscount } from "../lib/order-pricing";
 
 export interface ProductCardData {
   id: string;
@@ -9,10 +10,13 @@ export interface ProductCardData {
   price: number;
   pictures: string[];
   labels: string[];
+  promo?: { discountPercent: number | null; discountAmount: number | null; status: string } | null;
 }
 
 export function ProductCard({ product }: { product: ProductCardData }) {
   const img = product.pictures[0];
+  const promo = product.promo && product.promo.status === "active" ? product.promo : null;
+  const discounted = promo ? applyDiscount(product.price, promo) : product.price;
   return (
     <Link
       href={`/products/${product.code ?? product.id}`}
@@ -27,7 +31,14 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       </div>
       <div className="p-3">
         <div className="line-clamp-1 font-medium">{product.title}</div>
-        <div className="mt-1 text-brand-dark">{idr(product.price)}</div>
+        {promo ? (
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="text-brand-dark">{idr(discounted)}</span>
+            <span className="text-xs text-gray-400 line-through">{idr(product.price)}</span>
+          </div>
+        ) : (
+          <div className="mt-1 text-brand-dark">{idr(product.price)}</div>
+        )}
         {product.labels.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1">
             {product.labels.slice(0, 3).map((l) => (

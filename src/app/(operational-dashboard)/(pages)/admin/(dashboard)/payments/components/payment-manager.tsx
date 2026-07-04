@@ -3,13 +3,9 @@
 import Link from "next/link";
 import { usePaymentStore } from "@/app/(operational-dashboard)/stores/payments/context";
 import { useState } from "react";
-import { apiClient } from "@/app/(operational-dashboard)/api/api-client";
 import {
   usePayments,
   usePayment,
-  useMarkPaid,
-  useFinishPayment,
-  useCancelPayment,
 } from "@/app/(operational-dashboard)/api/admin/payments/services/client";
 import {
   DataTable,
@@ -20,15 +16,13 @@ import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { SearchBar } from "@/app/(operational-dashboard)/components/search-bar";
 import { idr, dateTime } from "@/app/(operational-dashboard)/lib/format";
 import { fileUrl } from "@/app/(operational-dashboard)/lib/env";
+import { PaymentActions } from "./payment-actions";
 import type { PaymentListRow } from "@/app/(operational-dashboard)/api/admin/payments/services/server";
 
 export function PaymentManager() {
   const store = usePaymentStore();
   const query = usePayments(store.params);
-  const finishMut = useFinishPayment();
-  const cancelMut = useCancelPayment();
   const [viewingId, setViewingId] = useState<string | null>(null);
-  const [payingCode, setPayingCode] = useState<string | null>(null);
   const result = query.data ?? store.initialData;
 
   const columns: Column<PaymentListRow>[] = [
@@ -91,101 +85,13 @@ export function PaymentManager() {
         actions={(p) => (
           <div className="flex justify-end gap-3">
             <button onClick={() => setViewingId(p.code ?? p.id)} className="text-sm text-gray-600 hover:underline">View</button>
-            {p.status === "pending" && (
-              <button onClick={() => setPayingCode(p.code ?? p.id)} className="text-sm text-green-600 hover:underline">
-                Mark paid
-              </button>
-            )}
-            {p.status === "paid" && (
-              <button onClick={() => finishMut.mutate(p.code ?? p.id)} className="text-sm text-green-600 hover:underline">
-                Finish
-              </button>
-            )}
-            {p.status !== "finished" && p.status !== "cancelled" && (
-              <button
-                onClick={() => { if (confirm("Cancel payment?")) cancelMut.mutate(p.code ?? p.id); }}
-                className="text-sm text-red-600 hover:underline"
-              >
-                Cancel
-              </button>
-            )}
+            <PaymentActions code={p.code ?? p.id} status={p.status} />
           </div>
         )}
       />
-      <Modal open={!!payingCode} onClose={() => setPayingCode(null)} title="Mark paid — upload payment proof" maxWidth="max-w-md">
-        {payingCode && <MarkPaidPanel code={payingCode} onClose={() => setPayingCode(null)} />}
-      </Modal>
       <Modal open={!!viewingId} onClose={() => setViewingId(null)} title="Invoice details">
         {viewingId && <PaymentDetailPanel id={viewingId} />}
       </Modal>
-      {(finishMut.isError || cancelMut.isError) && (
-        <p className="text-sm text-red-600">{finishMut.error?.message || cancelMut.error?.message}</p>
-      )}
-    </div>
-  );
-}
-
-function MarkPaidPanel({ code, onClose }: { code: string; onClose: () => void }) {
-  const markPaid = useMarkPaid();
-  const [file, setFile] = useState<File | null>(null);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function submit() {
-    if (!file) { setError("Please choose the payment proof image."); return; }
-    setPending(true);
-    setError(null);
-    try {
-      // 1) ask backend for a presigned PUT url
-      const { data: presign } = await apiClient.post<{
-        uploadUrl: string;
-        key: string;
-      }>("/api/admin/uploads/presign", {
-        fileName: file.name,
-        contentType: file.type,
-        folder: "payment-proofs",
-      });
-      // 2) FE uploads the file directly to the bucket
-      const put = await fetch(presign.uploadUrl, {
-        method: "PUT",
-        body: file,
-        headers: { "Content-Type": file.type },
-      });
-      if (!put.ok) throw new Error("Upload to storage failed");
-      // 3) send the object key back to mark the payment paid
-      await markPaid.mutateAsync({
-        code,
-        key: presign.key,
-        fileName: file.name,
-        contentType: file.type,
-      });
-      onClose();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to mark paid");
-    } finally {
-      setPending(false);
-    }
-  }
-
-  return (
-    <div className="space-y-3">
-      <input
-        type="file"
-        accept="image/*"
-        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-        className="block text-sm"
-      />
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      <div className="flex gap-2">
-        <button
-          onClick={submit}
-          disabled={pending || !file}
-          className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-60"
-        >
-          {pending ? "Uploading…" : "Confirm paid"}
-        </button>
-        <button onClick={onClose} className="rounded-md border px-4 py-2 text-sm hover:bg-gray-50">Cancel</button>
-      </div>
     </div>
   );
 }
@@ -229,6 +135,9 @@ function PaymentDetailPanel({ id }: { id: string }) {
               </div>
             );
           })()}
+          <div className="md:col-span-2 border-t pt-2">
+            <PaymentActions code={data.code ?? data.id} status={data.status} />
+          </div>
         </div>
       )}
     </>

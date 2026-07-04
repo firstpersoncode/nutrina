@@ -4,9 +4,10 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import {
   getPublicProduct,
-  promosForProduct,
+  activePromoOf,
   relatedProducts,
 } from "@/app/(customer-facing)/lib/catalog";
+import { applyDiscount } from "@/app/(customer-facing)/lib/order-pricing";
 import { env } from "@/app/(customer-facing)/lib/env";
 import { ProductCard } from "../../../components/product-card";
 import { idr } from "../../../lib/format";
@@ -35,10 +36,9 @@ export default async function ProductDetailPage({
   const product = await getPublicProduct(code);
   if (!product) notFound();
 
-  const [promos, related] = await Promise.all([
-    promosForProduct(product.id),
-    relatedProducts(product.relatedProducts),
-  ]);
+  const related = await relatedProducts(product.relatedProducts);
+  const promo = activePromoOf(product);
+  const discounted = promo ? applyDiscount(product.price, promo) : product.price;
 
   const productUrl = `${env.appUrl()}/products/${product.code ?? product.id}`;
   const waHref = adminWaLink(
@@ -63,7 +63,14 @@ export default async function ProductDetailPage({
             {product.code && <span>Code: {product.code}</span>}
             {product.sku && <span>SKU: {product.sku}</span>}
           </div>
-          <div className="mt-2 text-2xl text-brand-dark">{idr(product.price)}</div>
+          {promo ? (
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="text-2xl text-brand-dark">{idr(discounted)}</span>
+              <span className="text-lg text-gray-400 line-through">{idr(product.price)}</span>
+            </div>
+          ) : (
+            <div className="mt-2 text-2xl text-brand-dark">{idr(product.price)}</div>
+          )}
 
           {product.labels.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
@@ -75,18 +82,17 @@ export default async function ProductDetailPage({
 
           {product.description && <p className="mt-4 text-gray-600">{product.description}</p>}
 
-          {promos.length > 0 && (
-            <div className="mt-6 rounded-lg border bg-brand/5 p-4">
-              <div className="mb-2 text-sm font-semibold">Available promos</div>
-              <ul className="space-y-1">
-                {promos.map((pr) => (
-                  <li key={pr.id} className="text-sm">
-                    <Link href={`/promo/${pr.id}`} className="text-brand-dark hover:underline">
-                      <span className="font-mono">{pr.code}</span> — {pr.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+          {promo && (
+            <div className="mt-6 rounded-lg border bg-brand/5 p-4 text-sm">
+              <div className="mb-1 font-semibold">Promo applied</div>
+              <Link href={`/promo/${promo.id}`} className="text-brand-dark hover:underline">
+                <span className="font-mono">{promo.code}</span> — {promo.title}
+                {promo.discountPercent
+                  ? ` (−${promo.discountPercent}%)`
+                  : promo.discountAmount
+                    ? ` (−${idr(promo.discountAmount)})`
+                    : ""}
+              </Link>
             </div>
           )}
 

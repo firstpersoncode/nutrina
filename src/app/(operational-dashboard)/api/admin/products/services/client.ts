@@ -27,6 +27,7 @@ export type ProductInput = {
   metaTags?: string[];
   relatedProducts?: string[];
   price?: number;
+  promoId?: string | null;
 };
 
 export const productKeys = {

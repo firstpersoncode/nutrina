@@ -12,21 +12,12 @@ const DURATIONS = [
   { value: "year", label: "1 year" },
 ] as const;
 
-export function OrderForm({
-  productId,
-  autoPromoCode,
-  promoOptions,
-}: {
-  productId: string;
-  autoPromoCode?: string;
-  promoOptions: { code: string; title: string }[];
-}) {
+export function OrderForm({ productId }: { productId: string }) {
   const router = useRouter();
   const [durationKind, setDurationKind] = useState<string>("week");
   const [durationN, setDurationN] = useState("3");
   const [startsAt, setStartsAt] = useState("");
   const [deliveryTime, setDeliveryTime] = useState("08:00");
-  const [promoCode, setPromoCode] = useState(autoPromoCode ?? "");
   const [note, setNote] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +33,6 @@ export function OrderForm({
         durationN: durationKind === "months" ? Number(durationN) : undefined,
         startsAt: new Date(startsAt).toISOString(),
         deliveryTime,
-        promoCode: promoCode || undefined,
         notes: note ? { [productId]: note } : undefined,
       });
       router.push(`/invoice/${data.invoiceCode}`);
@@ -81,18 +71,6 @@ export function OrderForm({
           <input className="input" type="time" value={deliveryTime} onChange={(e) => setDeliveryTime(e.target.value)} required />
         </label>
       </div>
-
-      {promoOptions.length > 0 && (
-        <label className="block space-y-1">
-          <span className="text-sm font-medium">Promo</span>
-          <select className="input" value={promoCode} onChange={(e) => setPromoCode(e.target.value)}>
-            <option value="">No promo</option>
-            {promoOptions.map((p) => (
-              <option key={p.code} value={p.code}>{p.code} — {p.title}</option>
-            ))}
-          </select>
-        </label>
-      )}
 
       <label className="block space-y-1">
         <span className="text-sm font-medium">Note (optional)</span>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ImageUploader } from "@/app/(operational-dashboard)/components/image-uploader";
+import { usePromos } from "@/app/(operational-dashboard)/api/admin/promos/services/client";
 import type { ProductInput } from "@/app/(operational-dashboard)/api/admin/products/services/client";
 import type { ProductRow } from "@/app/(operational-dashboard)/api/admin/products/services/server";
 
@@ -36,6 +37,10 @@ export function ProductForm({
     initial?.metaDescription ?? "",
   );
   const [metaTags, setMetaTags] = useState((initial?.metaTags ?? []).join(", "));
+  const [promoId, setPromoId] = useState(initial?.promoId ?? "");
+
+  const promosQuery = usePromos({ page: 1, pageSize: 100 });
+  const promoOptions = promosQuery.data?.data ?? [];
 
   return (
     <form
@@ -53,6 +58,7 @@ export function ProductForm({
           metaTitle,
           metaDescription,
           metaTags: csv(metaTags),
+          promoId: promoId || null,
         });
       }}
       className="space-y-4 rounded-lg border bg-white p-4"
@@ -76,6 +82,16 @@ export function ProductForm({
         </Field>
         <Field label="Labels (comma separated)">
           <input className="input" value={labels} onChange={(e) => setLabels(e.target.value)} placeholder="vegan, detox" />
+        </Field>
+        <Field label="Promo">
+          <select className="input" value={promoId} onChange={(e) => setPromoId(e.target.value)}>
+            <option value="">— No promo —</option>
+            {promoOptions.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.code} — {p.title}
+              </option>
+            ))}
+          </select>
         </Field>
       </div>
 

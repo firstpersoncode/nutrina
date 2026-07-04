@@ -116,6 +116,28 @@ export const couriers = pgTable(
   }),
 );
 
+// A courier's device location, captured each time they open the dashboard.
+export const courierCoordinates = pgTable(
+  "courier_coordinates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    courierId: uuid("courier_id")
+      .notNull()
+      .references(() => couriers.id, { onDelete: "cascade" }),
+    lat: doublePrecision("lat").notNull(),
+    lng: doublePrecision("lng").notNull(),
+    province: text("province"),
+    city: text("city"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    courierIdx: index("courier_coordinates_courier_idx").on(t.courierId),
+    createdIdx: index("courier_coordinates_created_idx").on(t.createdAt),
+  }),
+);
+
 /* --------------------------------------------------------------- customers */
 
 export const customers = pgTable(
@@ -183,6 +205,10 @@ export const products = pgTable(
       .notNull()
       .default([]),
     price: bigint("price", { mode: "number" }).notNull().default(0), // rupiah
+    // A product can have at most one promo applied directly (admin-set).
+    promoId: uuid("promo_id").references(() => promos.id, {
+      onDelete: "set null",
+    }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -191,6 +217,7 @@ export const products = pgTable(
   (t) => ({
     statusIdx: index("products_status_idx").on(t.status),
     codeUq: uniqueIndex("products_code_uq").on(t.code),
+    promoIdx: index("products_promo_idx").on(t.promoId),
   }),
 );
 
@@ -215,16 +242,8 @@ export const promos = pgTable(
       .notNull()
       .defaultNow(),
     createdBy: uuid("created_by").references(() => admins.id),
-    startsAt: timestamp("starts_at", { withTimezone: true }),
-    endsAt: timestamp("ends_at", { withTimezone: true }),
-    applicableProducts: jsonb("applicable_products")
-      .$type<string[]>()
-      .notNull()
-      .default([]),
-    // applicable order duration window, in days (a week=7, etc)
-    applicableOrderMinDays: integer("applicable_order_min_days"),
-    applicableOrderMaxDays: integer("applicable_order_max_days"),
-    quantity: integer("quantity"), // null = unlimited
+    // Promo is applied to products directly (products.promoId). No product /
+    // order-duration / quantity rules and no validity window — just a discount.
     // discount: percent (0..100) or flat amount; keep both, null when unused
     discountPercent: integer("discount_percent"),
     discountAmount: bigint("discount_amount", { mode: "number" }),
@@ -234,6 +253,14 @@ export const promos = pgTable(
     statusIdx: index("promos_status_idx").on(t.status),
   }),
 );
+
+export const productsRelations = relations(products, ({ one }) => ({
+  promo: one(promos, { fields: [products.promoId], references: [promos.id] }),
+}));
+
+export const promosRelations = relations(promos, ({ many }) => ({
+  products: many(products),
+}));
 
 /* ------------------------------------------------------------------- blogs */
 

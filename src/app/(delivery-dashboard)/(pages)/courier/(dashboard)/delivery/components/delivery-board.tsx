@@ -44,6 +44,19 @@ export function DeliveryBoard({ initial }: { initial: DeliveryScreen }) {
         <div key={d.id} className="rounded-lg border bg-white p-4">
           <div className="font-medium">{d.customerName}</div>
           <div className="text-sm text-gray-600">{d.deliveryAddress}</div>
+          {d.lat != null && d.lng != null && (
+            <div className="mt-1 text-xs text-gray-500">
+              {d.lat.toFixed(5)}, {d.lng.toFixed(5)} ·{" "}
+              <a
+                href={`https://maps.google.com/?q=${d.lat},${d.lng}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-brand-dark hover:underline"
+              >
+                Open in Maps →
+              </a>
+            </div>
+          )}
           <div className="mt-1 text-xs text-gray-400">Scheduled {fmt(d.scheduledAt)}</div>
           <button
             onClick={() => pickMut.mutate(d.code ?? d.id)}
@@ -80,14 +93,19 @@ function ActiveDelivery({
         <div className="mt-2 text-gray-600">{delivery.deliveryAddress}</div>
         <div className="mt-1 text-xs text-gray-400">Scheduled {fmt(delivery.scheduledAt)}</div>
         {delivery.lat != null && delivery.lng != null && (
-          <a
-            href={`https://maps.google.com/?q=${delivery.lat},${delivery.lng}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-2 inline-block text-sm text-brand-dark hover:underline"
-          >
-            Open in Maps →
-          </a>
+          <div className="mt-2 text-sm">
+            <span className="text-xs text-gray-500">
+              {delivery.lat.toFixed(5)}, {delivery.lng.toFixed(5)}
+            </span>{" "}
+            <a
+              href={`https://maps.google.com/?q=${delivery.lat},${delivery.lng}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block text-brand-dark hover:underline"
+            >
+              Open in Maps →
+            </a>
+          </div>
         )}
       </div>
 

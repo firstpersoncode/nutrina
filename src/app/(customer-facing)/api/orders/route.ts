@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
-import { and, eq, inArray, or, sql } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { orderItems, orders, payments, products, promos } from "@/db/schema";
 import { created, errorResponse, handle } from "@/app/(customer-facing)/lib/http";
@@ -14,7 +14,6 @@ const schema = z.object({
   durationN: z.number().int().positive().optional(),
   deliveryTime: z.string().min(1),
   startsAt: z.coerce.date(),
-  promoCode: z.string().optional(),
   notes: z.record(z.string(), z.string()).optional(), // productId -> note
 });
 
@@ -36,26 +35,18 @@ export async function POST(req: NextRequest) {
       .where(and(inArray(products.id, body.productIds), eq(products.status, "active")));
     if (items.length === 0) return errorResponse("No valid products", 422);
 
-    // Resolve promo: explicit code, else auto-apply the sole active promo.
+    // Promo is applied to products directly — use the ordered product's promo.
     let promo = null as typeof promos.$inferSelect | null;
-    if (body.promoCode) {
+    const promoIds = [
+      ...new Set(items.map((i) => i.promoId).filter((x): x is string => !!x)),
+    ];
+    if (promoIds.length) {
       const [p] = await db
         .select()
         .from(promos)
-        .where(and(eq(promos.code, body.promoCode), eq(promos.status, "active")))
+        .where(and(inArray(promos.id, promoIds), eq(promos.status, "active")))
         .limit(1);
       promo = p ?? null;
-    } else {
-      const productMatch = or(
-        ...body.productIds.map(
-          (id) => sql`${promos.applicableProducts} @> ${JSON.stringify([id])}::jsonb`,
-        ),
-      );
-      const active = await db
-        .select()
-        .from(promos)
-        .where(and(eq(promos.status, "active"), productMatch));
-      if (active.length === 1) promo = active[0];
     }
 
     const { total } = computeOrderTotal(

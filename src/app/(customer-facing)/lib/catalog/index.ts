@@ -8,6 +8,8 @@ import { getSiteConfig } from "@/app/(customer-facing)/lib/site-config";
 export type PublicProduct = typeof products.$inferSelect;
 export type PublicPromo = typeof promos.$inferSelect;
 export type PublicBlog = typeof blogs.$inferSelect;
+// A product with its directly-applied promo (if any) resolved.
+export type ProductWithPromo = PublicProduct & { promo: PublicPromo | null };
 
 /* products */
 
@@ -17,7 +19,7 @@ export async function listActiveProducts(input: {
   labels?: string[];
   promoCode?: string;
   q?: string;
-}): Promise<Paginated<PublicProduct>> {
+}): Promise<Paginated<ProductWithPromo>> {
   const conditions: SQL[] = [eq(products.status, "active")];
 
   const term = input.q?.trim();
@@ -32,24 +34,24 @@ export async function listActiveProducts(input: {
   }
 
   if (input.promoCode) {
+    // Promo → products is now a direct relation (products.promoId).
     const [promo] = await db
-      .select({ applicable: promos.applicableProducts })
+      .select({ id: promos.id })
       .from(promos)
       .where(eq(promos.code, input.promoCode))
       .limit(1);
-    const ids = promo?.applicable ?? [];
-    if (ids.length === 0) return paginated([], 0, input.page, input.pageSize);
-    conditions.push(inArray(products.id, ids));
+    if (!promo) return paginated([], 0, input.page, input.pageSize);
+    conditions.push(eq(products.promoId, promo.id));
   }
 
   const where = and(...conditions);
-  const rows = await db
-    .select()
-    .from(products)
-    .where(where)
-    .orderBy(desc(products.createdAt))
-    .limit(input.pageSize)
-    .offset((input.page - 1) * input.pageSize);
+  const rows = await db.query.products.findMany({
+    where,
+    with: { promo: true },
+    orderBy: desc(products.createdAt),
+    limit: input.pageSize,
+    offset: (input.page - 1) * input.pageSize,
+  });
   const [{ value: total }] = await db
     .select({ value: sql<number>`count(*)::int` })
     .from(products)
@@ -67,25 +69,27 @@ export async function getActiveProductLabels(): Promise<string[]> {
   return Array.from(set).sort();
 }
 
-export async function getPublicProduct(code: string): Promise<PublicProduct | null> {
-  const [row] = await db
-    .select()
-    .from(products)
-    .where(and(eq(products.code, code), eq(products.status, "active")))
-    .limit(1);
+export async function getPublicProduct(code: string): Promise<ProductWithPromo | null> {
+  const row = await db.query.products.findFirst({
+    where: and(eq(products.code, code), eq(products.status, "active")),
+    with: { promo: true },
+  });
   return row ?? null;
 }
 
-export async function promosForProduct(productId: string): Promise<PublicPromo[]> {
+/** Active promo directly applied to a product (null if none or inactive). */
+export function activePromoOf(product: ProductWithPromo): PublicPromo | null {
+  return product.promo && product.promo.status === "active" ? product.promo : null;
+}
+
+/** Active products carrying a given promo (for the promo detail CTA). */
+export async function productsForPromo(
+  promoId: string,
+): Promise<{ id: string; code: string | null; title: string }[]> {
   return db
-    .select()
-    .from(promos)
-    .where(
-      and(
-        eq(promos.status, "active"),
-        sql`${promos.applicableProducts} @> ${JSON.stringify([productId])}::jsonb`,
-      ),
-    );
+    .select({ id: products.id, code: products.code, title: products.title })
+    .from(products)
+    .where(and(eq(products.status, "active"), eq(products.promoId, promoId)));
 }
 
 export async function relatedProducts(ids: string[]): Promise<PublicProduct[]> {

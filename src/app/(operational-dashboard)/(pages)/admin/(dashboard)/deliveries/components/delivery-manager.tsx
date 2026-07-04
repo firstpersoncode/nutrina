@@ -7,9 +7,6 @@ import {
   useDeliveries,
   useDelivery,
   useCreateDelivery,
-  usePrepareDelivery,
-  useCancelDelivery,
-  useFinishDelivery,
 } from "@/app/(operational-dashboard)/api/admin/deliveries/services/client";
 import {
   DataTable,
@@ -19,15 +16,13 @@ import { StatusBadge } from "@/app/(operational-dashboard)/components/status-bad
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { SearchBar } from "@/app/(operational-dashboard)/components/search-bar";
 import { dateTime } from "@/app/(operational-dashboard)/lib/format";
+import { DeliveryActions } from "./delivery-actions";
 import type { DeliveryListRow } from "@/app/(operational-dashboard)/api/admin/deliveries/services/server";
 
 export function DeliveryManager() {
   const store = useDeliveryStore();
   const query = useDeliveries(store.params);
   const createMut = useCreateDelivery();
-  const prepareMut = usePrepareDelivery();
-  const cancelMut = useCancelDelivery();
-  const finishMut = useFinishDelivery();
 
   const [showCreate, setShowCreate] = useState(false);
   const [viewingId, setViewingId] = useState<string | null>(null);
@@ -112,32 +107,10 @@ export function DeliveryManager() {
             <button onClick={() => setViewingId(d.code ?? d.id)} className="text-sm text-gray-600 hover:underline">
               View
             </button>
-            {d.status === "pending" && (
-              <button onClick={() => prepareMut.mutate(d.code ?? d.id)} className="text-sm text-indigo-600 hover:underline">
-                Prepare
-              </button>
-            )}
-            {d.deliveredAt && d.status !== "finished" && (
-              <button onClick={() => finishMut.mutate(d.code ?? d.id)} className="text-sm text-green-600 hover:underline">
-                Finish
-              </button>
-            )}
-            {d.status !== "cancelled" && d.status !== "finished" && (
-              <button
-                onClick={() => { if (confirm("Cancel delivery?")) cancelMut.mutate(d.code ?? d.id); }}
-                className="text-sm text-red-600 hover:underline"
-              >
-                Cancel
-              </button>
-            )}
+            <DeliveryActions code={d.code ?? d.id} status={d.status} deliveredAt={d.deliveredAt} />
           </div>
         )}
       />
-      {(prepareMut.isError || cancelMut.isError || finishMut.isError) && (
-        <p className="text-sm text-red-600">
-          {prepareMut.error?.message || cancelMut.error?.message || finishMut.error?.message}
-        </p>
-      )}
     </div>
   );
 }
@@ -152,14 +125,46 @@ function DeliveryDetailPanel({ id }: { id: string }) {
         <div className="grid grid-cols-1 gap-2 text-sm md:grid-cols-2">
           <div><span className="text-gray-500">Status:</span> <StatusBadge status={data.status} /></div>
           <div><span className="text-gray-500">Customer:</span> {data.order?.customer?.name} ({data.order?.customer?.phone})</div>
-          <div className="md:col-span-2"><span className="text-gray-500">Address:</span> {data.deliveryAddress}</div>
+          <div className="md:col-span-2">
+            <span className="text-gray-500">Address:</span> {data.deliveryAddress}
+            {data.lat != null && data.lng != null && (
+              <>
+                {" · "}
+                <a
+                  href={`https://maps.google.com/?q=${data.lat},${data.lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-brand-dark hover:underline"
+                >
+                  Open in Maps →
+                </a>
+              </>
+            )}
+          </div>
           <div><span className="text-gray-500">Courier:</span> {data.courier?.name ?? "unassigned"}</div>
+          {data.courierLocation && (
+            <div className="md:col-span-2">
+              <span className="text-gray-500">Courier location:</span>{" "}
+              <a
+                href={`https://maps.google.com/?q=${data.courierLocation.lat},${data.courierLocation.lng}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-brand-dark hover:underline"
+              >
+                {[data.courierLocation.city, data.courierLocation.province].filter(Boolean).join(", ") || "View on map"}
+                {" "}({data.courierLocation.lat.toFixed(5)}, {data.courierLocation.lng.toFixed(5)})
+              </a>
+            </div>
+          )}
           <div><span className="text-gray-500">Scheduled:</span> {dateTime(data.scheduledAt)}</div>
           <div><span className="text-gray-500">Prepared:</span> {dateTime(data.preparedAt)}</div>
           <div><span className="text-gray-500">Picked:</span> {dateTime(data.pickedAt)}</div>
           <div><span className="text-gray-500">Delivered:</span> {dateTime(data.deliveredAt)}</div>
           <div><span className="text-gray-500">Finished:</span> {dateTime(data.finishedAt)}</div>
           <div><span className="text-gray-500">Cancelled:</span> {dateTime(data.cancelledAt)}</div>
+          <div className="md:col-span-2 border-t pt-2">
+            <DeliveryActions code={id} status={data.status} deliveredAt={data.deliveredAt} />
+          </div>
         </div>
       )}
     </>
