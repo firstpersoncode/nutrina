@@ -32,7 +32,7 @@ export function FulfillmentManager() {
       key: "orderId",
       header: "Order",
       render: (f) => (
-        <Link href={`/admin/orders/${f.orderCode ?? f.orderId}`} className="font-mono text-xs text-brand-dark hover:underline">
+        <Link target="_blank" href={`/admin/orders/${f.orderCode ?? f.orderId}`} className="font-mono text-xs text-brand-dark hover:underline">
           {f.orderCode ?? f.orderId.slice(0, 8)}
         </Link>
       ),

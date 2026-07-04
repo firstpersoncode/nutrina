@@ -38,7 +38,7 @@ export function DeliveryManager() {
       key: "orderId",
       header: "Order",
       render: (d) => (
-        <Link href={`/admin/orders/${d.orderCode ?? d.orderId}`} className="font-mono text-xs text-brand-dark hover:underline">
+        <Link target="_blank" href={`/admin/orders/${d.orderCode ?? d.orderId}`} className="font-mono text-xs text-brand-dark hover:underline">
           {d.orderCode ?? d.orderId.slice(0, 8)}
         </Link>
       ),

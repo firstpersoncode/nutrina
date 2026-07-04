@@ -35,7 +35,7 @@ export default async function ReceiptDetailPage({
             k="Order"
             v={
               receipt.order?.code ? (
-                <Link href={`/admin/orders/${receipt.order.code}`} className="font-mono text-brand-dark hover:underline">
+                <Link target="_blank" href={`/admin/orders/${receipt.order.code}`} className="font-mono text-brand-dark hover:underline">
                   {receipt.order.code}
                 </Link>
               ) : "—"

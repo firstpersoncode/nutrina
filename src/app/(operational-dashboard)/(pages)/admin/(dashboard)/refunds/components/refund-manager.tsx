@@ -41,7 +41,7 @@ export function RefundManager() {
       key: "orderId",
       header: "Order",
       render: (r) => (
-        <Link href={`/admin/orders/${r.orderCode ?? r.orderId}`} className="font-mono text-xs text-brand-dark hover:underline">
+        <Link target="_blank" href={`/admin/orders/${r.orderCode ?? r.orderId}`} className="font-mono text-xs text-brand-dark hover:underline">
           {r.orderCode ?? r.orderId.slice(0, 8)}
         </Link>
       ),

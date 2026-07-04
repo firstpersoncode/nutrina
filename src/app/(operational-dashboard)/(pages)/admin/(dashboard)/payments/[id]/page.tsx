@@ -37,7 +37,7 @@ export default async function PaymentDetailPage({
             k="Order"
             v={
               payment.order?.code ? (
-                <Link href={`/admin/orders/${payment.order.code}`} className="font-mono text-brand-dark hover:underline">
+                <Link target="_blank" href={`/admin/orders/${payment.order.code}`} className="font-mono text-brand-dark hover:underline">
                   {payment.order.code}
                 </Link>
               ) : "—"
