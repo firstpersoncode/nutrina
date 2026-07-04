@@ -50,10 +50,10 @@ const GROUPS: NavGroup[] = [
     label: 'Finance',
     items: [
       { label: 'Invoices', href: '/admin/payments', minLevel: 3 },
-      { label: 'Fulfillments', href: '/admin/fulfillments', minLevel: 2 },
+      // { label: 'Fulfillments', href: '/admin/fulfillments', minLevel: 2 },
       { label: 'Refunds', href: '/admin/refunds', minLevel: 3 },
       { label: 'Refund requests', href: '/admin/refund-requests', minLevel: 3 },
-      { label: 'Receipts', href: '/admin/receipts', minLevel: 3 },
+      // { label: 'Receipts', href: '/admin/receipts', minLevel: 3 },
       { label: 'Payment methods', href: '/admin/payment-methods', minLevel: 3 },
     ],
   },
