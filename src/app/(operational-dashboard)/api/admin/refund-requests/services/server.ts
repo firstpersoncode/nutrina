@@ -10,6 +10,10 @@ export interface RefundRequestRow {
   orderId: string;
   orderCode: string | null;
   label: string | null;
+  reason: string | null;
+  bankName: string | null;
+  bankAccount: string | null;
+  bankAccountName: string | null;
   status: string;
   createdAt: Date;
   approvedAt: Date | null;
@@ -41,6 +45,10 @@ export async function listRefundRequests(
       orderId: customerRefundRequests.orderId,
       orderCode: orders.code,
       label: customerRefundRequests.label,
+      reason: customerRefundRequests.reason,
+      bankName: customerRefundRequests.bankName,
+      bankAccount: customerRefundRequests.bankAccount,
+      bankAccountName: customerRefundRequests.bankAccountName,
       status: customerRefundRequests.status,
       createdAt: customerRefundRequests.createdAt,
       approvedAt: customerRefundRequests.approvedAt,

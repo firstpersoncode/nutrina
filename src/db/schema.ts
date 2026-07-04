@@ -421,8 +421,12 @@ export const refunds = pgTable(
       .notNull()
       .references(() => orders.id, { onDelete: "cascade" }),
     status: refundStatus("status").notNull().default("requested"),
-    method: text("method"),
     total: bigint("total", { mode: "number" }).notNull().default(0),
+    reason: text("reason"), // customer's stated reason for the refund
+    // customer's bank details for the refund transfer
+    bankName: text("bank_name"),
+    bankAccount: text("bank_account"), // account number
+    bankAccountName: text("bank_account_name"), // beneficiary name
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -613,6 +617,11 @@ export const customerRefundRequests = pgTable(
     }),
     // display label so admins recognize who is requesting (customer name/order)
     label: text("label"),
+    reason: text("reason"), // customer's stated reason for the refund
+    // customer's bank details for the refund transfer
+    bankName: text("bank_name"),
+    bankAccount: text("bank_account"), // account number
+    bankAccountName: text("bank_account_name"), // beneficiary name
     status: otpRequestStatus("status").notNull().default("pending"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

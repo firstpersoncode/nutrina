@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getOrderByInvoiceCode } from "@/app/(customer-facing)/lib/orders";
+import { getOrderByInvoiceCode, hasOpenRefundRequest } from "@/app/(customer-facing)/lib/orders";
 import { getCustomerId } from "@/app/(customer-facing)/lib/customer-session";
 import { listActivePaymentMethods } from "@/app/(customer-facing)/lib/payment-methods";
 import { env, fileUrl } from "@/app/(customer-facing)/lib/env";
@@ -30,7 +30,10 @@ export default async function InvoicePage({
     ["requested", "refunded", "finished"].includes(r.status),
   );
   const isPaid = payment?.status === "paid" || payment?.status === "finished";
-  const canRefund = isPaid && !activeRefund;
+  // OTP still pending: an open (non-rejected) request but no active refund yet.
+  // A cancelled refund also rejects its request, so re-requesting is allowed.
+  const openRequest = isPaid && !activeRefund && (await hasOpenRefundRequest(order.id));
+  const canRefund = isPaid && !activeRefund && !openRequest;
 
   const proofWaLink =
     payment?.code
@@ -146,6 +149,8 @@ export default async function InvoicePage({
               );
             })()}
           </div>
+        ) : openRequest ? (
+          <RefundFlow orderId={order.id} pendingRequest />
         ) : canRefund ? (
           <RefundFlow orderId={order.id} />
         ) : null}

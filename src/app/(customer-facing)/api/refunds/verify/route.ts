@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
-import { customers, orders, payments, refunds } from "@/db/schema";
+import { customerRefundRequests, customers, orders, payments, refunds } from "@/db/schema";
 import { created, errorResponse, handle } from "@/app/(customer-facing)/lib/http";
 import { getCustomerId } from "@/app/(customer-facing)/lib/customer-session";
 import { verifyOtp } from "@/app/(customer-facing)/lib/otp";
@@ -51,6 +51,19 @@ export async function POST(req: NextRequest) {
       .orderBy(desc(payments.createdAt))
       .limit(1);
 
+    // Carry the reason the customer gave at request time.
+    const [reqRow] = await db
+      .select({
+        reason: customerRefundRequests.reason,
+        bankName: customerRefundRequests.bankName,
+        bankAccount: customerRefundRequests.bankAccount,
+        bankAccountName: customerRefundRequests.bankAccountName,
+      })
+      .from(customerRefundRequests)
+      .where(eq(customerRefundRequests.orderId, orderId))
+      .orderBy(desc(customerRefundRequests.createdAt))
+      .limit(1);
+
     const [refund] = await db
       .insert(refunds)
       .values({
@@ -58,8 +71,11 @@ export async function POST(req: NextRequest) {
         orderId,
         createdBy: customerId,
         status: "requested",
-        method: payment?.method ?? "manual",
         total: payment?.total ?? order.total,
+        reason: reqRow?.reason ?? null,
+        bankName: reqRow?.bankName ?? null,
+        bankAccount: reqRow?.bankAccount ?? null,
+        bankAccountName: reqRow?.bankAccountName ?? null,
         expiredAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
       })
       .returning();

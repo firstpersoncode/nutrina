@@ -41,7 +41,6 @@ export function RefundManager() {
       ),
     },
     { key: "customerName", header: "Customer" },
-    { key: "method", header: "Method", render: (r) => r.method ?? "—" },
     { key: "total", header: "Total", sortable: true, render: (r) => idr(r.total) },
     { key: "createdAt", header: "Requested", sortable: true, render: (r) => shortDate(r.createdAt) },
     { key: "status", header: "Status", render: (r) => <StatusBadge status={r.status} /> },
@@ -107,8 +106,11 @@ function RefundDetailPanel({ id }: { id: string }) {
           <div><span className="text-gray-500">Refund:</span> <span className="font-mono">{data.code ?? "—"}</span></div>
           <div><span className="text-gray-500">Status:</span> <StatusBadge status={data.status} /></div>
           <div><span className="text-gray-500">Customer:</span> {data.order?.customer?.name}</div>
-          <div><span className="text-gray-500">Method:</span> {data.method ?? "—"}</div>
           <div><span className="text-gray-500">Total:</span> {idr(data.total)}</div>
+          <div className="md:col-span-2"><span className="text-gray-500">Reason:</span> {data.reason ?? "—"}</div>
+          <div><span className="text-gray-500">Bank name:</span> {data.bankName ?? "—"}</div>
+          <div><span className="text-gray-500">Account number:</span> {data.bankAccount ?? "—"}</div>
+          <div className="md:col-span-2"><span className="text-gray-500">Beneficiary:</span> {data.bankAccountName ?? "—"}</div>
           <div><span className="text-gray-500">Requested:</span> {dateTime(data.createdAt)}</div>
           <div><span className="text-gray-500">Expires:</span> {dateTime(data.expiredAt)}</div>
           <div><span className="text-gray-500">Refunded:</span> {dateTime(data.refundAt)}</div>

@@ -141,6 +141,34 @@
       "when": 1783168504729,
       "tag": "0019_blue_forgotten_one",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1783170185213,
+      "tag": "0020_tough_daimon_hellstrom",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1783170973587,
+      "tag": "0021_real_dagger",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1783171159024,
+      "tag": "0022_gifted_husk",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1783171781205,
+      "tag": "0023_spotty_morg",
+      "breakpoints": true
     }
   ]
 }

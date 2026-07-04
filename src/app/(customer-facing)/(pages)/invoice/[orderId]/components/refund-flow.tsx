@@ -6,19 +6,49 @@ import { apiClient } from "@/app/(customer-facing)/api/api-client";
 
 type Phase = "idle" | "otp";
 
-export function RefundFlow({ orderId }: { orderId: string }) {
+export function RefundFlow({
+  orderId,
+  pendingRequest = false,
+}: {
+  orderId: string;
+  // A request is already open (admin approved / awaiting OTP) → skip the reason
+  // step and go straight to OTP entry.
+  pendingRequest?: boolean;
+}) {
   const router = useRouter();
-  const [phase, setPhase] = useState<Phase>("idle");
+  const [phase, setPhase] = useState<Phase>(pendingRequest ? "otp" : "idle");
+  const [reason, setReason] = useState("");
+  const [bankName, setBankName] = useState("");
+  const [bankAccount, setBankAccount] = useState("");
+  const [bankAccountName, setBankAccountName] = useState("");
   const [code, setCode] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(
+    pendingRequest
+      ? "Enter the OTP sent to your WhatsApp to confirm your refund request."
+      : null,
+  );
 
   async function request() {
+    if (!reason.trim()) {
+      setError("Please tell us the reason for the refund.");
+      return;
+    }
+    if (!bankName.trim() || !bankAccount.trim() || !bankAccountName.trim()) {
+      setError("Please provide your bank name, account number, and beneficiary name.");
+      return;
+    }
     setPending(true);
     setError(null);
     try {
-      await apiClient.post("/api/refunds/request", { orderId });
+      await apiClient.post("/api/refunds/request", {
+        orderId,
+        reason: reason.trim(),
+        bankName: bankName.trim(),
+        bankAccount: bankAccount.trim(),
+        bankAccountName: bankAccountName.trim(),
+      });
       setPhase("otp");
       setMessage(
         "Request received. An admin will send an OTP to your WhatsApp shortly — enter it below once you receive it.",
@@ -49,13 +79,40 @@ export function RefundFlow({ orderId }: { orderId: string }) {
     <div className="rounded-lg border bg-white p-4">
       <div className="mb-2 text-sm font-medium">Need a refund?</div>
       {phase === "idle" ? (
-        <button
-          onClick={request}
-          disabled={pending}
-          className="rounded-md border border-brand px-4 py-2 text-sm font-medium text-brand-dark hover:bg-brand/5 disabled:opacity-60"
-        >
-          {pending ? "Sending OTP…" : "Request refund"}
-        </button>
+        <div className="space-y-2">
+          <textarea
+            className="input w-full"
+            rows={2}
+            placeholder="Reason for refund"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+          />
+          <input
+            className="input w-full"
+            placeholder="Bank name (e.g. BCA)"
+            value={bankName}
+            onChange={(e) => setBankName(e.target.value)}
+          />
+          <input
+            className="input w-full"
+            placeholder="Account number"
+            value={bankAccount}
+            onChange={(e) => setBankAccount(e.target.value)}
+          />
+          <input
+            className="input w-full"
+            placeholder="Beneficiary name (account holder)"
+            value={bankAccountName}
+            onChange={(e) => setBankAccountName(e.target.value)}
+          />
+          <button
+            onClick={request}
+            disabled={pending || !reason.trim() || !bankName.trim() || !bankAccount.trim() || !bankAccountName.trim()}
+            className="rounded-md border border-brand px-4 py-2 text-sm font-medium text-brand-dark hover:bg-brand/5 disabled:opacity-60"
+          >
+            {pending ? "Sending OTP…" : "Request refund"}
+          </button>
+        </div>
       ) : (
         <div className="flex items-center gap-2">
           <input

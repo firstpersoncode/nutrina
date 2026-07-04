@@ -34,10 +34,20 @@ export function RefundRequestManager() {
       key: "orderId",
       header: "Order",
       render: (r) => (
-        <Link href={`/admin/orders/${r.orderCode ?? r.orderId}`} className="font-mono text-xs text-brand-dark hover:underline">
+        <Link target="_blank" href={`/admin/orders/${r.orderCode ?? r.orderId}`} className="font-mono text-xs text-brand-dark hover:underline">
           {r.orderCode ?? r.orderId.slice(0, 8)}
         </Link>
       ),
+    },
+    { key: "reason", header: "Reason", className: "max-w-xs truncate", render: (r) => r.reason ?? "—" },
+    {
+      key: "bankAccount",
+      header: "Bank",
+      className: "max-w-xs truncate",
+      render: (r) =>
+        r.bankAccount
+          ? [r.bankName, r.bankAccount, r.bankAccountName].filter(Boolean).join(" · ")
+          : "—",
     },
     { key: "status", header: "Status", render: (r) => <StatusBadge status={r.status} /> },
     { key: "createdAt", header: "Requested", render: (r) => dateTime(r.createdAt) },

@@ -148,7 +148,17 @@ function OrderDetail({ code }: { code: string }) {
       {any.refunds.length > 0 && (
         <Section title="Refunds">
           {any.refunds.map((r: any) => (
-            <Row key={r.id} l={`${r.code ?? "—"} · ${idr(r.total)}`} r={<StatusBadge status={r.status} />} />
+            <Row
+              key={r.id}
+              l={
+                r.code ? (
+                  <a href={`/admin/refunds/${r.code}`} target="_blank" rel="noopener noreferrer" className="font-mono text-brand-dark hover:underline">
+                    {r.code}
+                  </a>
+                ) : "—"
+              }
+              r={<span className="flex items-center gap-3">{idr(r.total)}<StatusBadge status={r.status} /></span>}
+            />
           ))}
         </Section>
       )}
@@ -174,6 +184,30 @@ function OrderDetail({ code }: { code: string }) {
           </div>
         ))}
       </Section>
+
+      {any.receipts.length > 0 && (
+        <Section title="Receipt">
+          {any.receipts.map((rc: any) => (
+            <div key={rc.id} className="space-y-1">
+              <Row
+                l={
+                  rc.code ? (
+                    <a href={`/admin/receipts/${rc.code}`} target="_blank" rel="noopener noreferrer" className="font-mono text-brand-dark hover:underline">
+                      {rc.code}
+                    </a>
+                  ) : "—"
+                }
+                r={<span className="flex items-center gap-3"><span className="text-xs text-gray-500">started {dateTime(rc.startedAt)}</span><StatusBadge status={rc.status} /></span>}
+              />
+              {rc.refundProofs?.map((pp: any) => (
+                <a key={pp.id} href={fileUrl(pp.objectKey ?? pp.url)} target="_blank" rel="noopener noreferrer" className="block text-xs text-brand-dark hover:underline">
+                  Proof: {pp.fileName ?? "image"}
+                </a>
+              ))}
+            </div>
+          ))}
+        </Section>
+      )}
     </div>
   );
 }

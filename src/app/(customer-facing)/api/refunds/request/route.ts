@@ -5,9 +5,16 @@ import { db } from "@/db";
 import { customers, orders, payments, refunds } from "@/db/schema";
 import { errorResponse, handle, ok } from "@/app/(customer-facing)/lib/http";
 import { getCustomerId } from "@/app/(customer-facing)/lib/customer-session";
+import { hasOpenRefundRequest } from "@/app/(customer-facing)/lib/orders";
 import { createCustomerRefundRequest } from "@/app/(customer-facing)/lib/otp";
 
-const schema = z.object({ orderId: z.string().uuid() });
+const schema = z.object({
+  orderId: z.string().uuid(),
+  reason: z.string().min(1, "reason required"),
+  bankName: z.string().min(1, "bank name required"),
+  bankAccount: z.string().min(1, "bank account required"),
+  bankAccountName: z.string().min(1, "beneficiary name required"),
+});
 
 // POST /api/refunds/request — validate eligibility, send OTP to customer WhatsApp
 export async function POST(req: NextRequest) {
@@ -15,7 +22,8 @@ export async function POST(req: NextRequest) {
     const customerId = await getCustomerId();
     if (!customerId) return errorResponse("Not authenticated", 401);
 
-    const { orderId } = schema.parse(await req.json());
+    const { orderId, reason, bankName, bankAccount, bankAccountName } =
+      schema.parse(await req.json());
 
     const [order] = await db
       .select()
@@ -48,6 +56,12 @@ export async function POST(req: NextRequest) {
       return errorResponse("An active or completed refund already exists", 409);
     }
 
+    // Block a second request while one is still open (pending/approved, even
+    // before the OTP is verified).
+    if (await hasOpenRefundRequest(orderId)) {
+      return errorResponse("A refund request already exists for this order", 409);
+    }
+
     const [customer] = await db
       .select({ phone: customers.phone, name: customers.name })
       .from(customers)
@@ -59,7 +73,11 @@ export async function POST(req: NextRequest) {
       phone: customer.phone,
       orderId,
       customerId,
-      label: `Refund · ${customer.name} · order ${orderId.slice(0, 8)}`,
+      label: `Refund · ${customer.name} · order ${order.code ?? orderId.slice(0, 8)}`,
+      reason,
+      bankName,
+      bankAccount,
+      bankAccountName,
     });
 
     return ok({ requested: true });

@@ -14,6 +14,10 @@ export async function createCustomerRefundRequest(params: {
   orderId: string;
   customerId?: string;
   label?: string;
+  reason?: string;
+  bankName?: string;
+  bankAccount?: string;
+  bankAccountName?: string;
 }): Promise<{ id: string }> {
   const [row] = await db
     .insert(customerRefundRequests)
@@ -22,6 +26,10 @@ export async function createCustomerRefundRequest(params: {
       orderId: params.orderId,
       customerId: params.customerId,
       label: params.label,
+      reason: params.reason,
+      bankName: params.bankName,
+      bankAccount: params.bankAccount,
+      bankAccountName: params.bankAccountName,
       status: "pending",
     })
     .returning({ id: customerRefundRequests.id });

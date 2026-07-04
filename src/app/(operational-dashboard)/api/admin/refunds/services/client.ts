@@ -25,8 +25,11 @@ export interface RefundDetail {
   code: string | null;
   orderId: string;
   status: string;
-  method: string | null;
   total: number;
+  reason: string | null;
+  bankName: string | null;
+  bankAccount: string | null;
+  bankAccountName: string | null;
   createdAt: string;
   expiredAt: string | null;
   refundAt: string | null;

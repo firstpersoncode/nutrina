@@ -27,7 +27,6 @@ export interface RefundListRow {
   orderId: string;
   orderCode: string | null;
   status: string;
-  method: string | null;
   total: number;
   createdAt: Date;
   customerName: string;
@@ -61,7 +60,6 @@ export async function listRefunds(
       orderId: refunds.orderId,
       orderCode: orders.code,
       status: refunds.status,
-      method: refunds.method,
       total: refunds.total,
       createdAt: refunds.createdAt,
       customerName: customers.name,

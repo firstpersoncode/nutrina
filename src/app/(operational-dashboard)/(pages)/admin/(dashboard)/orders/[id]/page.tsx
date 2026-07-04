@@ -101,6 +101,37 @@ export default async function OrderDetailPage({
         )}
       </Section>
 
+      {order.receipts.length > 0 && (
+        <Section title="Receipt">
+          <ul className="divide-y">
+            {order.receipts.map((rc) => (
+              <li key={rc.id} className="px-4 py-2 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-gray-500">
+                    {rc.code ? (
+                      <a href={`/admin/receipts/${rc.code}`} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-brand-dark hover:underline">
+                        {rc.code}
+                      </a>
+                    ) : <span className="font-mono text-xs">—</span>}
+                    {" "}· started {dateTime(rc.startedAt)}
+                  </span>
+                  <StatusBadge status={rc.status} />
+                </div>
+                {rc.refundProofs.length > 0 && (
+                  <div className="mt-1 flex flex-wrap gap-3 text-xs">
+                    {rc.refundProofs.map((pp) => (
+                      <a key={pp.id} href={fileUrl(pp.objectKey ?? pp.url)} target="_blank" rel="noopener noreferrer" className="text-brand-dark hover:underline">
+                        Proof: {pp.fileName ?? "image"}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Section title="Payments">
           {order.payments.length === 0 ? <Empty /> : (
@@ -129,7 +160,14 @@ export default async function OrderDetailPage({
             <ul className="divide-y">
               {order.refunds.map((r) => (
                 <li key={r.id} className="flex items-center justify-between px-4 py-2 text-sm">
-                  <span>{idr(r.total)} · {r.method ?? "—"}</span>
+                  <span>
+                    {r.code ? (
+                      <a href={`/admin/refunds/${r.code}`} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-brand-dark hover:underline">
+                        {r.code}
+                      </a>
+                    ) : null}{" "}
+                    {idr(r.total)}{r.bankName ? ` · ${r.bankName}` : ""}
+                  </span>
                   <StatusBadge status={r.status} />
                 </li>
               ))}
