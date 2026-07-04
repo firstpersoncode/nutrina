@@ -1,5 +1,5 @@
 import "server-only";
-import { count, eq } from "drizzle-orm";
+import { and, count, eq, ilike, or, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { customers, orders } from "@/db/schema";
 import { paginated, type Paginated } from "@/app/(operational-dashboard)/lib/http";
@@ -18,9 +18,20 @@ export interface OrderListRow {
 }
 
 export async function listOrders(
-  input: OrderListInput,
+  input: OrderListInput & { q?: string },
 ): Promise<Paginated<OrderListRow>> {
   const plan = buildOrderListQuery(input);
+
+  // Search across order code + customer name/email.
+  const term = input.q?.trim();
+  const search = term
+    ? or(
+        ilike(orders.code, `%${term}%`),
+        ilike(customers.name, `%${term}%`),
+        ilike(customers.email, `%${term}%`),
+      )
+    : undefined;
+  const where = and(...([plan.where, search].filter(Boolean) as SQL[]));
 
   const rows = await db
     .select({
@@ -36,7 +47,7 @@ export async function listOrders(
     })
     .from(orders)
     .innerJoin(customers, eq(orders.customerId, customers.id))
-    .where(plan.where)
+    .where(where)
     .orderBy(plan.orderBy)
     .limit(plan.limit)
     .offset(plan.offset);
@@ -44,7 +55,8 @@ export async function listOrders(
   const [{ value: total }] = await db
     .select({ value: count() })
     .from(orders)
-    .where(plan.where);
+    .innerJoin(customers, eq(orders.customerId, customers.id))
+    .where(where);
 
   return paginated(rows, total, input.page, input.pageSize);
 }

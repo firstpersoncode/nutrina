@@ -13,6 +13,7 @@ import {
 } from "@/app/(operational-dashboard)/components/data-table";
 import { StatusBadge } from "@/app/(operational-dashboard)/components/status-badge";
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
+import { SearchBar } from "@/app/(operational-dashboard)/components/search-bar";
 import { idr, shortDate, dateTime } from "@/app/(operational-dashboard)/lib/format";
 import { fileUrl } from "@/app/(operational-dashboard)/lib/env";
 import { OrderLinkGenerator } from "./order-link-generator";
@@ -59,7 +60,12 @@ export function OrderManager() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <SearchBar
+          initial={store.params.q}
+          placeholder="Search order code, customer name or email…"
+          onSearch={store.setSearch}
+        />
         <select
           className="rounded-md border px-3 py-2 text-sm"
           value={store.params.filters?.status ?? ""}

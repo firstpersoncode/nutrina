@@ -1,5 +1,5 @@
 import "server-only";
-import { count, eq, type SQL } from "drizzle-orm";
+import { and, count, eq, ilike, or, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { customers, orders, payments } from "@/db/schema";
 import { paginated, type Paginated } from "@/app/(operational-dashboard)/lib/http";
@@ -18,6 +18,7 @@ export interface PaymentListInput {
   pageSize: number;
   sort?: string;
   order?: "asc" | "desc";
+  q?: string;
   filters?: { status?: string };
 }
 
@@ -40,10 +41,21 @@ export async function listPayments(
 ): Promise<Paginated<PaymentListRow>> {
   const sortColumn = pickSort(SORT_COLUMNS, input.sort, "createdAt");
   const status = input.filters?.status;
-  const where =
+  const statusCond =
     status && (STATUSES as readonly string[]).includes(status)
       ? (eq(payments.status, status as (typeof STATUSES)[number]) as SQL)
       : undefined;
+
+  // Search across invoice code + order code + customer name.
+  const term = input.q?.trim();
+  const search = term
+    ? or(
+        ilike(payments.code, `%${term}%`),
+        ilike(orders.code, `%${term}%`),
+        ilike(customers.name, `%${term}%`),
+      )
+    : undefined;
+  const where = and(...([statusCond, search].filter(Boolean) as SQL[]));
 
   const rows = await db
     .select({
@@ -70,6 +82,8 @@ export async function listPayments(
   const [{ value: total }] = await db
     .select({ value: count() })
     .from(payments)
+    .innerJoin(orders, eq(payments.orderId, orders.id))
+    .innerJoin(customers, eq(orders.customerId, customers.id))
     .where(where);
 
   return paginated(rows, total, input.page, input.pageSize);

@@ -13,6 +13,7 @@ import {
   type Column,
 } from "@/app/(operational-dashboard)/components/data-table";
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
+import { SearchBar } from "@/app/(operational-dashboard)/components/search-bar";
 import { PromoForm } from "./promo-form";
 import type { PromoRow } from "@/app/(operational-dashboard)/api/admin/promos/services/server";
 
@@ -58,6 +59,11 @@ export function PromoManager({ canDelete }: { canDelete: boolean }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
+        <SearchBar
+          initial={store.params.q}
+          placeholder="Search title or code…"
+          onSearch={store.setSearch}
+        />
         <select
           className="rounded-md border px-3 py-2 text-sm"
           value={store.params.filters?.status ?? ""}
@@ -75,7 +81,6 @@ export function PromoManager({ canDelete }: { canDelete: boolean }) {
           defaultValue={store.params.filters?.label ?? ""}
           onBlur={(e) => store.setFilter("label", e.target.value || undefined)}
         />
-        <div className="flex-1" />
         <button
           onClick={() => { setCreating(true); setEditing(null); }}
           className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark"

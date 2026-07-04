@@ -16,6 +16,7 @@ import {
 } from "@/app/(operational-dashboard)/components/data-table";
 import { StatusBadge } from "@/app/(operational-dashboard)/components/status-badge";
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
+import { SearchBar } from "@/app/(operational-dashboard)/components/search-bar";
 import { idr, dateTime } from "@/app/(operational-dashboard)/lib/format";
 import { fileUrl } from "@/app/(operational-dashboard)/lib/env";
 import type { PaymentListRow } from "@/app/(operational-dashboard)/api/admin/payments/services/server";
@@ -58,16 +59,23 @@ export function PaymentManager() {
 
   return (
     <div className="space-y-4">
-      <select
-        className="rounded-md border px-3 py-2 text-sm"
-        value={store.params.filters?.status ?? ""}
-        onChange={(e) => store.setFilter("status", e.target.value || undefined)}
-      >
-        <option value="">All statuses</option>
-        {["pending", "paid", "finished", "expired"].map((s) => (
-          <option key={s} value={s}>{s}</option>
-        ))}
-      </select>
+      <div className="flex flex-wrap items-center gap-2">
+        <SearchBar
+          initial={store.params.q}
+          placeholder="Search invoice code, order code or customer…"
+          onSearch={store.setSearch}
+        />
+        <select
+          className="rounded-md border px-3 py-2 text-sm"
+          value={store.params.filters?.status ?? ""}
+          onChange={(e) => store.setFilter("status", e.target.value || undefined)}
+        >
+          <option value="">All statuses</option>
+          {["pending", "paid", "finished", "expired"].map((s) => (
+            <option key={s} value={s}>{s}</option>
+          ))}
+        </select>
+      </div>
 
       <DataTable
         columns={columns}

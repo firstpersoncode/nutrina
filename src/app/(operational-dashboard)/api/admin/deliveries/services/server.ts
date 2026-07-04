@@ -1,5 +1,5 @@
 import "server-only";
-import { count, eq } from "drizzle-orm";
+import { and, count, eq, ilike, or, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { couriers, customers, deliveries, orders } from "@/db/schema";
 import { paginated, type Paginated } from "@/app/(operational-dashboard)/lib/http";
@@ -24,9 +24,21 @@ export interface DeliveryListRow {
 }
 
 export async function listDeliveries(
-  input: DeliveryListInput,
+  input: DeliveryListInput & { q?: string },
 ): Promise<Paginated<DeliveryListRow>> {
   const plan = buildDeliveryListQuery(input);
+
+  // Search across delivery code + order code + customer name + address.
+  const term = input.q?.trim();
+  const search = term
+    ? or(
+        ilike(deliveries.code, `%${term}%`),
+        ilike(orders.code, `%${term}%`),
+        ilike(customers.name, `%${term}%`),
+        ilike(deliveries.deliveryAddress, `%${term}%`),
+      )
+    : undefined;
+  const where = and(...([plan.where, search].filter(Boolean) as SQL[]));
 
   const rows = await db
     .select({
@@ -47,7 +59,7 @@ export async function listDeliveries(
     .innerJoin(orders, eq(deliveries.orderId, orders.id))
     .innerJoin(customers, eq(orders.customerId, customers.id))
     .leftJoin(couriers, eq(deliveries.pickedBy, couriers.id))
-    .where(plan.where)
+    .where(where)
     .orderBy(plan.orderBy)
     .limit(plan.limit)
     .offset(plan.offset);
@@ -55,7 +67,9 @@ export async function listDeliveries(
   const [{ value: total }] = await db
     .select({ value: count() })
     .from(deliveries)
-    .where(plan.where);
+    .innerJoin(orders, eq(deliveries.orderId, orders.id))
+    .innerJoin(customers, eq(orders.customerId, customers.id))
+    .where(where);
 
   return paginated(rows, total, input.page, input.pageSize);
 }
