@@ -12,6 +12,7 @@ import {
   DataTable,
   type Column,
 } from "@/app/(operational-dashboard)/components/data-table";
+import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { shortDate } from "@/app/(operational-dashboard)/lib/format";
 import type { CourierRow } from "@/app/(operational-dashboard)/api/admin/couriers/services/server";
 
@@ -62,15 +63,17 @@ export function CourierManager({ canDelete }: { canDelete: boolean }) {
         </button>
       </div>
 
-      {showCreate && (
+      <Modal open={showCreate} onClose={() => setShowCreate(false)} title="New courier">
         <CourierForm
           pending={createMut.isPending}
           error={createMut.error?.message}
           onCancel={() => setShowCreate(false)}
           onSubmit={async (v) => { await createMut.mutateAsync(v); setShowCreate(false); }}
         />
-      )}
-      {editing && <EditCourier courier={editing} onDone={() => setEditing(null)} />}
+      </Modal>
+      <Modal open={!!editing} onClose={() => setEditing(null)} title="Edit courier">
+        {editing && <EditCourier courier={editing} onDone={() => setEditing(null)} />}
+      </Modal>
 
       <DataTable
         columns={columns}

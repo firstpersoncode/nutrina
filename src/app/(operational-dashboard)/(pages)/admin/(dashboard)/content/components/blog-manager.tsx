@@ -14,6 +14,7 @@ import {
   type Column,
 } from "@/app/(operational-dashboard)/components/data-table";
 import { StatusBadge } from "@/app/(operational-dashboard)/components/status-badge";
+import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { shortDate } from "@/app/(operational-dashboard)/lib/format";
 import { BlogForm } from "./blog-form";
 import type { BlogRow } from "@/app/(operational-dashboard)/api/admin/blogs/services/server";
@@ -30,6 +31,7 @@ export function BlogManager() {
   const result = query.data ?? store.initialData;
 
   const columns: Column<BlogRow>[] = [
+    { key: "code", header: "Code", render: (b) => <span className="font-mono text-xs">{b.code ?? "—"}</span> },
     { key: "title", header: "Title", sortable: true },
     { key: "status", header: "Status", render: (b) => <StatusBadge status={b.status} /> },
     { key: "publishedAt", header: "Published", sortable: true, render: (b) => shortDate(b.publishedAt) },
@@ -62,15 +64,17 @@ export function BlogManager() {
         </button>
       </div>
 
-      {creating && (
+      <Modal open={creating} onClose={() => setCreating(false)} title="New blog" maxWidth="max-w-3xl">
         <BlogForm
           pending={createMut.isPending}
           error={createMut.error?.message}
           onCancel={() => setCreating(false)}
           onSubmit={async (v) => { await createMut.mutateAsync(v); setCreating(false); }}
         />
-      )}
-      {editing && <EditBlog blog={editing} onDone={() => setEditing(null)} />}
+      </Modal>
+      <Modal open={!!editing} onClose={() => setEditing(null)} title="Edit blog" maxWidth="max-w-3xl">
+        {editing && <EditBlog blog={editing} onDone={() => setEditing(null)} />}
+      </Modal>
 
       <DataTable
         columns={columns}

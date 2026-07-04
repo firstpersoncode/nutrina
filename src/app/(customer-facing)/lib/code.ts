@@ -12,3 +12,4 @@ export function genCode(prefix: string): string {
 export const orderCode = () => genCode("O");
 export const invoiceCode = () => genCode("IV");
 export const refundCode = () => genCode("RF");
+export const blogCode = () => genCode("BL");

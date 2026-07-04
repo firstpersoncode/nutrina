@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
 import { useOrderStore } from "@/app/(operational-dashboard)/stores/orders/context";
 import {
   useOrders,
+  useOrder,
   useCancelOrder,
 } from "@/app/(operational-dashboard)/api/admin/orders/services/client";
 import {
@@ -11,7 +12,9 @@ import {
   type Column,
 } from "@/app/(operational-dashboard)/components/data-table";
 import { StatusBadge } from "@/app/(operational-dashboard)/components/status-badge";
-import { idr, shortDate } from "@/app/(operational-dashboard)/lib/format";
+import { Modal } from "@/app/(operational-dashboard)/components/modal";
+import { idr, shortDate, dateTime } from "@/app/(operational-dashboard)/lib/format";
+import { fileUrl } from "@/app/(operational-dashboard)/lib/env";
 import { OrderLinkGenerator } from "./order-link-generator";
 import type { OrderListRow } from "@/app/(operational-dashboard)/api/admin/orders/services/server";
 
@@ -19,6 +22,7 @@ export function OrderManager() {
   const store = useOrderStore();
   const query = useOrders(store.params);
   const cancelMut = useCancelOrder();
+  const [viewing, setViewing] = useState<string | null>(null);
   const result = query.data ?? store.initialData;
 
   const columns: Column<OrderListRow>[] = [
@@ -26,9 +30,9 @@ export function OrderManager() {
       key: "id",
       header: "Order",
       render: (o) => (
-        <Link href={`/admin/orders/${o.code ?? o.id}`} className="font-mono text-xs text-brand-dark hover:underline">
+        <button onClick={() => setViewing(o.code ?? o.id)} className="font-mono text-xs text-brand-dark hover:underline">
           {o.code ?? o.id.slice(0, 8)}
-        </Link>
+        </button>
       ),
     },
     {
@@ -81,9 +85,9 @@ export function OrderManager() {
         emptyMessage="No orders found."
         actions={(o) => (
           <div className="flex justify-end gap-3">
-            <Link href={`/admin/orders/${o.code ?? o.id}`} className="text-sm text-brand-dark hover:underline">
+            <button onClick={() => setViewing(o.code ?? o.id)} className="text-sm text-brand-dark hover:underline">
               View
-            </Link>
+            </button>
             {o.status !== "cancelled" && (
               <button
                 onClick={() => {
@@ -97,7 +101,90 @@ export function OrderManager() {
           </div>
         )}
       />
+      <Modal open={!!viewing} onClose={() => setViewing(null)} title="Order details">
+        {viewing && <OrderDetail code={viewing} />}
+      </Modal>
       {cancelMut.isError && <p className="text-sm text-red-600">{cancelMut.error.message}</p>}
     </div>
   );
+}
+
+function OrderDetail({ code }: { code: string }) {
+  const { data: o, isLoading } = useOrder(code);
+  if (isLoading || !o) return <p className="text-sm text-gray-500">Loading…</p>;
+
+  const any = o as any;
+  return (
+    <div className="space-y-4 text-sm">
+      <div className="flex items-center gap-3">
+        <span className="font-mono">{any.code}</span>
+        <StatusBadge status={any.status} />
+      </div>
+      <div className="grid grid-cols-1 gap-1 md:grid-cols-2">
+        <div><span className="text-gray-500">Customer:</span> {any.customer?.name} · {any.customer?.phone}</div>
+        <div><span className="text-gray-500">Plan:</span> {shortDate(any.startsAt)} – {shortDate(any.endsAt)}</div>
+        <div><span className="text-gray-500">Delivery time:</span> {any.deliveryTime ?? "—"}</div>
+        <div><span className="text-gray-500">Total:</span> {idr(any.total)}{any.promo ? ` · promo ${any.promo.code}` : ""}</div>
+      </div>
+
+      <Section title="Items">
+        {any.items.map((it: any) => (
+          <Row key={it.id} l={it.product?.title ?? "—"} r={idr(it.product?.price ?? 0)} />
+        ))}
+      </Section>
+
+      <Section title="Deliveries">
+        {any.deliveries.length === 0 ? <Empty /> : any.deliveries.map((d: any) => (
+          <Row key={d.id} l={`${d.deliveryAddress}`} r={<StatusBadge status={d.status} />} />
+        ))}
+      </Section>
+
+      <Section title="Payments">
+        {any.payments.map((p: any) => (
+          <Row key={p.id} l={`${p.code ?? "—"} · ${idr(p.total)}`} r={<StatusBadge status={p.status} />} />
+        ))}
+      </Section>
+
+      {any.refunds.length > 0 && (
+        <Section title="Refunds">
+          {any.refunds.map((r: any) => (
+            <Row key={r.id} l={`${r.code ?? "—"} · ${idr(r.total)}`} r={<StatusBadge status={r.status} />} />
+          ))}
+        </Section>
+      )}
+
+      <Section title="Fulfillment">
+        {any.fulfillments.length === 0 ? <Empty /> : any.fulfillments.map((f: any) => (
+          <div key={f.id} className="space-y-1">
+            <Row l={`${f.code} · started ${dateTime(f.startedAt)}`} r={<StatusBadge status={f.status} />} />
+            {f.paymentProofs?.map((pp: any) => (
+              <a key={pp.id} href={fileUrl(pp.objectKey ?? pp.url)} target="_blank" rel="noopener noreferrer" className="block text-xs text-brand-dark hover:underline">
+                Proof: {pp.fileName ?? "image"}
+              </a>
+            ))}
+          </div>
+        ))}
+      </Section>
+    </div>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <div className="mb-1 text-xs font-semibold uppercase text-gray-400">{title}</div>
+      <div className="space-y-1 rounded border p-2">{children}</div>
+    </div>
+  );
+}
+function Row({ l, r }: { l: React.ReactNode; r: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span>{l}</span>
+      <span>{r}</span>
+    </div>
+  );
+}
+function Empty() {
+  return <span className="text-gray-400">None</span>;
 }

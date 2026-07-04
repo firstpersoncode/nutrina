@@ -9,6 +9,7 @@ import {
   type PaymentMethodRow,
   type PaymentMethodInput,
 } from "@/app/(operational-dashboard)/api/admin/payment-methods/services/client";
+import { Modal } from "@/app/(operational-dashboard)/components/modal";
 
 export function PaymentMethodManager({ initial }: { initial: PaymentMethodRow[] }) {
   const { data } = usePaymentMethods(initial);
@@ -26,14 +27,14 @@ export function PaymentMethodManager({ initial }: { initial: PaymentMethodRow[] 
         New bank account
       </button>
 
-      {showCreate && (
+      <Modal open={showCreate} onClose={() => setShowCreate(false)} title="New bank account">
         <MethodForm
           pending={createMut.isPending}
           error={createMut.error?.message}
           onCancel={() => setShowCreate(false)}
           onSubmit={async (v) => { await createMut.mutateAsync(v); setShowCreate(false); }}
         />
-      )}
+      </Modal>
 
       <div className="space-y-2">
         {methods.length === 0 && <p className="text-sm text-gray-500">No payment methods yet.</p>}
@@ -49,20 +50,17 @@ function MethodRow({ method, onDelete }: { method: PaymentMethodRow; onDelete: (
   const [editing, setEditing] = useState(false);
   const updateMut = useUpdatePaymentMethod(method.id);
 
-  if (editing) {
-    return (
-      <MethodForm
-        initial={method}
-        pending={updateMut.isPending}
-        error={updateMut.error?.message}
-        onCancel={() => setEditing(false)}
-        onSubmit={async (v) => { await updateMut.mutateAsync(v); setEditing(false); }}
-      />
-    );
-  }
-
   return (
     <div className="flex items-start justify-between rounded-lg border bg-white p-4 text-sm">
+      <Modal open={editing} onClose={() => setEditing(false)} title="Edit bank account">
+        <MethodForm
+          initial={method}
+          pending={updateMut.isPending}
+          error={updateMut.error?.message}
+          onCancel={() => setEditing(false)}
+          onSubmit={async (v) => { await updateMut.mutateAsync(v); setEditing(false); }}
+        />
+      </Modal>
       <div>
         <div className="font-medium">
           {method.bankName}

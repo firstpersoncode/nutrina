@@ -234,6 +234,7 @@ export const blogs = pgTable(
   "blogs",
   {
     id: uuid("id").primaryKey().defaultRandom(),
+    code: text("code"), // user-facing BL_xxxxxxxxxx
     status: blogStatus("status").notNull().default("draft"),
     title: text("title").notNull(),
     pictures: jsonb("pictures").$type<string[]>().notNull().default([]),
@@ -254,6 +255,7 @@ export const blogs = pgTable(
   (t) => ({
     statusIdx: index("blogs_status_idx").on(t.status),
     publishedAtIdx: index("blogs_published_at_idx").on(t.publishedAt),
+    codeUq: uniqueIndex("blogs_code_uq").on(t.code),
   }),
 );
 
@@ -429,6 +431,31 @@ export const fulfillments = pgTable(
   }),
 );
 
+/* -------------------------------------------------------- payment proofs */
+// Admin-uploaded transfer proof (stored in R2), tied to the fulfillment.
+
+export const paymentProofs = pgTable(
+  "payment_proofs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    fulfillmentId: uuid("fulfillment_id")
+      .notNull()
+      .references(() => fulfillments.id, { onDelete: "cascade" }),
+    paymentId: uuid("payment_id").references(() => payments.id, { onDelete: "set null" }),
+    // Store the object key (folder/filename); FE builds the URL from
+    // NEXT_PUBLIC_S3_PUBLIC_URL. `url` kept nullable for legacy rows.
+    objectKey: text("object_key"),
+    url: text("url"),
+    fileName: text("file_name"),
+    contentType: text("content_type"),
+    uploadedBy: uuid("uploaded_by").references(() => admins.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    fulfillmentIdx: index("payment_proofs_fulfillment_idx").on(t.fulfillmentId),
+  }),
+);
+
 /* ------------------------------------------------------------------- otps */
 
 export const otps = pgTable(
@@ -551,8 +578,16 @@ export const ordersRelations = relations(orders, ({ one, many }) => ({
   fulfillments: many(fulfillments),
 }));
 
-export const fulfillmentsRelations = relations(fulfillments, ({ one }) => ({
+export const fulfillmentsRelations = relations(fulfillments, ({ one, many }) => ({
   order: one(orders, { fields: [fulfillments.orderId], references: [orders.id] }),
+  paymentProofs: many(paymentProofs),
+}));
+
+export const paymentProofsRelations = relations(paymentProofs, ({ one }) => ({
+  fulfillment: one(fulfillments, {
+    fields: [paymentProofs.fulfillmentId],
+    references: [fulfillments.id],
+  }),
 }));
 
 export const orderItemsRelations = relations(orderItems, ({ one }) => ({

@@ -12,6 +12,7 @@ import {
   DataTable,
   type Column,
 } from "@/app/(operational-dashboard)/components/data-table";
+import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { StatusBadge } from "@/app/(operational-dashboard)/components/status-badge";
 import { dateTime } from "@/app/(operational-dashboard)/lib/format";
 import type { OtpRequestRow } from "@/app/(operational-dashboard)/api/admin/otp-requests/services/server";
@@ -59,12 +60,14 @@ export function OtpRequestManager() {
         </select>
       </div>
 
-      {approved && (
-        <div className="space-y-2 rounded-lg border border-brand bg-brand/5 p-4 text-sm">
-          <div className="flex items-center justify-between">
-            <span className="font-medium">Code generated for {approved.phone}</span>
-            <button onClick={() => setApproved(null)} className="text-gray-500 hover:underline">Dismiss</button>
-          </div>
+      <Modal
+        open={!!approved}
+        onClose={() => setApproved(null)}
+        title={approved ? `Code generated for ${approved.phone}` : "OTP code"}
+        maxWidth="max-w-md"
+      >
+        {approved && (
+        <div className="space-y-2 text-sm">
           <div>
             Code: <span className="font-mono text-lg font-semibold">{approved.code}</span>
           </div>
@@ -88,7 +91,8 @@ export function OtpRequestManager() {
             Opens WhatsApp prefilled with the code — press send there to deliver it.
           </p>
         </div>
-      )}
+        )}
+      </Modal>
 
       <DataTable
         columns={columns}

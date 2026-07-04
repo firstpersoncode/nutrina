@@ -14,6 +14,7 @@ import {
   DataTable,
   type Column,
 } from "@/app/(operational-dashboard)/components/data-table";
+import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { shortDate } from "@/app/(operational-dashboard)/lib/format";
 import { publicEnv } from "@/app/(operational-dashboard)/lib/env";
 import type { CustomerRow } from "@/app/(operational-dashboard)/api/admin/customers/services/server";
@@ -79,15 +80,11 @@ export function CustomerManager({ canDelete }: { canDelete: boolean }) {
         </button>
       </div>
 
-      {leadUrl && (
-        <div className="space-y-2 rounded-lg border border-brand bg-brand/5 p-4 text-sm">
-          <div className="flex items-center justify-between">
-            <span className="font-medium">Lead info-capture link</span>
-            <button onClick={() => setLeadUrl(null)} className="text-gray-500 hover:underline">Dismiss</button>
-          </div>
+      <Modal open={!!leadUrl} onClose={() => setLeadUrl(null)} title="Lead info-capture link" maxWidth="max-w-lg">
+        <div className="space-y-2 text-sm">
           <div className="break-all font-mono text-xs">{leadUrl}</div>
           <button
-            onClick={() => navigator.clipboard?.writeText(leadUrl)}
+            onClick={() => leadUrl && navigator.clipboard?.writeText(leadUrl)}
             className="rounded-md bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-dark"
           >
             Copy link
@@ -97,18 +94,24 @@ export function CustomerManager({ canDelete }: { canDelete: boolean }) {
             submit the form, their details attach to this lead automatically.
           </p>
         </div>
-      )}
+      </Modal>
 
-      {showCreate && (
+      <Modal open={showCreate} onClose={() => setShowCreate(false)} title="New customer">
         <CustomerForm
           pending={createMut.isPending}
           error={createMut.error?.message}
           onCancel={() => setShowCreate(false)}
           onSubmit={async (v) => { await createMut.mutateAsync(v); setShowCreate(false); }}
         />
-      )}
-      {editing && <EditCustomer customer={editing} onDone={() => setEditing(null)} />}
-      {viewingId && <CustomerDetail id={viewingId} onClose={() => setViewingId(null)} />}
+      </Modal>
+
+      <Modal open={!!editing} onClose={() => setEditing(null)} title="Edit customer">
+        {editing && <EditCustomer customer={editing} onDone={() => setEditing(null)} />}
+      </Modal>
+
+      <Modal open={!!viewingId} onClose={() => setViewingId(null)} title="Customer details">
+        {viewingId && <CustomerDetail id={viewingId} />}
+      </Modal>
 
       <DataTable
         columns={columns}
@@ -160,14 +163,10 @@ function EditCustomer({ customer, onDone }: { customer: CustomerRow; onDone: () 
   );
 }
 
-function CustomerDetail({ id, onClose }: { id: string; onClose: () => void }) {
+function CustomerDetail({ id }: { id: string }) {
   const { data, isLoading } = useCustomer(id);
   return (
-    <div className="rounded-lg border bg-white p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="font-semibold">Customer details</h3>
-        <button onClick={onClose} className="text-sm text-gray-500 hover:underline">Close</button>
-      </div>
+    <>
       {isLoading || !data ? (
         <p className="text-sm text-gray-500">Loading…</p>
       ) : (
@@ -195,7 +194,7 @@ function CustomerDetail({ id, onClose }: { id: string; onClose: () => void }) {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
 

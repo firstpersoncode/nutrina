@@ -4,6 +4,7 @@ import { requireAdminPage } from "@/app/(operational-dashboard)/api/admin/auth/s
 import { getOrderDetail } from "@/app/(operational-dashboard)/lib/orders";
 import { StatusBadge } from "@/app/(operational-dashboard)/components/status-badge";
 import { idr, dateTime, shortDate } from "@/app/(operational-dashboard)/lib/format";
+import { fileUrl } from "@/app/(operational-dashboard)/lib/env";
 
 export const metadata = { title: "Order detail" };
 
@@ -88,9 +89,22 @@ export default async function OrderDetailPage({
         ) : (
           <ul className="divide-y">
             {order.fulfillments.map((f) => (
-              <li key={f.id} className="flex items-center justify-between px-4 py-2 text-sm">
-                <span className="text-gray-500">started {dateTime(f.startedAt)}</span>
-                <StatusBadge status={f.status} />
+              <li key={f.id} className="px-4 py-2 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-gray-500">
+                    <span className="font-mono text-xs">{f.code}</span> · started {dateTime(f.startedAt)}
+                  </span>
+                  <StatusBadge status={f.status} />
+                </div>
+                {f.paymentProofs.length > 0 && (
+                  <div className="mt-1 flex flex-wrap gap-3 text-xs">
+                    {f.paymentProofs.map((pp) => (
+                      <a key={pp.id} href={fileUrl(pp.objectKey ?? pp.url)} target="_blank" rel="noopener noreferrer" className="text-brand-dark hover:underline">
+                        Proof: {pp.fileName ?? "image"}
+                      </a>
+                    ))}
+                  </div>
+                )}
               </li>
             ))}
           </ul>

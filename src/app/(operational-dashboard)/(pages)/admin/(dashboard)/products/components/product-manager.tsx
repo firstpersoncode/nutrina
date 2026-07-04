@@ -12,6 +12,7 @@ import {
   DataTable,
   type Column,
 } from "@/app/(operational-dashboard)/components/data-table";
+import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { ProductForm } from "./product-form";
 import type { ProductRow } from "@/app/(operational-dashboard)/api/admin/products/services/server";
 
@@ -96,7 +97,7 @@ export function ProductManager({ canDelete }: { canDelete: boolean }) {
         </button>
       </div>
 
-      {creating && (
+      <Modal open={creating} onClose={() => setCreating(false)} title="New product" maxWidth="max-w-3xl">
         <ProductForm
           pending={createMut.isPending}
           error={createMut.error?.message}
@@ -106,11 +107,11 @@ export function ProductManager({ canDelete }: { canDelete: boolean }) {
             setCreating(false);
           }}
         />
-      )}
+      </Modal>
 
-      {editing && (
-        <EditProduct product={editing} onDone={() => setEditing(null)} />
-      )}
+      <Modal open={!!editing} onClose={() => setEditing(null)} title="Edit product" maxWidth="max-w-3xl">
+        {editing && <EditProduct product={editing} onDone={() => setEditing(null)} />}
+      </Modal>
 
       <DataTable
         columns={columns}

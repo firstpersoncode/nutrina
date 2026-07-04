@@ -16,3 +16,4 @@ export const invoiceCode = () => genCode("IV");
 export const refundCode = () => genCode("RF");
 export const deliveryCode = () => genCode("DL");
 export const fulfillmentCode = () => genCode("FF");
+export const blogCode = () => genCode("BL");

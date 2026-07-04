@@ -33,6 +33,17 @@ export function useOrders(params: ListParams) {
   });
 }
 
+export function useOrder(code: string | null) {
+  return useQuery({
+    queryKey: ["admin", "orders", "detail", code],
+    enabled: !!code,
+    queryFn: async (): Promise<any> => {
+      const { data } = await apiClient.get(`/api/admin/orders/${code}`);
+      return data;
+    },
+  });
+}
+
 export function useGenerateOrderLink() {
   return useMutation({
     mutationFn: async (input: { productId: string; customerId: string }): Promise<{ url: string }> => {

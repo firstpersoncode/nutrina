@@ -16,6 +16,7 @@ import {
   type Column,
 } from "@/app/(operational-dashboard)/components/data-table";
 import { StatusBadge } from "@/app/(operational-dashboard)/components/status-badge";
+import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { dateTime } from "@/app/(operational-dashboard)/lib/format";
 import type { DeliveryListRow } from "@/app/(operational-dashboard)/api/admin/deliveries/services/server";
 
@@ -76,20 +77,21 @@ export function DeliveryManager() {
         </button>
       </div>
 
-      {showCreate && (
+      <Modal open={showCreate} onClose={() => setShowCreate(false)} title="New delivery">
         <CreateDeliveryForm
           pending={createMut.isPending}
           error={createMut.error?.message}
+          onCancel={() => setShowCreate(false)}
           onSubmit={async (v) => {
             await createMut.mutateAsync(v);
             setShowCreate(false);
           }}
         />
-      )}
+      </Modal>
 
-      {viewingId && (
-        <DeliveryDetailPanel id={viewingId} onClose={() => setViewingId(null)} />
-      )}
+      <Modal open={!!viewingId} onClose={() => setViewingId(null)} title="Delivery details">
+        {viewingId && <DeliveryDetailPanel id={viewingId} />}
+      </Modal>
 
       <DataTable
         columns={columns}
@@ -135,14 +137,10 @@ export function DeliveryManager() {
   );
 }
 
-function DeliveryDetailPanel({ id, onClose }: { id: string; onClose: () => void }) {
+function DeliveryDetailPanel({ id }: { id: string }) {
   const { data, isLoading } = useDelivery(id);
   return (
-    <div className="rounded-lg border bg-white p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="font-semibold">Delivery details</h3>
-        <button onClick={onClose} className="text-sm text-gray-500 hover:underline">Close</button>
-      </div>
+    <>
       {isLoading || !data ? (
         <p className="text-sm text-gray-500">Loading…</p>
       ) : (
@@ -159,16 +157,18 @@ function DeliveryDetailPanel({ id, onClose }: { id: string; onClose: () => void 
           <div><span className="text-gray-500">Cancelled:</span> {dateTime(data.cancelledAt)}</div>
         </div>
       )}
-    </div>
+    </>
   );
 }
 
 function CreateDeliveryForm({
   onSubmit,
+  onCancel,
   pending,
   error,
 }: {
   onSubmit: (v: { orderCode: string; deliveryAddress: string; scheduledAt: string }) => void;
+  onCancel: () => void;
   pending: boolean;
   error?: string;
 }) {
@@ -182,15 +182,18 @@ function CreateDeliveryForm({
         e.preventDefault();
         onSubmit({ orderCode, deliveryAddress, scheduledAt });
       }}
-      className="grid grid-cols-1 gap-3 rounded-lg border bg-white p-4 md:grid-cols-4"
+      className="space-y-3"
     >
       <input className="input" placeholder="Order code" value={orderCode} onChange={(e) => setOrderCode(e.target.value)} required />
       <input className="input" placeholder="Delivery address" value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} required />
       <input className="input" type="datetime-local" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} required />
-      <button disabled={pending} className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-60">
-        {pending ? "Creating…" : "Create"}
-      </button>
-      {error && <p className="col-span-full text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-600">{error}</p>}
+      <div className="flex gap-2">
+        <button disabled={pending} className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-60">
+          {pending ? "Creating…" : "Create"}
+        </button>
+        <button type="button" onClick={onCancel} className="rounded-md border px-4 py-2 text-sm hover:bg-gray-50">Cancel</button>
+      </div>
     </form>
   );
 }

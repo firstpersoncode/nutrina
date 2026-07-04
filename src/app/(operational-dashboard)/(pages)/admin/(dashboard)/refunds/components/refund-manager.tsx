@@ -14,6 +14,7 @@ import {
   type Column,
 } from "@/app/(operational-dashboard)/components/data-table";
 import { StatusBadge } from "@/app/(operational-dashboard)/components/status-badge";
+import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { idr, shortDate, dateTime } from "@/app/(operational-dashboard)/lib/format";
 import type { RefundListRow } from "@/app/(operational-dashboard)/api/admin/refunds/services/server";
 
@@ -94,7 +95,9 @@ export function RefundManager() {
           </div>
         )}
       />
-      {viewingId && <RefundDetailPanel id={viewingId} onClose={() => setViewingId(null)} />}
+      <Modal open={!!viewingId} onClose={() => setViewingId(null)} title="Refund details">
+        {viewingId && <RefundDetailPanel id={viewingId} />}
+      </Modal>
       {(cancelMut.isError || finishMut.isError) && (
         <p className="text-sm text-red-600">
           {cancelMut.error?.message || finishMut.error?.message}
@@ -104,14 +107,10 @@ export function RefundManager() {
   );
 }
 
-function RefundDetailPanel({ id, onClose }: { id: string; onClose: () => void }) {
+function RefundDetailPanel({ id }: { id: string }) {
   const { data, isLoading } = useRefund(id);
   return (
-    <div className="rounded-lg border bg-white p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="font-semibold">Refund details</h3>
-        <button onClick={onClose} className="text-sm text-gray-500 hover:underline">Close</button>
-      </div>
+    <>
       {isLoading || !data ? (
         <p className="text-sm text-gray-500">Loading…</p>
       ) : (
@@ -134,6 +133,6 @@ function RefundDetailPanel({ id, onClose }: { id: string; onClose: () => void })
           )}
         </div>
       )}
-    </div>
+    </>
   );
 }

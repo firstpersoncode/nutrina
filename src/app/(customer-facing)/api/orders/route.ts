@@ -92,8 +92,9 @@ export async function POST(req: NextRequest) {
         })),
       );
 
+      const invCode = invoiceCode();
       await tx.insert(payments).values({
-        code: invoiceCode(),
+        code: invCode,
         orderId: o.id,
         createdBy: customerId,
         status: "pending",
@@ -101,9 +102,9 @@ export async function POST(req: NextRequest) {
         expiredAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
       });
 
-      return o;
+      return { order: o, invoiceCode: invCode };
     });
 
-    return created({ orderCode: order.code });
+    return created({ invoiceCode: order.invoiceCode });
   });
 }

@@ -24,4 +24,14 @@ export const env = {
 
 export const publicEnv = {
   appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
+  // Must be NEXT_PUBLIC_ so the browser can build file URLs from object keys.
+  s3PublicUrl: process.env.NEXT_PUBLIC_S3_PUBLIC_URL ?? "",
 };
+
+/** Build a public file URL from a stored object key (passes absolute URLs through). */
+export function fileUrl(key: string | null | undefined): string {
+  if (!key) return "";
+  if (/^https?:\/\//i.test(key)) return key; // legacy rows stored absolute urls
+  const base = publicEnv.s3PublicUrl.replace(/\/+$/, "");
+  return `${base}/${key.replace(/^\/+/, "")}`;
+}

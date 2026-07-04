@@ -50,20 +50,20 @@ export function ContentConfigEditor({ initial }: { initial: SiteConfigRow }) {
   return (
     <div className="space-y-4 rounded-lg border bg-white p-4">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Field label="Featured products (dropdown) — product IDs">
-          <input className="input" value={featuredProducts} onChange={(e) => setFeaturedProducts(e.target.value)} />
+        <Field label="Featured products (dropdown) — product codes (PD_…)">
+          <input className="input" value={featuredProducts} onChange={(e) => setFeaturedProducts(e.target.value)} placeholder="PD_XXXXXXXXXX, PD_…" />
         </Field>
-        <Field label="Featured promos (dropdown) — promo IDs">
-          <input className="input" value={featuredPromos} onChange={(e) => setFeaturedPromos(e.target.value)} />
+        <Field label="Featured promos (dropdown) — promo codes">
+          <input className="input" value={featuredPromos} onChange={(e) => setFeaturedPromos(e.target.value)} placeholder="SUMMER10, …" />
         </Field>
-        <Field label="Product section — product IDs">
-          <input className="input" value={sectionProducts} onChange={(e) => setSectionProducts(e.target.value)} />
+        <Field label="Product section — product codes (PD_…)">
+          <input className="input" value={sectionProducts} onChange={(e) => setSectionProducts(e.target.value)} placeholder="PD_XXXXXXXXXX, …" />
         </Field>
-        <Field label="Product section — promo IDs">
-          <input className="input" value={sectionPromos} onChange={(e) => setSectionPromos(e.target.value)} />
+        <Field label="Product section — promo codes">
+          <input className="input" value={sectionPromos} onChange={(e) => setSectionPromos(e.target.value)} placeholder="SUMMER10, …" />
         </Field>
-        <Field label="Featured blogs — blog IDs">
-          <input className="input" value={featuredBlogs} onChange={(e) => setFeaturedBlogs(e.target.value)} />
+        <Field label="Featured blogs — blog codes (BL_…)">
+          <input className="input" value={featuredBlogs} onChange={(e) => setFeaturedBlogs(e.target.value)} placeholder="BL_XXXXXXXXXX, …" />
         </Field>
       </div>
 

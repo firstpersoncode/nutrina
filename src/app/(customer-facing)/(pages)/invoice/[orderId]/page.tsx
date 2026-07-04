@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
-import { getOrderDetail } from "@/app/(customer-facing)/lib/orders";
+import { getOrderByInvoiceCode } from "@/app/(customer-facing)/lib/orders";
 import { getCustomerId } from "@/app/(customer-facing)/lib/customer-session";
 import { listActivePaymentMethods } from "@/app/(customer-facing)/lib/payment-methods";
-import { env } from "@/app/(customer-facing)/lib/env";
+import { env, fileUrl } from "@/app/(customer-facing)/lib/env";
 import { adminWaLink, paymentProofMessage } from "../../../lib/whatsapp";
 import { idr, shortDate } from "../../../lib/format";
 import { PaymentPanel } from "./components/payment-panel";
@@ -15,13 +15,15 @@ export default async function InvoicePage({
 }: {
   params: Promise<{ orderId: string }>;
 }) {
-  const { orderId } = await params;
+  // The [orderId] segment now carries the invoice (payment) code.
+  const { orderId: invoiceCode } = await params;
   const customerId = await getCustomerId();
   if (!customerId) notFound();
-  const order = await getOrderDetail(orderId);
+  const order = await getOrderByInvoiceCode(invoiceCode);
   if (!order || order.customerId !== customerId) notFound();
 
-  const payment = order.payments[0];
+  const payment =
+    order.payments.find((p) => p.code === invoiceCode) ?? order.payments[0];
   const methods = await listActivePaymentMethods();
 
   const activeRefund = order.refunds.find((r) =>
@@ -89,8 +91,30 @@ export default async function InvoicePage({
       )}
 
       {isPaid && (
-        <div className="mt-6 rounded-lg border bg-green-50 p-4 text-sm text-green-800">
-          Payment {payment?.status}. Thank you!
+        <div className="mt-6 space-y-3 rounded-lg border bg-green-50 p-4 text-sm text-green-800">
+          <div>Payment {payment?.status}. Thank you!</div>
+          {order.fulfillments.flatMap((f) => f.paymentProofs).length > 0 && (
+            <div className="space-y-2">
+              <div className="font-medium">Payment proof</div>
+              <div className="flex flex-wrap gap-3">
+                {order.fulfillments.flatMap((f) => f.paymentProofs).map((pp) => {
+                  const src = fileUrl(pp.objectKey ?? pp.url);
+                  return (
+                    <a
+                      key={pp.id}
+                      href={src}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="overflow-hidden rounded border bg-white"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={src} alt={pp.fileName ?? "payment proof"} className="h-24 w-24 object-cover" />
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

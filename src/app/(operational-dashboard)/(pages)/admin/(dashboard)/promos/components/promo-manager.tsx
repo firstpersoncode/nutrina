@@ -12,6 +12,7 @@ import {
   DataTable,
   type Column,
 } from "@/app/(operational-dashboard)/components/data-table";
+import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { PromoForm } from "./promo-form";
 import type { PromoRow } from "@/app/(operational-dashboard)/api/admin/promos/services/server";
 
@@ -83,7 +84,7 @@ export function PromoManager({ canDelete }: { canDelete: boolean }) {
         </button>
       </div>
 
-      {creating && (
+      <Modal open={creating} onClose={() => setCreating(false)} title="New promo" maxWidth="max-w-3xl">
         <PromoForm
           pending={createMut.isPending}
           error={createMut.error?.message}
@@ -93,9 +94,11 @@ export function PromoManager({ canDelete }: { canDelete: boolean }) {
             setCreating(false);
           }}
         />
-      )}
+      </Modal>
 
-      {editing && <EditPromo promo={editing} onDone={() => setEditing(null)} />}
+      <Modal open={!!editing} onClose={() => setEditing(null)} title="Edit promo" maxWidth="max-w-3xl">
+        {editing && <EditPromo promo={editing} onDone={() => setEditing(null)} />}
+      </Modal>
 
       <DataTable
         columns={columns}

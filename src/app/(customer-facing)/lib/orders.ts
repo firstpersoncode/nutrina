@@ -1,19 +1,28 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { orders } from "@/db/schema";
+import { orders, payments } from "@/db/schema";
 
-/** Full order aggregate for the invoice page (looked up by order code). */
-export async function getOrderDetail(code: string) {
+const ORDER_WITH = {
+  customer: true,
+  promo: true,
+  items: { with: { product: true } },
+  deliveries: { with: { courier: true } },
+  payments: true,
+  refunds: true,
+  fulfillments: { with: { paymentProofs: true } },
+} as const;
+
+/** Full order aggregate looked up by an invoice (payment) code. */
+export async function getOrderByInvoiceCode(invoiceCode: string) {
+  const [pay] = await db
+    .select({ orderId: payments.orderId })
+    .from(payments)
+    .where(eq(payments.code, invoiceCode))
+    .limit(1);
+  if (!pay) return null;
   return db.query.orders.findFirst({
-    where: eq(orders.code, code),
-    with: {
-      customer: true,
-      promo: true,
-      items: { with: { product: true } },
-      deliveries: { with: { courier: true } },
-      payments: true,
-      refunds: true,
-    },
+    where: eq(orders.id, pay.orderId),
+    with: ORDER_WITH,
   });
 }

@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { blogs } from "@/db/schema";
 import { created, errorResponse, handle } from "@/app/(customer-facing)/lib/http";
 import { getCustomerId } from "@/app/(customer-facing)/lib/customer-session";
+import { blogCode } from "@/app/(customer-facing)/lib/code";
 
 const schema = z.object({
   title: z.string().min(1),
@@ -23,7 +24,7 @@ export async function POST(req: NextRequest) {
     const body = schema.parse(await req.json());
     const [row] = await db
       .insert(blogs)
-      .values({ ...body, status: "draft", createdBy: customerId })
+      .values({ ...body, code: blogCode(), status: "draft", createdBy: customerId })
       .returning({ id: blogs.id });
     return created({ id: row.id });
   });

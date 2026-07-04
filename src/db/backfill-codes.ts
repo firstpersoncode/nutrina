@@ -1,9 +1,9 @@
 import "dotenv/config";
 import { eq, isNull } from "drizzle-orm";
 import { db } from "./index";
-import { products, orders, payments, refunds, deliveries, fulfillments } from "./schema";
+import { products, orders, payments, refunds, deliveries, fulfillments, blogs } from "./schema";
 import {
-  productCode, orderCode, invoiceCode, refundCode, deliveryCode, fulfillmentCode,
+  productCode, orderCode, invoiceCode, refundCode, deliveryCode, fulfillmentCode, blogCode,
 } from "./codes";
 
 // One-time: assign user-facing codes to rows created before the code columns.
@@ -26,7 +26,10 @@ async function main() {
   const ff = await db.select({ id: fulfillments.id }).from(fulfillments).where(isNull(fulfillments.code));
   for (const r of ff) await db.update(fulfillments).set({ code: fulfillmentCode() }).where(eq(fulfillments.id, r.id));
 
-  console.log(`Backfilled: products=${p.length} orders=${o.length} payments=${pay.length} refunds=${rf.length} deliveries=${dl.length} fulfillments=${ff.length}`);
+  const bl = await db.select({ id: blogs.id }).from(blogs).where(isNull(blogs.code));
+  for (const r of bl) await db.update(blogs).set({ code: blogCode() }).where(eq(blogs.id, r.id));
+
+  console.log(`Backfilled: products=${p.length} orders=${o.length} payments=${pay.length} refunds=${rf.length} deliveries=${dl.length} fulfillments=${ff.length} blogs=${bl.length}`);
   process.exit(0);
 }
 

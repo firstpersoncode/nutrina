@@ -196,28 +196,29 @@ export interface ResolvedContent {
   featuredBlogs: PublicBlog[];
 }
 
-async function productsByIds(ids: string[]) {
-  if (!ids.length) return [];
-  return db.select().from(products).where(inArray(products.id, ids));
+// Content config stores user-facing CODES (not ids); resolve by code.
+async function productsByCodes(codes: string[]) {
+  if (!codes.length) return [];
+  return db.select().from(products).where(inArray(products.code, codes));
 }
-async function promosByIds(ids: string[]) {
-  if (!ids.length) return [];
-  return db.select().from(promos).where(inArray(promos.id, ids));
+async function promosByCodes(codes: string[]) {
+  if (!codes.length) return [];
+  return db.select().from(promos).where(inArray(promos.code, codes));
 }
-async function blogsByIds(ids: string[]) {
-  if (!ids.length) return [];
-  return db.select().from(blogs).where(inArray(blogs.id, ids));
+async function blogsByCodes(codes: string[]) {
+  if (!codes.length) return [];
+  return db.select().from(blogs).where(inArray(blogs.code, codes));
 }
 
 export async function getResolvedContent(): Promise<ResolvedContent> {
   const cfg = await getSiteConfig();
   const [featuredProducts, featuredPromos, sectionProducts, sectionPromos, featuredBlogs] =
     await Promise.all([
-      productsByIds(cfg.featuredProducts),
-      promosByIds(cfg.featuredPromos),
-      productsByIds(cfg.sectionProducts),
-      promosByIds(cfg.sectionPromos),
-      blogsByIds(cfg.featuredBlogs),
+      productsByCodes(cfg.featuredProducts),
+      promosByCodes(cfg.featuredPromos),
+      productsByCodes(cfg.sectionProducts),
+      promosByCodes(cfg.sectionPromos),
+      blogsByCodes(cfg.featuredBlogs),
     ]);
   return { heroBanners: cfg.heroBanners, featuredProducts, featuredPromos, sectionProducts, sectionPromos, featuredBlogs };
 }

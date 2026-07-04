@@ -65,8 +65,17 @@ export function usePayments(params: ListParams) {
 export function useMarkPaid() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (id: string) => {
-      await apiClient.post(`/api/admin/payments/${id}/paid`);
+    mutationFn: async (input: {
+      code: string;
+      key: string;
+      fileName?: string;
+      contentType?: string;
+    }) => {
+      await apiClient.post(`/api/admin/payments/${input.code}/paid`, {
+        key: input.key,
+        fileName: input.fileName,
+        contentType: input.contentType,
+      });
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: paymentKeys.all }),
   });

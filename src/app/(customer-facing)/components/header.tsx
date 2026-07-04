@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -18,7 +18,6 @@ export function Header({
 }) {
   const router = useRouter();
   const [q, setQ] = useState("");
-  const [open, setOpen] = useState<"products" | "promo" | null>(null);
 
   return (
     <header className="sticky top-0 z-40 border-b bg-white">
@@ -33,15 +32,11 @@ export function Header({
           <Dropdown
             label="Products"
             href="/products"
-            open={open === "products"}
-            onToggle={() => setOpen(open === "products" ? null : "products")}
             items={featuredProducts.map((p) => ({ label: p.title, href: p.href }))}
           />
           <Dropdown
             label="Promo"
             href="/promo"
-            open={open === "promo"}
-            onToggle={() => setOpen(open === "promo" ? null : "promo")}
             items={featuredPromos.map((p) => ({ label: p.title, href: p.href }))}
           />
 
@@ -83,32 +78,63 @@ function Dropdown({
   label,
   href,
   items,
-  open,
-  onToggle,
 }: {
   label: string;
   href: string;
   items: { label: string; href: string }[];
-  open: boolean;
-  onToggle: () => void;
 }) {
+  const [hovered, setHovered] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const open = hovered || locked;
+
+  // Clicking the parent locks the menu open; click outside closes it.
+  useEffect(() => {
+    if (!locked) return;
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setLocked(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [locked]);
+
+  const close = () => {
+    setLocked(false);
+    setHovered(false);
+  };
+
   return (
-    <div className="relative">
-      <div className="flex items-center">
-        <Link href={href} className="rounded px-3 py-2 text-sm font-medium text-gray-700 hover:text-brand-dark">
-          {label}
-        </Link>
-        <button onClick={onToggle} className="px-1 text-gray-400" aria-label={`${label} menu`}>
-          ▾
-        </button>
-      </div>
-      {open && items.length > 0 && (
-        <div className="absolute left-0 top-full z-50 mt-1 w-56 rounded-md border bg-white py-1 shadow-lg">
+    <div
+      ref={ref}
+      className="relative"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      <button
+        type="button"
+        onClick={() => setLocked((v) => !v)}
+        aria-expanded={open}
+        className="flex items-center gap-1 rounded px-3 py-2 text-sm font-medium text-gray-700 hover:text-brand-dark"
+      >
+        {label}
+        <span className={`text-xs transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
+      </button>
+
+      {open && (
+        <div className="absolute left-0 top-full z-50 w-56 rounded-md border bg-white py-1 shadow-lg">
+          <Link
+            href={href}
+            onClick={close}
+            className="block px-4 py-2 text-sm font-medium text-brand-dark hover:bg-gray-50"
+          >
+            All {label}
+          </Link>
+          {items.length > 0 && <div className="my-1 border-t" />}
           {items.map((it) => (
             <Link
               key={it.href}
               href={it.href}
-              onClick={onToggle}
+              onClick={close}
               className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
             >
               {it.label}

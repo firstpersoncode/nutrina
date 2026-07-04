@@ -14,7 +14,7 @@ export async function getOrderDetail(code: string) {
       deliveries: { with: { courier: true } },
       payments: true,
       refunds: true,
-      fulfillments: true,
+      fulfillments: { with: { paymentProofs: true } },
     },
   });
 }

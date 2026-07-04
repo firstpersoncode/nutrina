@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePaymentStore } from "@/app/(operational-dashboard)/stores/payments/context";
 import { useState } from "react";
+import { apiClient } from "@/app/(operational-dashboard)/api/api-client";
 import {
   usePayments,
   usePayment,
@@ -14,15 +15,17 @@ import {
   type Column,
 } from "@/app/(operational-dashboard)/components/data-table";
 import { StatusBadge } from "@/app/(operational-dashboard)/components/status-badge";
+import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { idr, dateTime } from "@/app/(operational-dashboard)/lib/format";
+import { fileUrl } from "@/app/(operational-dashboard)/lib/env";
 import type { PaymentListRow } from "@/app/(operational-dashboard)/api/admin/payments/services/server";
 
 export function PaymentManager() {
   const store = usePaymentStore();
   const query = usePayments(store.params);
-  const markPaidMut = useMarkPaid();
   const finishMut = useFinishPayment();
   const [viewingId, setViewingId] = useState<string | null>(null);
+  const [payingCode, setPayingCode] = useState<string | null>(null);
   const result = query.data ?? store.initialData;
 
   const columns: Column<PaymentListRow>[] = [
@@ -79,7 +82,7 @@ export function PaymentManager() {
           <div className="flex justify-end gap-3">
             <button onClick={() => setViewingId(p.code ?? p.id)} className="text-sm text-gray-600 hover:underline">View</button>
             {p.status === "pending" && (
-              <button onClick={() => markPaidMut.mutate(p.code ?? p.id)} className="text-sm text-green-600 hover:underline">
+              <button onClick={() => setPayingCode(p.code ?? p.id)} className="text-sm text-green-600 hover:underline">
                 Mark paid
               </button>
             )}
@@ -91,20 +94,86 @@ export function PaymentManager() {
           </div>
         )}
       />
-      {viewingId && <PaymentDetailPanel id={viewingId} onClose={() => setViewingId(null)} />}
+      <Modal open={!!payingCode} onClose={() => setPayingCode(null)} title="Mark paid — upload payment proof" maxWidth="max-w-md">
+        {payingCode && <MarkPaidPanel code={payingCode} onClose={() => setPayingCode(null)} />}
+      </Modal>
+      <Modal open={!!viewingId} onClose={() => setViewingId(null)} title="Invoice details">
+        {viewingId && <PaymentDetailPanel id={viewingId} />}
+      </Modal>
       {finishMut.isError && <p className="text-sm text-red-600">{finishMut.error.message}</p>}
     </div>
   );
 }
 
-function PaymentDetailPanel({ id, onClose }: { id: string; onClose: () => void }) {
+function MarkPaidPanel({ code, onClose }: { code: string; onClose: () => void }) {
+  const markPaid = useMarkPaid();
+  const [file, setFile] = useState<File | null>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit() {
+    if (!file) { setError("Please choose the payment proof image."); return; }
+    setPending(true);
+    setError(null);
+    try {
+      // 1) ask backend for a presigned PUT url
+      const { data: presign } = await apiClient.post<{
+        uploadUrl: string;
+        key: string;
+      }>("/api/admin/uploads/presign", {
+        fileName: file.name,
+        contentType: file.type,
+        folder: "payment-proofs",
+      });
+      // 2) FE uploads the file directly to the bucket
+      const put = await fetch(presign.uploadUrl, {
+        method: "PUT",
+        body: file,
+        headers: { "Content-Type": file.type },
+      });
+      if (!put.ok) throw new Error("Upload to storage failed");
+      // 3) send the object key back to mark the payment paid
+      await markPaid.mutateAsync({
+        code,
+        key: presign.key,
+        fileName: file.name,
+        contentType: file.type,
+      });
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to mark paid");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      <input
+        type="file"
+        accept="image/*"
+        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+        className="block text-sm"
+      />
+      {error && <p className="text-sm text-red-600">{error}</p>}
+      <div className="flex gap-2">
+        <button
+          onClick={submit}
+          disabled={pending || !file}
+          className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-60"
+        >
+          {pending ? "Uploading…" : "Confirm paid"}
+        </button>
+        <button onClick={onClose} className="rounded-md border px-4 py-2 text-sm hover:bg-gray-50">Cancel</button>
+      </div>
+    </div>
+  );
+}
+
+function PaymentDetailPanel({ id }: { id: string }) {
   const { data, isLoading } = usePayment(id);
   return (
-    <div className="rounded-lg border bg-white p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="font-semibold">Invoice details</h3>
-        <button onClick={onClose} className="text-sm text-gray-500 hover:underline">Close</button>
-      </div>
+    <>
       {isLoading || !data ? (
         <p className="text-sm text-gray-500">Loading…</p>
       ) : (
@@ -122,11 +191,11 @@ function PaymentDetailPanel({ id, onClose }: { id: string; onClose: () => void }
           {data.paymentProof && (
             <div className="md:col-span-2">
               <span className="text-gray-500">Proof:</span>{" "}
-              <a href={data.paymentProof} target="_blank" rel="noopener noreferrer" className="text-brand-dark hover:underline">View image</a>
+              <a href={fileUrl(data.paymentProof)} target="_blank" rel="noopener noreferrer" className="text-brand-dark hover:underline">View image</a>
             </div>
           )}
         </div>
       )}
-    </div>
+    </>
   );
 }
