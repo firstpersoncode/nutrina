@@ -545,15 +545,20 @@ export const otps = pgTable(
  * MVP manual OTP delivery: users request an OTP, an admin approves it, the
  * system generates the code (stored hashed in `otps`), and the admin sends it
  * manually via a prefilled WhatsApp link.
+ *
+ * The request queue is split by intention into two explicit tables — courier
+ * sign-in requests and customer refund requests — while the issued codes still
+ * share the `otps` table (discriminated by `purpose`).
  */
-export const otpRequests = pgTable(
-  "otp_requests",
+export const courierSigninRequests = pgTable(
+  "courier_signin_requests",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     phone: text("phone").notNull(),
-    purpose: otpPurpose("purpose").notNull(),
-    refId: text("ref_id"),
-    // display label so admins recognize who is requesting (courier/customer name)
+    courierId: uuid("courier_id").references(() => couriers.id, {
+      onDelete: "set null",
+    }),
+    // display label so admins recognize who is requesting (courier name)
     label: text("label"),
     status: otpRequestStatus("status").notNull().default("pending"),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -563,8 +568,35 @@ export const otpRequests = pgTable(
     approvedBy: uuid("approved_by").references(() => admins.id),
   },
   (t) => ({
-    statusIdx: index("otp_requests_status_idx").on(t.status),
-    createdIdx: index("otp_requests_created_idx").on(t.createdAt),
+    statusIdx: index("courier_signin_requests_status_idx").on(t.status),
+    createdIdx: index("courier_signin_requests_created_idx").on(t.createdAt),
+  }),
+);
+
+export const customerRefundRequests = pgTable(
+  "customer_refund_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    phone: text("phone").notNull(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    customerId: uuid("customer_id").references(() => customers.id, {
+      onDelete: "set null",
+    }),
+    // display label so admins recognize who is requesting (customer name/order)
+    label: text("label"),
+    status: otpRequestStatus("status").notNull().default("pending"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    approvedBy: uuid("approved_by").references(() => admins.id),
+  },
+  (t) => ({
+    statusIdx: index("customer_refund_requests_status_idx").on(t.status),
+    createdIdx: index("customer_refund_requests_created_idx").on(t.createdAt),
+    orderIdx: index("customer_refund_requests_order_idx").on(t.orderId),
   }),
 );
 

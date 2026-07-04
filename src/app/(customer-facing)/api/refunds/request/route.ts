@@ -5,7 +5,7 @@ import { db } from "@/db";
 import { customers, orders, payments, refunds } from "@/db/schema";
 import { errorResponse, handle, ok } from "@/app/(customer-facing)/lib/http";
 import { getCustomerId } from "@/app/(customer-facing)/lib/customer-session";
-import { createOtpRequest } from "@/app/(customer-facing)/lib/otp";
+import { createCustomerRefundRequest } from "@/app/(customer-facing)/lib/otp";
 
 const schema = z.object({ orderId: z.string().uuid() });
 
@@ -55,10 +55,10 @@ export async function POST(req: NextRequest) {
       .limit(1);
     if (!customer) return errorResponse("Customer not found", 404);
 
-    await createOtpRequest({
+    await createCustomerRefundRequest({
       phone: customer.phone,
-      purpose: "refund_request",
-      refId: orderId,
+      orderId,
+      customerId,
       label: `Refund · ${customer.name} · order ${orderId.slice(0, 8)}`,
     });
 

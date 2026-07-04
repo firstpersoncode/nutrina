@@ -1,17 +1,17 @@
 import { NextRequest } from "next/server";
 import { requireAdmin } from "@/app/(operational-dashboard)/lib/auth";
 import { errorResponse, handle, ok } from "@/app/(operational-dashboard)/lib/http";
-import { approveOtpRequest, whatsappLink, otpMessage } from "@/app/(operational-dashboard)/lib/otp";
+import { approveCustomerRefundRequest, whatsappLink, otpMessage } from "@/app/(operational-dashboard)/lib/otp";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-// POST /api/admin/otp-requests/:id/approve — generate code, return WA link
+// POST /api/admin/refund-requests/:id/approve — generate code, return WA link
 export async function POST(_req: NextRequest, { params }: Ctx) {
   return handle(async () => {
-    const admin = await requireAdmin(1);
+    const admin = await requireAdmin(3);
     const { id } = await params;
 
-    const result = await approveOtpRequest({ requestId: id, adminId: admin.sub });
+    const result = await approveCustomerRefundRequest({ requestId: id, adminId: admin.sub });
     if (!result) return errorResponse("Request not found or already handled", 409);
 
     return ok({

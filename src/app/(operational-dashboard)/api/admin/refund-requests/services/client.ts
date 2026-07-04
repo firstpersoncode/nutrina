@@ -12,7 +12,7 @@ import {
   listParamsToQuery,
   type ListParams,
 } from "@/app/(operational-dashboard)/lib/list-store";
-import type { OtpRequestRow } from "./server";
+import type { RefundRequestRow } from "./server";
 
 export interface ApproveResult {
   phone: string;
@@ -21,17 +21,17 @@ export interface ApproveResult {
   waLink: string;
 }
 
-export const otpRequestKeys = {
-  all: ["admin", "otp-requests"] as const,
-  list: (p: ListParams) => ["admin", "otp-requests", "list", p] as const,
+export const refundRequestKeys = {
+  all: ["admin", "refund-requests"] as const,
+  list: (p: ListParams) => ["admin", "refund-requests", "list", p] as const,
 };
 
-export function useOtpRequests(params: ListParams) {
+export function useRefundRequests(params: ListParams) {
   return useQuery({
-    queryKey: otpRequestKeys.list(params),
-    queryFn: async (): Promise<Paginated<OtpRequestRow>> => {
-      const { data } = await apiClient.get<Paginated<OtpRequestRow>>(
-        `/api/admin/otp-requests?${listParamsToQuery(params)}`,
+    queryKey: refundRequestKeys.list(params),
+    queryFn: async (): Promise<Paginated<RefundRequestRow>> => {
+      const { data } = await apiClient.get<Paginated<RefundRequestRow>>(
+        `/api/admin/refund-requests?${listParamsToQuery(params)}`,
       );
       return data;
     },
@@ -40,25 +40,25 @@ export function useOtpRequests(params: ListParams) {
   });
 }
 
-export function useApproveOtpRequest() {
+export function useApproveRefundRequest() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string): Promise<ApproveResult> => {
       const { data } = await apiClient.post<ApproveResult>(
-        `/api/admin/otp-requests/${id}/approve`,
+        `/api/admin/refund-requests/${id}/approve`,
       );
       return data;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: otpRequestKeys.all }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: refundRequestKeys.all }),
   });
 }
 
-export function useRejectOtpRequest() {
+export function useRejectRefundRequest() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      await apiClient.post(`/api/admin/otp-requests/${id}/reject`);
+      await apiClient.post(`/api/admin/refund-requests/${id}/reject`);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: otpRequestKeys.all }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: refundRequestKeys.all }),
   });
 }

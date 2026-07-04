@@ -2,29 +2,29 @@ import "server-only";
 import bcrypt from "bcryptjs";
 import { and, desc, eq, gt, isNull, lt } from "drizzle-orm";
 import { db } from "@/db";
-import { otps, otpRequests } from "@/db/schema";
+import { otps, customerRefundRequests } from "@/db/schema";
 
 export type OtpPurpose = "courier_signin" | "refund_request";
 
 const MAX_ATTEMPTS = 5;
 
-/** Queue an OTP request (admin approves + delivers manually). */
-export async function createOtpRequest(params: {
+/** Queue a customer refund OTP request (admin approves + delivers manually). */
+export async function createCustomerRefundRequest(params: {
   phone: string;
-  purpose: OtpPurpose;
-  refId?: string;
+  orderId: string;
+  customerId?: string;
   label?: string;
 }): Promise<{ id: string }> {
   const [row] = await db
-    .insert(otpRequests)
+    .insert(customerRefundRequests)
     .values({
       phone: params.phone,
-      purpose: params.purpose,
-      refId: params.refId,
+      orderId: params.orderId,
+      customerId: params.customerId,
       label: params.label,
       status: "pending",
     })
-    .returning({ id: otpRequests.id });
+    .returning({ id: customerRefundRequests.id });
   return { id: row.id };
 }
 

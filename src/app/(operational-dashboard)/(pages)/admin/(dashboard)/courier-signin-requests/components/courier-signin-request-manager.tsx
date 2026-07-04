@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useOtpRequestStore } from "@/app/(operational-dashboard)/stores/otp-requests/context";
+import { useCourierSigninRequestStore } from "@/app/(operational-dashboard)/stores/courier-signin-requests/context";
 import {
-  useOtpRequests,
-  useApproveOtpRequest,
-  useRejectOtpRequest,
+  useCourierSigninRequests,
+  useApproveCourierSigninRequest,
+  useRejectCourierSigninRequest,
   type ApproveResult,
-} from "@/app/(operational-dashboard)/api/admin/otp-requests/services/client";
+} from "@/app/(operational-dashboard)/api/admin/courier-signin-requests/services/client";
 import {
   DataTable,
   type Column,
@@ -15,26 +15,20 @@ import {
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { StatusBadge } from "@/app/(operational-dashboard)/components/status-badge";
 import { dateTime } from "@/app/(operational-dashboard)/lib/format";
-import type { OtpRequestRow } from "@/app/(operational-dashboard)/api/admin/otp-requests/services/server";
+import type { CourierSigninRequestRow } from "@/app/(operational-dashboard)/api/admin/courier-signin-requests/services/server";
 
-const PURPOSE_LABEL: Record<string, string> = {
-  courier_signin: "Courier sign-in",
-  refund_request: "Refund",
-};
-
-export function OtpRequestManager() {
-  const store = useOtpRequestStore();
-  const query = useOtpRequests(store.params);
-  const approveMut = useApproveOtpRequest();
-  const rejectMut = useRejectOtpRequest();
+export function CourierSigninRequestManager() {
+  const store = useCourierSigninRequestStore();
+  const query = useCourierSigninRequests(store.params);
+  const approveMut = useApproveCourierSigninRequest();
+  const rejectMut = useRejectCourierSigninRequest();
 
   const [approved, setApproved] = useState<ApproveResult | null>(null);
   const result = query.data ?? store.initialData;
 
-  const columns: Column<OtpRequestRow>[] = [
-    { key: "label", header: "Request", render: (r) => r.label ?? "—" },
+  const columns: Column<CourierSigninRequestRow>[] = [
+    { key: "label", header: "Courier", render: (r) => r.label ?? "—" },
     { key: "phone", header: "Phone" },
-    { key: "purpose", header: "Purpose", render: (r) => PURPOSE_LABEL[r.purpose] ?? r.purpose },
     { key: "status", header: "Status", render: (r) => <StatusBadge status={r.status} /> },
     { key: "createdAt", header: "Requested", render: (r) => dateTime(r.createdAt) },
   ];
@@ -42,7 +36,6 @@ export function OtpRequestManager() {
   async function approve(id: string) {
     const res = await approveMut.mutateAsync(id);
     setApproved(res);
-    // Open WhatsApp prefilled so the admin can send the message manually.
     window.open(res.waLink, "_blank", "noopener,noreferrer");
   }
 
@@ -67,30 +60,30 @@ export function OtpRequestManager() {
         maxWidth="max-w-md"
       >
         {approved && (
-        <div className="space-y-2 text-sm">
-          <div>
-            Code: <span className="font-mono text-lg font-semibold">{approved.code}</span>
+          <div className="space-y-2 text-sm">
+            <div>
+              Code: <span className="font-mono text-lg font-semibold">{approved.code}</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={approved.waLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-md bg-brand px-3 py-1.5 font-medium text-white hover:bg-brand-dark"
+              >
+                Open WhatsApp
+              </a>
+              <button
+                onClick={() => navigator.clipboard?.writeText(approved.message)}
+                className="rounded-md border px-3 py-1.5 hover:bg-gray-50"
+              >
+                Copy message
+              </button>
+            </div>
+            <p className="text-xs text-gray-500">
+              Opens WhatsApp prefilled with the code — press send there to deliver it.
+            </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <a
-              href={approved.waLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-md bg-brand px-3 py-1.5 font-medium text-white hover:bg-brand-dark"
-            >
-              Open WhatsApp
-            </a>
-            <button
-              onClick={() => navigator.clipboard?.writeText(approved.message)}
-              className="rounded-md border px-3 py-1.5 hover:bg-gray-50"
-            >
-              Copy message
-            </button>
-          </div>
-          <p className="text-xs text-gray-500">
-            Opens WhatsApp prefilled with the code — press send there to deliver it.
-          </p>
-        </div>
         )}
       </Modal>
 

@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { couriers } from "@/db/schema";
 import { handle, ok } from "@/app/(delivery-dashboard)/lib/http";
-import { createOtpRequest } from "@/app/(delivery-dashboard)/lib/otp";
+import { createCourierSigninRequest } from "@/app/(delivery-dashboard)/lib/otp";
 
 const schema = z.object({ phone: z.string().min(5) });
 
@@ -21,9 +21,9 @@ export async function POST(req: NextRequest) {
 
     // Always respond OK to avoid phone enumeration; only queue if registered.
     if (courier) {
-      await createOtpRequest({
+      await createCourierSigninRequest({
         phone,
-        purpose: "courier_signin",
+        courierId: courier.id,
         label: `Courier: ${courier.name}`,
       });
     }
