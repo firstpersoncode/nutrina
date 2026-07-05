@@ -14,6 +14,10 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 ARG DATABASE_URL
+# NEXT_PUBLIC_* are inlined into the client bundle at build time — must be
+# declared so Railway passes them into the build.
+ARG NEXT_PUBLIC_APP_URL
+ARG NEXT_PUBLIC_S3_PUBLIC_URL
 RUN yarn build
 
 # ---------- runner ----------
