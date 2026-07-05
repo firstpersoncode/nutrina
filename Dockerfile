@@ -7,14 +7,13 @@ RUN apk add --no-cache libc6-compat
 COPY package.json yarn.lock ./
 RUN yarn install --frozen-lockfile --ignore-engines
 
-ARG DATABASE_URL
-
 # ---------- builder ----------
 FROM node:22-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
+ARG DATABASE_URL
 RUN yarn build
 
 # ---------- runner ----------
