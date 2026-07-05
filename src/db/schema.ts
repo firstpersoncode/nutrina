@@ -32,6 +32,11 @@ export const blogStatus = pgEnum("blog_status", [
   "published",
   "archived",
 ]);
+export const pageStatus = pgEnum("page_status", [
+  "draft",
+  "published",
+  "archived",
+]);
 export const orderStatus = pgEnum("order_status", [
   "pending",
   "active",
@@ -290,6 +295,38 @@ export const blogs = pgTable(
     statusIdx: index("blogs_status_idx").on(t.status),
     publishedAtIdx: index("blogs_published_at_idx").on(t.publishedAt),
     codeUq: uniqueIndex("blogs_code_uq").on(t.code),
+  }),
+);
+
+/* ------------------------------------------------------------- cms pages */
+// Template-driven CMS pages. Mirrors blogs, but `content` holds the filled
+// template structure (JSON) and `slug` is the public fetch key.
+
+export const pages = pgTable(
+  "pages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    code: text("code"), // user-facing PG_xxxxxxxxxx
+    status: pageStatus("status").notNull().default("draft"),
+    title: text("title").notNull(),
+    slug: text("slug").notNull(), // public fetch key
+    template: text("template").notNull(), // template name
+    content: jsonb("content").$type<Record<string, unknown>>().notNull().default({}),
+    description: text("description"),
+    metaDescription: text("meta_description"),
+    metaTitle: text("meta_title"),
+    metaTags: jsonb("meta_tags").$type<string[]>().notNull().default([]),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    createdBy: uuid("created_by").references(() => admins.id),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    publishedBy: uuid("published_by").references(() => admins.id),
+  },
+  (t) => ({
+    statusIdx: index("pages_status_idx").on(t.status),
+    codeUq: uniqueIndex("pages_code_uq").on(t.code),
+    slugUq: uniqueIndex("pages_slug_uq").on(t.slug),
   }),
 );
 

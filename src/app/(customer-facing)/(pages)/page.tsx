@@ -1,8 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getResolvedContent } from "@/app/(customer-facing)/lib/catalog";
-import { ProductCard } from "./components/product-card";
-import { PromoCard } from "./components/promo-card";
+import { ProductCard } from "../components/product-card";
+import { PromoCard } from "../components/promo-card";
 
 export default async function LandingPage() {
   const content = await getResolvedContent();

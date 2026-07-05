@@ -1,13 +1,26 @@
 import "server-only";
 import { and, desc, eq, inArray, isNotNull, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
-import { blogs, products, promos } from "@/db/schema";
+import { blogs, pages, products, promos } from "@/db/schema";
 import { paginated, type Paginated } from "@/app/(customer-facing)/lib/http";
 import { getSiteConfig } from "@/app/(customer-facing)/lib/site-config";
 
 export type PublicProduct = typeof products.$inferSelect;
 export type PublicPromo = typeof promos.$inferSelect;
 export type PublicBlog = typeof blogs.$inferSelect;
+export type PublicPage = typeof pages.$inferSelect;
+
+/* cms pages */
+
+/** Fetch a published CMS page by its slug (null if missing/unpublished). */
+export async function getPublicPageBySlug(slug: string): Promise<PublicPage | null> {
+  const [row] = await db
+    .select()
+    .from(pages)
+    .where(and(eq(pages.slug, slug), eq(pages.status, "published")))
+    .limit(1);
+  return row ?? null;
+}
 // A product with its directly-applied promo (if any) resolved.
 export type ProductWithPromo = PublicProduct & { promo: PublicPromo | null };
 

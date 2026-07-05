@@ -169,6 +169,13 @@
       "when": 1783171781205,
       "tag": "0023_spotty_morg",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1783222622157,
+      "tag": "0024_woozy_owl",
+      "breakpoints": true
     }
   ]
 }

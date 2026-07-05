@@ -62,6 +62,7 @@ const GROUPS: NavGroup[] = [
     items: [
       { label: 'Site config', href: '/admin/site-config', minLevel: 0 },
       { label: 'Blogs', href: '/admin/blogs', minLevel: 0 },
+      { label: 'Pages', href: '/admin/pages', minLevel: 0 },
     ],
   },
 ];

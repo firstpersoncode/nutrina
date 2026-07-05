@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { QueryProvider } from "@/app/(customer-facing)/components/query-provider";
-import { Header } from "./components/header";
-import { Footer } from "./components/footer";
+import { Header } from "../components/header";
+import { Footer } from "../components/footer";
 import { getResolvedContent } from "@/app/(customer-facing)/lib/catalog";
 
 export const metadata: Metadata = {

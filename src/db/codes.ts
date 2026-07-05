@@ -18,3 +18,4 @@ export const deliveryCode = () => genCode("DL");
 export const fulfillmentCode = () => genCode("FF");
 export const receiptCode = () => genCode("RC");
 export const blogCode = () => genCode("BL");
+export const pageCode = () => genCode("PG");
