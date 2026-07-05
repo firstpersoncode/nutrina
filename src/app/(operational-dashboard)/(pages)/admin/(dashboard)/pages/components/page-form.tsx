@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { TEMPLATE_NAMES, getTemplate } from "@/app/(operational-dashboard)/lib/templates";
-import { FormBuilder } from "./form-builder";
+import { TEMPLATE_NAMES, getTemplate } from "@/app/(operational-dashboard)/lib/page-templates";
+import { FormBuilder } from "@/app/(operational-dashboard)/components/form-builder";
 import type { PageInput } from "@/app/(operational-dashboard)/api/admin/pages/services/client";
 import type { PageRow } from "@/app/(operational-dashboard)/api/admin/pages/services/server";
 

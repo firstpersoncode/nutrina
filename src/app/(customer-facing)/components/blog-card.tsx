@@ -4,6 +4,7 @@ import { shortDate } from "../lib/format";
 
 export interface BlogCardData {
   id: string;
+  slug: string;
   title: string;
   description: string | null;
   pictures: string[];
@@ -14,7 +15,7 @@ export function BlogCard({ blog }: { blog: BlogCardData }) {
   const img = blog.pictures[0];
   return (
     <Link
-      href={`/blog/${blog.id}`}
+      href={`/blog/${blog.slug}`}
       className="group flex gap-4 overflow-hidden rounded-lg border bg-white p-3 transition hover:shadow-md"
     >
       <div className="relative h-24 w-32 shrink-0 overflow-hidden rounded bg-gray-100">

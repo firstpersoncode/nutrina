@@ -17,11 +17,12 @@ import type { ProductRow } from "./server";
 export type ProductInput = {
   title: string;
   sku?: string;
+  template?: string;
   status?: "draft" | "active" | "archived";
   pictures?: string[];
   labels?: string[];
   description?: string;
-  content?: string;
+  content?: Record<string, unknown>;
   metaTitle?: string;
   metaDescription?: string;
   metaTags?: string[];

@@ -8,7 +8,7 @@ export function Pager({
   totalPages,
 }: {
   basePath: string;
-  searchParams: Record<string, string | undefined>;
+  searchParams?: Record<string, string | undefined>;
   page: number;
   totalPages: number;
 }) {
@@ -16,7 +16,7 @@ export function Pager({
 
   function href(p: number) {
     const sp = new URLSearchParams();
-    for (const [k, v] of Object.entries(searchParams)) {
+    for (const [k, v] of Object.entries(searchParams || {})) {
       if (v && k !== "page") sp.set(k, v);
     }
     sp.set("page", String(p));

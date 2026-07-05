@@ -3,11 +3,12 @@ import { z } from "zod";
 export const productWriteSchema = z.object({
   title: z.string().min(1, "title required"),
   sku: z.string().optional(),
+  template: z.string().min(1, "template required").default("product-detail"),
   status: z.enum(["draft", "active", "archived"]).default("draft"),
   pictures: z.array(z.string()).default([]),
   labels: z.array(z.string()).default([]),
   description: z.string().optional(),
-  content: z.string().optional(),
+  content: z.record(z.string(), z.unknown()).default({}),
   metaPicture: z.string().optional(),
   metaDescription: z.string().optional(),
   metaTitle: z.string().optional(),

@@ -197,10 +197,12 @@ export const products = pgTable(
     status: productStatus("status").notNull().default("draft"),
     title: text("title").notNull(),
     sku: text("sku"),
+    template: text("template").notNull().default("product-detail"), // template name
     pictures: jsonb("pictures").$type<string[]>().notNull().default([]),
     labels: jsonb("labels").$type<string[]>().notNull().default([]),
     description: text("description"),
-    content: text("content"), // rich text / html
+    // Filled product-template structure (see dashboard lib/product-templates).
+    content: jsonb("content").$type<Record<string, unknown>>().notNull().default({}),
     metaPicture: text("meta_picture"),
     metaDescription: text("meta_description"),
     metaTitle: text("meta_title"),
@@ -235,10 +237,12 @@ export const promos = pgTable(
     code: text("code").notNull(),
     status: promoStatus("status").notNull().default("draft"),
     title: text("title").notNull(),
+    template: text("template").notNull().default("promo-detail"), // template name
     pictures: jsonb("pictures").$type<string[]>().notNull().default([]),
     labels: jsonb("labels").$type<string[]>().notNull().default([]),
     description: text("description"),
-    content: text("content"),
+    // Filled promo-template structure (see dashboard lib/promo-templates).
+    content: jsonb("content").$type<Record<string, unknown>>().notNull().default({}),
     metaPicture: text("meta_picture"),
     metaDescription: text("meta_description"),
     metaTitle: text("meta_title"),
@@ -276,10 +280,13 @@ export const blogs = pgTable(
     code: text("code"), // user-facing BL_xxxxxxxxxx
     status: blogStatus("status").notNull().default("draft"),
     title: text("title").notNull(),
+    slug: text("slug").notNull(), // public fetch key
+    template: text("template").notNull(), // template name
     pictures: jsonb("pictures").$type<string[]>().notNull().default([]),
     labels: jsonb("labels").$type<string[]>().notNull().default([]),
     description: text("description"),
-    content: text("content"),
+    // Filled blog-template structure (see dashboard lib/blog-templates).
+    content: jsonb("content").$type<Record<string, unknown>>().notNull().default({}),
     metaPicture: text("meta_picture"),
     metaDescription: text("meta_description"),
     metaTitle: text("meta_title"),
@@ -696,22 +703,22 @@ export const paymentMethods = pgTable(
 /* ---------------------------------------------------- content / site config */
 // Single-row config for customer-facing curated content.
 
+// Global branding + chrome. Page content itself lives in CMS pages.
 export const siteConfig = pgTable("site_config", {
   id: integer("id").primaryKey().default(1), // enforce single row = 1
-  featuredProducts: jsonb("featured_products").$type<string[]>().notNull().default([]),
-  featuredPromos: jsonb("featured_promos").$type<string[]>().notNull().default([]),
-  heroBanners: jsonb("hero_banners")
-    .$type<{ image: string; title?: string; href?: string }[]>()
+  companyName: text("company_name").notNull().default("Nutrina"),
+  logo: text("logo"), // brand image url (FE + dashboards)
+  // Header navigation; items with children render as dropdowns.
+  navigations: jsonb("navigations")
+    .$type<{ label: string; href: string; children?: { label: string; href: string }[] }[]>()
     .notNull()
     .default([]),
-  sectionProducts: jsonb("section_products").$type<string[]>().notNull().default([]),
-  sectionPromos: jsonb("section_promos").$type<string[]>().notNull().default([]),
-  featuredBlogs: jsonb("featured_blogs").$type<string[]>().notNull().default([]),
-  // Product page filter chips configured by admin: label/tag or promo code.
-  productFilters: jsonb("product_filters")
-    .$type<{ label: string; type: "label" | "promo"; value: string }[]>()
+  // Footer link columns.
+  footerLinks: jsonb("footer_links")
+    .$type<{ title: string; links: { label: string; href: string }[] }[]>()
     .notNull()
     .default([]),
+  footerText: text("footer_text"),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

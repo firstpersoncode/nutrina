@@ -2,6 +2,11 @@
 
 import { useState } from "react";
 import { ImageUploader } from "@/app/(operational-dashboard)/components/image-uploader";
+import { FormBuilder } from "@/app/(operational-dashboard)/components/form-builder";
+import {
+  PROMO_TEMPLATE_NAMES,
+  getPromoTemplate,
+} from "@/app/(operational-dashboard)/lib/promo-templates";
 import type { PromoInput } from "@/app/(operational-dashboard)/api/admin/promos/services/client";
 import type { PromoRow } from "@/app/(operational-dashboard)/api/admin/promos/services/server";
 
@@ -26,6 +31,10 @@ export function PromoForm({
   const [labels, setLabels] = useState((initial?.labels ?? []).join(", "));
   const [pictures, setPictures] = useState<string[]>(initial?.pictures ?? []);
   const [description, setDescription] = useState(initial?.description ?? "");
+  const [template, setTemplate] = useState(initial?.template ?? PROMO_TEMPLATE_NAMES[0] ?? "promo-detail");
+  const [content, setContent] = useState<Record<string, unknown>>(
+    (initial?.content as Record<string, unknown>) ?? {},
+  );
   const [discountPercent, setDiscountPercent] = useState(
     String(initial?.discountPercent ?? ""),
   );
@@ -34,6 +43,7 @@ export function PromoForm({
   );
 
   const num = (s: string) => (s.trim() === "" ? undefined : Number(s));
+  const structure = getPromoTemplate(template);
 
   return (
     <form
@@ -42,10 +52,12 @@ export function PromoForm({
         onSubmit({
           code,
           title,
+          template,
           status,
           labels: csv(labels),
           pictures,
           description,
+          content,
           discountPercent: num(discountPercent),
           discountAmount: num(discountAmount),
         });
@@ -64,11 +76,30 @@ export function PromoForm({
           </select>
         </F>
         <F label="Labels (comma)"><input className="input" value={labels} onChange={(e) => setLabels(e.target.value)} /></F>
+        <F label="Template">
+          <select className="input" value={template} onChange={(e) => setTemplate(e.target.value)}>
+            {PROMO_TEMPLATE_NAMES.map((t) => (
+              <option key={t} value={t}>{t}</option>
+            ))}
+          </select>
+        </F>
       </div>
 
       <ImageUploader value={pictures} onChange={setPictures} folder="promos" />
 
       <F label="Description"><textarea className="input" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} /></F>
+
+      <div>
+        <div className="mb-2 text-sm font-semibold uppercase text-gray-400">
+          Content — {template}
+        </div>
+        {structure ? (
+          <FormBuilder fields={structure.fields} value={content} onChange={setContent} />
+        ) : (
+          <p className="text-sm text-red-600">Unknown template &quot;{template}&quot;.</p>
+        )}
+      </div>
+
       <p className="text-xs text-gray-500">
         Assign this promo to products from the Product manager. A promo is just a
         discount — set percent or a flat IDR amount.

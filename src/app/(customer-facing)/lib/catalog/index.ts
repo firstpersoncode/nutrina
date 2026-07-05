@@ -4,7 +4,6 @@ import { and, desc, eq, inArray, isNotNull, or, sql, type SQL } from "drizzle-or
 import { db } from "@/db";
 import { blogs, pages, products, promos } from "@/db/schema";
 import { paginated, type Paginated } from "@/app/(customer-facing)/lib/http";
-import { getSiteConfig } from "@/app/(customer-facing)/lib/site-config";
 
 // Data-cache layer: public catalog reads are served from Redis via
 // lib/cache withCache — invalidated only when actual writes are detected.
@@ -18,7 +17,72 @@ export type PublicPage = typeof pages.$inferSelect;
 
 /* cms pages */
 
-/** Fetch a published CMS page by its slug (null if missing/unpublished). */
+// Entity references inside page content are stored self-describing by the
+// admin form builder: { __entity: kind, codes: [...] }. Resolution walks the
+// content and attaches the full records as `items` (active/published only).
+export type EntityKind = "products" | "promos" | "blogs";
+export interface EntityRef<T = unknown> {
+  __entity: EntityKind;
+  codes: string[];
+  items: T[];
+}
+
+function isEntityRef(v: unknown): v is { __entity: EntityKind; codes: string[] } {
+  return (
+    !!v &&
+    typeof v === "object" &&
+    "__entity" in v &&
+    Array.isArray((v as { codes?: unknown }).codes)
+  );
+}
+
+function sortByCodes<T extends { code: string | null }>(rows: T[], codes: string[]): T[] {
+  const order = new Map(codes.map((c, i) => [c, i]));
+  return [...rows].sort(
+    (a, b) => (order.get(a.code ?? "") ?? codes.length) - (order.get(b.code ?? "") ?? codes.length),
+  );
+}
+
+async function fetchEntities(kind: EntityKind, codes: string[]): Promise<unknown[]> {
+  if (!codes.length) return [];
+  if (kind === "products") {
+    const rows = await db.query.products.findMany({
+      where: and(eq(products.status, "active"), inArray(products.code, codes)),
+      with: { promo: true },
+    });
+    return sortByCodes(rows, codes);
+  }
+  if (kind === "promos") {
+    const rows = await db
+      .select()
+      .from(promos)
+      .where(and(eq(promos.status, "active"), inArray(promos.code, codes)));
+    return sortByCodes(rows, codes);
+  }
+  const rows = await db
+    .select()
+    .from(blogs)
+    .where(and(eq(blogs.status, "published"), inArray(blogs.code, codes)));
+  return sortByCodes(rows, codes);
+}
+
+async function resolveEntityRefs(node: unknown): Promise<unknown> {
+  if (Array.isArray(node)) return Promise.all(node.map(resolveEntityRefs));
+  if (node && typeof node === "object") {
+    if (isEntityRef(node)) {
+      return { ...node, items: await fetchEntities(node.__entity, node.codes) };
+    }
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(node)) out[k] = await resolveEntityRefs(v);
+    return out;
+  }
+  return node;
+}
+
+/**
+ * Fetch a published CMS page by its slug (null if missing/unpublished).
+ * Entity references in the content come back resolved (`items` attached).
+ */
 export const getPublicPageBySlug = withCache(
   "catalog:page-by-slug",
   async (slug: string): Promise<PublicPage | null> => {
@@ -27,7 +91,9 @@ export const getPublicPageBySlug = withCache(
       .from(pages)
       .where(and(eq(pages.slug, slug), eq(pages.status, "published")))
       .limit(1);
-    return row ?? null;
+    if (!row) return null;
+    const content = (await resolveEntityRefs(row.content)) as PublicPage["content"];
+    return { ...row, content };
   },
 );
 
@@ -40,7 +106,9 @@ export const getPublicBlogBySlug = withCache(
       .from(blogs)
       .where(and(eq(blogs.slug, slug), eq(blogs.status, "published")))
       .limit(1);
-    return row ?? null;
+    if (!row) return null;
+    const content = (await resolveEntityRefs(row.content)) as PublicBlog["content"];
+    return { ...row, content };
   },
 );
 // A product with its directly-applied promo (if any) resolved.
@@ -189,9 +257,9 @@ export const getActivePromoLabels = withCache(
 );
 
 export const getPublicPromo = withCache(
-  "catalog:promo-by-id",
-  async (id: string): Promise<PublicPromo | null> => {
-    const [row] = await db.select().from(promos).where(eq(promos.id, id)).limit(1);
+  "catalog:promo-by-code",
+  async (code: string): Promise<PublicPromo | null> => {
+    const [row] = await db.select().from(promos).where(eq(promos.code, code)).limit(1);
     return row ?? null;
   },
 );
@@ -251,43 +319,3 @@ export async function searchPublic(q: string): Promise<SearchResults> {
   return { products: prod, promos: promo, blogs: blog };
 }
 
-/* resolved landing content */
-
-export interface ResolvedContent {
-  heroBanners: { image: string; title?: string; href?: string }[];
-  featuredProducts: PublicProduct[];
-  featuredPromos: PublicPromo[];
-  sectionProducts: PublicProduct[];
-  sectionPromos: PublicPromo[];
-  featuredBlogs: PublicBlog[];
-}
-
-// Content config stores user-facing CODES (not ids); resolve by code.
-async function productsByCodes(codes: string[]) {
-  if (!codes.length) return [];
-  return db.select().from(products).where(inArray(products.code, codes));
-}
-async function promosByCodes(codes: string[]) {
-  if (!codes.length) return [];
-  return db.select().from(promos).where(inArray(promos.code, codes));
-}
-async function blogsByCodes(codes: string[]) {
-  if (!codes.length) return [];
-  return db.select().from(blogs).where(inArray(blogs.code, codes));
-}
-
-export const getResolvedContent = withCache(
-  "catalog:resolved-content",
-  async (): Promise<ResolvedContent> => {
-    const cfg = await getSiteConfig();
-    const [featuredProducts, featuredPromos, sectionProducts, sectionPromos, featuredBlogs] =
-      await Promise.all([
-        productsByCodes(cfg.featuredProducts),
-        promosByCodes(cfg.featuredPromos),
-        productsByCodes(cfg.sectionProducts),
-        promosByCodes(cfg.sectionPromos),
-        blogsByCodes(cfg.featuredBlogs),
-      ]);
-    return { heroBanners: cfg.heroBanners, featuredProducts, featuredPromos, sectionProducts, sectionPromos, featuredBlogs };
-  },
-);

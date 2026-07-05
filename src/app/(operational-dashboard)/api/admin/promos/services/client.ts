@@ -17,11 +17,12 @@ import type { PromoRow } from "./server";
 export type PromoInput = {
   code: string;
   title: string;
+  template?: string;
   status?: "draft" | "active" | "expired" | "archived";
   pictures?: string[];
   labels?: string[];
   description?: string;
-  content?: string;
+  content?: Record<string, unknown>;
   discountPercent?: number;
   discountAmount?: number;
 };

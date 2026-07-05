@@ -5,76 +5,82 @@ import {
   useSiteConfig,
   useUpdateSiteConfig,
 } from "@/app/(operational-dashboard)/api/admin/content/services/client";
+import { FormBuilder } from "@/app/(operational-dashboard)/components/form-builder";
+import type { FieldSpec } from "@/app/(operational-dashboard)/lib/page-templates";
 import type { SiteConfigRow } from "@/app/(operational-dashboard)/lib/site-config";
 
-const csv = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
+// Branding + chrome only; page content lives in CMS > Pages.
+const FIELDS: FieldSpec[] = [
+  { type: "text", key: "companyName", label: "Company name" },
+  { type: "image", key: "logo", label: "Logo" },
+  {
+    type: "array",
+    key: "navigations",
+    label: "Header navigation",
+    itemLabel: "Menu",
+    fields: [
+      { type: "text", key: "label", label: "Label" },
+      { type: "text", key: "href", label: "Href (e.g. /products)" },
+      {
+        type: "array",
+        key: "children",
+        label: "Dropdown items (optional)",
+        itemLabel: "Item",
+        fields: [
+          { type: "text", key: "label", label: "Label" },
+          { type: "text", key: "href", label: "Href" },
+        ],
+      },
+    ],
+  },
+  {
+    type: "array",
+    key: "footerLinks",
+    label: "Footer link columns",
+    itemLabel: "Column",
+    fields: [
+      { type: "text", key: "title", label: "Column title" },
+      {
+        type: "array",
+        key: "links",
+        label: "Links",
+        itemLabel: "Link",
+        fields: [
+          { type: "text", key: "label", label: "Label" },
+          { type: "text", key: "href", label: "Href" },
+        ],
+      },
+    ],
+  },
+  { type: "textarea", key: "footerText", label: "Footer text" },
+];
 
 export function ContentConfigEditor({ initial }: { initial: SiteConfigRow }) {
   const { data } = useSiteConfig(initial);
   const config = data ?? initial;
   const updateMut = useUpdateSiteConfig();
 
-  const [featuredProducts, setFeaturedProducts] = useState(config.featuredProducts.join(", "));
-  const [featuredPromos, setFeaturedPromos] = useState(config.featuredPromos.join(", "));
-  const [sectionProducts, setSectionProducts] = useState(config.sectionProducts.join(", "));
-  const [sectionPromos, setSectionPromos] = useState(config.sectionPromos.join(", "));
-  const [featuredBlogs, setFeaturedBlogs] = useState(config.featuredBlogs.join(", "));
-  const [heroJson, setHeroJson] = useState(JSON.stringify(config.heroBanners, null, 2));
-  const [filtersJson, setFiltersJson] = useState(
-    JSON.stringify(config.productFilters, null, 2),
-  );
-  const [jsonError, setJsonError] = useState<string | null>(null);
+  const [value, setValue] = useState<Record<string, unknown>>({
+    companyName: config.companyName,
+    logo: config.logo ?? "",
+    navigations: config.navigations,
+    footerLinks: config.footerLinks,
+    footerText: config.footerText ?? "",
+  });
 
   async function save() {
-    let heroBanners: SiteConfigRow["heroBanners"];
-    let productFilters: SiteConfigRow["productFilters"];
-    try {
-      heroBanners = JSON.parse(heroJson);
-      productFilters = JSON.parse(filtersJson);
-      setJsonError(null);
-    } catch {
-      setJsonError("Hero banners and product filters must be valid JSON");
-      return;
-    }
     await updateMut.mutateAsync({
-      featuredProducts: csv(featuredProducts),
-      featuredPromos: csv(featuredPromos),
-      sectionProducts: csv(sectionProducts),
-      sectionPromos: csv(sectionPromos),
-      featuredBlogs: csv(featuredBlogs),
-      heroBanners,
-      productFilters,
+      companyName: String(value.companyName ?? "").trim() || "Nutrina",
+      logo: (value.logo as string) || null,
+      navigations: (value.navigations as SiteConfigRow["navigations"]) ?? [],
+      footerLinks: (value.footerLinks as SiteConfigRow["footerLinks"]) ?? [],
+      footerText: (value.footerText as string) || null,
     });
   }
 
   return (
     <div className="space-y-4 rounded-lg border bg-white p-4">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Field label="Featured products (dropdown) — product codes (PD_…)">
-          <input className="input" value={featuredProducts} onChange={(e) => setFeaturedProducts(e.target.value)} placeholder="PD_XXXXXXXXXX, PD_…" />
-        </Field>
-        <Field label="Featured promos (dropdown) — promo codes">
-          <input className="input" value={featuredPromos} onChange={(e) => setFeaturedPromos(e.target.value)} placeholder="SUMMER10, …" />
-        </Field>
-        <Field label="Product section — product codes (PD_…)">
-          <input className="input" value={sectionProducts} onChange={(e) => setSectionProducts(e.target.value)} placeholder="PD_XXXXXXXXXX, …" />
-        </Field>
-        <Field label="Product section — promo codes">
-          <input className="input" value={sectionPromos} onChange={(e) => setSectionPromos(e.target.value)} placeholder="SUMMER10, …" />
-        </Field>
-        <Field label="Featured blogs — blog codes (BL_…)">
-          <input className="input" value={featuredBlogs} onChange={(e) => setFeaturedBlogs(e.target.value)} placeholder="BL_XXXXXXXXXX, …" />
-        </Field>
-      </div>
-
-      <Field label='Hero banners (JSON: [{"image","title","href"}])'>
-        <textarea className="input font-mono text-xs" rows={6} value={heroJson} onChange={(e) => setHeroJson(e.target.value)} />
-      </Field>
-
-      <Field label='Product filter chips (JSON: [{"label","type":"label|promo","value"}])'>
-        <textarea className="input font-mono text-xs" rows={5} value={filtersJson} onChange={(e) => setFiltersJson(e.target.value)} />
-      </Field>
-      {jsonError && <p className="text-sm text-red-600">{jsonError}</p>}
+      <FormBuilder fields={FIELDS} value={value} onChange={setValue} />
 
       <div className="flex items-center gap-3">
         <button
@@ -87,15 +93,20 @@ export function ContentConfigEditor({ initial }: { initial: SiteConfigRow }) {
         {updateMut.isSuccess && <span className="text-sm text-green-600">Saved</span>}
         {updateMut.isError && <span className="text-sm text-red-600">{updateMut.error.message}</span>}
       </div>
-    </div>
-  );
-}
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block space-y-1">
-      <span className="block text-sm font-medium">{label}</span>
-      {children}
-    </label>
+      <style jsx>{`
+        :global(.input) {
+          width: 100%;
+          border: 1px solid #e5e7eb;
+          border-radius: 0.375rem;
+          padding: 0.5rem 0.75rem;
+          font-size: 0.875rem;
+          outline: none;
+        }
+        :global(.input:focus) {
+          border-color: #16a34a;
+        }
+      `}</style>
+    </div>
   );
 }

@@ -2,6 +2,11 @@
 
 import { useState } from "react";
 import { ImageUploader } from "@/app/(operational-dashboard)/components/image-uploader";
+import { FormBuilder } from "@/app/(operational-dashboard)/components/form-builder";
+import {
+  PRODUCT_TEMPLATE_NAMES,
+  getProductTemplate,
+} from "@/app/(operational-dashboard)/lib/product-templates";
 import { usePromos } from "@/app/(operational-dashboard)/api/admin/promos/services/client";
 import type { ProductInput } from "@/app/(operational-dashboard)/api/admin/products/services/client";
 import type { ProductRow } from "@/app/(operational-dashboard)/api/admin/products/services/server";
@@ -31,7 +36,12 @@ export function ProductForm({
   const [labels, setLabels] = useState((initial?.labels ?? []).join(", "));
   const [pictures, setPictures] = useState<string[]>(initial?.pictures ?? []);
   const [description, setDescription] = useState(initial?.description ?? "");
-  const [content, setContent] = useState(initial?.content ?? "");
+  const [template, setTemplate] = useState(initial?.template ?? PRODUCT_TEMPLATE_NAMES[0] ?? "product-detail");
+  const [content, setContent] = useState<Record<string, unknown>>(
+    (initial?.content as Record<string, unknown>) ?? {},
+  );
+
+  const structure = getProductTemplate(template);
   const [metaTitle, setMetaTitle] = useState(initial?.metaTitle ?? "");
   const [metaDescription, setMetaDescription] = useState(
     initial?.metaDescription ?? "",
@@ -49,6 +59,7 @@ export function ProductForm({
         onSubmit({
           title,
           sku: sku || undefined,
+          template,
           status,
           price: Number(price) || 0,
           labels: csv(labels),
@@ -93,6 +104,13 @@ export function ProductForm({
             ))}
           </select>
         </Field>
+        <Field label="Template">
+          <select className="input" value={template} onChange={(e) => setTemplate(e.target.value)}>
+            {PRODUCT_TEMPLATE_NAMES.map((t) => (
+              <option key={t} value={t}>{t}</option>
+            ))}
+          </select>
+        </Field>
       </div>
 
       <ImageUploader value={pictures} onChange={setPictures} folder="products" />
@@ -100,9 +118,17 @@ export function ProductForm({
       <Field label="Description">
         <textarea className="input" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
       </Field>
-      <Field label="Content (HTML / rich text)">
-        <textarea className="input font-mono text-xs" rows={4} value={content} onChange={(e) => setContent(e.target.value)} />
-      </Field>
+
+      <div>
+        <div className="mb-2 text-sm font-semibold uppercase text-gray-400">
+          Content — {template}
+        </div>
+        {structure ? (
+          <FormBuilder fields={structure.fields} value={content} onChange={setContent} />
+        ) : (
+          <p className="text-sm text-red-600">Unknown template &quot;{template}&quot;.</p>
+        )}
+      </div>
 
       <details className="rounded border p-3">
         <summary className="cursor-pointer text-sm font-medium">SEO / meta</summary>

@@ -7,13 +7,7 @@ import type { SiteConfigRow } from "@/app/(operational-dashboard)/lib/site-confi
 export type SiteConfigInput = Partial<
   Pick<
     SiteConfigRow,
-    | "featuredProducts"
-    | "featuredPromos"
-    | "heroBanners"
-    | "sectionProducts"
-    | "sectionPromos"
-    | "featuredBlogs"
-    | "productFilters"
+    "companyName" | "logo" | "navigations" | "footerLinks" | "footerText"
   >
 >;
 

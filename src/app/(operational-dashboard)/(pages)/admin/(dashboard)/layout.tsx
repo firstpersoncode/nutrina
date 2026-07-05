@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentAdmin } from "@/app/(operational-dashboard)/api/admin/auth/services/server";
+import { getSiteConfig } from "@/app/(operational-dashboard)/lib/site-config";
 import { Sidebar } from "@/app/(operational-dashboard)/components/sidebar";
 
 export default async function DashboardLayout({
@@ -11,10 +12,16 @@ export default async function DashboardLayout({
   // admin identity to the sidebar.
   const admin = await getCurrentAdmin();
   if (!admin) redirect("/admin/sign-in");
+  const config = await getSiteConfig();
 
   return (
     <div className="flex min-h-screen bg-gray-50">
-      <Sidebar accessLevel={admin.accessLevel} name={admin.name} />
+      <Sidebar
+        accessLevel={admin.accessLevel}
+        name={admin.name}
+        companyName={config.companyName}
+        logo={config.logo}
+      />
       <main className="flex-1 overflow-x-auto p-6">{children}</main>
     </div>
   );

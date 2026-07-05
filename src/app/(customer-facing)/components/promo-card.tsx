@@ -13,7 +13,7 @@ export function PromoCard({ promo }: { promo: PromoCardData }) {
   const img = promo.pictures[0];
   return (
     <Link
-      href={`/promo/${promo.id}`}
+      href={`/promo/${promo.code}`}
       className="group block overflow-hidden rounded-lg border bg-white transition hover:shadow-md"
     >
       <div className="relative aspect-video bg-gray-100">

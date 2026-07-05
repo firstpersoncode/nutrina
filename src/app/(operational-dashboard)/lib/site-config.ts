@@ -7,13 +7,11 @@ export type SiteConfigRow = typeof siteConfig.$inferSelect;
 
 const DEFAULTS = {
   id: 1 as const,
-  featuredProducts: [] as string[],
-  featuredPromos: [] as string[],
-  heroBanners: [] as { image: string; title?: string; href?: string }[],
-  sectionProducts: [] as string[],
-  sectionPromos: [] as string[],
-  featuredBlogs: [] as string[],
-  productFilters: [] as { label: string; type: "label" | "promo"; value: string }[],
+  companyName: "Nutrina",
+  logo: null as string | null,
+  navigations: [] as { label: string; href: string; children?: { label: string; href: string }[] }[],
+  footerLinks: [] as { title: string; links: { label: string; href: string }[] }[],
+  footerText: null as string | null,
 };
 
 /** Read the singleton site config, creating a default row if missing. */

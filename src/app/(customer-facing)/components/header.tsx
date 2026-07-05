@@ -2,46 +2,55 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 
-interface DropdownItem {
-  title: string;
+export interface NavItem {
+  label: string;
   href: string;
+  children?: { label: string; href: string }[];
 }
 
+// Fallback nav so the site stays usable before the config is set up.
+const DEFAULT_NAV: NavItem[] = [
+  { label: "About", href: "/about" },
+  { label: "Products", href: "/products" },
+  { label: "Promo", href: "/promo" },
+  { label: "Blog", href: "/blog" },
+  { label: "Contact", href: "/contact" },
+];
+
 export function Header({
-  featuredProducts,
-  featuredPromos,
+  companyName,
+  logo,
+  navigations,
 }: {
-  featuredProducts: DropdownItem[];
-  featuredPromos: DropdownItem[];
+  companyName: string;
+  logo: string | null;
+  navigations: NavItem[];
 }) {
   const router = useRouter();
   const [q, setQ] = useState("");
+  const nav = navigations.length > 0 ? navigations : DEFAULT_NAV;
 
   return (
     <header className="sticky top-0 z-40 border-b bg-white">
       <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
-        <Link href="/" className="text-xl font-bold text-brand-dark">
-          Nutrina
+        <Link href="/" className="flex items-center gap-2 text-xl font-bold text-brand-dark">
+          {logo ? (
+            <Image src={logo} alt={companyName} width={32} height={32} className="h-8 w-8 rounded object-contain" />
+          ) : null}
+          {companyName}
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
-          <NavLink href="/about">About</NavLink>
-
-          <Dropdown
-            label="Products"
-            href="/products"
-            items={featuredProducts.map((p) => ({ label: p.title, href: p.href }))}
-          />
-          <Dropdown
-            label="Promo"
-            href="/promo"
-            items={featuredPromos.map((p) => ({ label: p.title, href: p.href }))}
-          />
-
-          <NavLink href="/blog">Blog</NavLink>
-          <NavLink href="/contact">Contact</NavLink>
+          {nav.map((item) =>
+            item.children && item.children.length > 0 ? (
+              <Dropdown key={item.href} label={item.label} href={item.href} items={item.children} />
+            ) : (
+              <NavLink key={item.href} href={item.href}>{item.label}</NavLink>
+            ),
+          )}
         </nav>
 
         <form

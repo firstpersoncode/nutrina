@@ -16,13 +16,11 @@ export const getSiteConfig = withCache(
     // Not yet initialized by admin — return an empty default (no writes here).
     return {
       id: 1,
-      featuredProducts: [],
-      featuredPromos: [],
-      heroBanners: [],
-      sectionProducts: [],
-      sectionPromos: [],
-      featuredBlogs: [],
-      productFilters: [],
+      companyName: "Nutrina",
+      logo: null,
+      navigations: [],
+      footerLinks: [],
+      footerText: null,
       updatedAt: new Date(),
     } as SiteConfigRow;
   },

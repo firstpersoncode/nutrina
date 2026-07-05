@@ -74,9 +74,13 @@ function isActive(pathname: string, href: string): boolean {
 export function Sidebar({
   accessLevel,
   name,
+  companyName = 'Nutrina',
+  logo = null,
 }: {
   accessLevel: number;
   name?: string;
+  companyName?: string;
+  logo?: string | null;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -107,7 +111,13 @@ export function Sidebar({
   return (
     <aside className='flex w-64 shrink-0 flex-col border-r bg-white'>
       <div className='border-b p-4'>
-        <div className='text-lg font-semibold text-brand-dark'>Nutrina</div>
+        <div className='flex items-center gap-2 text-lg font-semibold text-brand-dark'>
+          {logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logo} alt={companyName} className='h-7 w-7 rounded object-contain' />
+          ) : null}
+          {companyName}
+        </div>
         <div className='text-xs text-gray-500'>Operational dashboard</div>
       </div>
 

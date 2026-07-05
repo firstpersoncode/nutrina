@@ -7,26 +7,28 @@ import { requireAdmin } from "@/app/(operational-dashboard)/lib/auth";
 import { handle, ok } from "@/app/(operational-dashboard)/lib/http";
 import { getSiteConfig } from "@/app/(operational-dashboard)/lib/site-config";
 
-const heroSchema = z.object({
-  image: z.string(),
-  title: z.string().optional(),
-  href: z.string().optional(),
+const linkSchema = z.object({
+  label: z.string().min(1),
+  href: z.string().min(1),
 });
 
-const filterSchema = z.object({
-  label: z.string(),
-  type: z.enum(["label", "promo"]),
-  value: z.string(),
+const navSchema = z.object({
+  label: z.string().min(1),
+  href: z.string().min(1),
+  children: z.array(linkSchema).default([]),
+});
+
+const footerColSchema = z.object({
+  title: z.string().min(1),
+  links: z.array(linkSchema).default([]),
 });
 
 const updateSchema = z.object({
-  featuredProducts: z.array(z.string()).optional(),
-  featuredPromos: z.array(z.string()).optional(),
-  heroBanners: z.array(heroSchema).optional(),
-  sectionProducts: z.array(z.string()).optional(),
-  sectionPromos: z.array(z.string()).optional(),
-  featuredBlogs: z.array(z.string()).optional(),
-  productFilters: z.array(filterSchema).optional(),
+  companyName: z.string().min(1).optional(),
+  logo: z.string().nullable().optional(),
+  navigations: z.array(navSchema).optional(),
+  footerLinks: z.array(footerColSchema).optional(),
+  footerText: z.string().nullable().optional(),
 });
 
 // GET /api/admin/content — site config (level 0)

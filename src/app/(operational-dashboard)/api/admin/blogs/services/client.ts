@@ -16,11 +16,13 @@ import type { BlogRow } from "./server";
 
 export type BlogInput = {
   title: string;
+  slug: string;
+  template: string;
   status?: "draft" | "published" | "archived";
   pictures?: string[];
   labels?: string[];
   description?: string;
-  content?: string;
+  content?: Record<string, unknown>;
   metaTitle?: string;
   metaDescription?: string;
   metaTags?: string[];

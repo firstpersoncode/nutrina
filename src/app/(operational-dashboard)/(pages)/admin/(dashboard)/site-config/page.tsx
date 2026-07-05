@@ -12,8 +12,8 @@ export default async function SiteConfigPage() {
     <div>
       <h1 className="mb-4 text-2xl font-semibold">Site config</h1>
       <p className="mb-4 text-sm text-gray-500">
-        Menu dropdowns, homepage sections, hero banners, featured content, and
-        product filters.
+        Global branding &amp; chrome: company name, logo, header navigation, and
+        footer. Page content lives in CMS &gt; Pages.
       </p>
       <ContentConfigEditor initial={config} />
     </div>
