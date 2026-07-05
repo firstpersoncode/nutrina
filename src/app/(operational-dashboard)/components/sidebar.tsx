@@ -21,7 +21,7 @@ const DASHBOARD: NavItem = { label: 'Dashboard', href: '/admin', minLevel: 0 };
 
 const GROUPS: NavGroup[] = [
   {
-    label: 'Account manager',
+    label: 'Users',
     items: [
       { label: 'Customers', href: '/admin/customers', minLevel: 1 },
       { label: 'Couriers', href: '/admin/couriers', minLevel: 1 },
@@ -30,13 +30,6 @@ const GROUPS: NavGroup[] = [
         href: '/admin/courier-signin-requests',
         minLevel: 1,
       },
-    ],
-  },
-  {
-    label: 'Store manager',
-    items: [
-      { label: 'Products', href: '/admin/products', minLevel: 0 },
-      { label: 'Promo', href: '/admin/promos', minLevel: 0 },
     ],
   },
   {
@@ -55,6 +48,13 @@ const GROUPS: NavGroup[] = [
       { label: 'Refund requests', href: '/admin/refund-requests', minLevel: 3 },
       // { label: 'Receipts', href: '/admin/receipts', minLevel: 3 },
       { label: 'Payment methods', href: '/admin/payment-methods', minLevel: 3 },
+    ],
+  },
+  {
+    label: 'Catalog',
+    items: [
+      { label: 'Products', href: '/admin/products', minLevel: 0 },
+      { label: 'Promo', href: '/admin/promos', minLevel: 0 },
     ],
   },
   {
