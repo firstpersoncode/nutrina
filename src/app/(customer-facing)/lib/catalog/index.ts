@@ -1,9 +1,15 @@
 import "server-only";
+import { withCache } from "@/app/(customer-facing)/lib/cache";
 import { and, desc, eq, inArray, isNotNull, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { blogs, pages, products, promos } from "@/db/schema";
 import { paginated, type Paginated } from "@/app/(customer-facing)/lib/http";
 import { getSiteConfig } from "@/app/(customer-facing)/lib/site-config";
+
+// Data-cache layer: public catalog reads are served from Redis via
+// lib/cache withCache — invalidated only when actual writes are detected.
+// Writer modules and the database itself contain no cache code at all.
+// NOTE: cached values are JSON-serialized — Date fields come back as strings.
 
 export type PublicProduct = typeof products.$inferSelect;
 export type PublicPromo = typeof promos.$inferSelect;
@@ -13,26 +19,44 @@ export type PublicPage = typeof pages.$inferSelect;
 /* cms pages */
 
 /** Fetch a published CMS page by its slug (null if missing/unpublished). */
-export async function getPublicPageBySlug(slug: string): Promise<PublicPage | null> {
-  const [row] = await db
-    .select()
-    .from(pages)
-    .where(and(eq(pages.slug, slug), eq(pages.status, "published")))
-    .limit(1);
-  return row ?? null;
-}
+export const getPublicPageBySlug = withCache(
+  "catalog:page-by-slug",
+  async (slug: string): Promise<PublicPage | null> => {
+    const [row] = await db
+      .select()
+      .from(pages)
+      .where(and(eq(pages.slug, slug), eq(pages.status, "published")))
+      .limit(1);
+    return row ?? null;
+  },
+);
+
+/** Fetch a published CMS blog page by its slug (null if missing/unpublished). */
+export const getPublicBlogBySlug = withCache(
+  "catalog:blog-by-slug",
+  async (slug: string): Promise<PublicBlog | null> => {
+    const [row] = await db
+      .select()
+      .from(blogs)
+      .where(and(eq(blogs.slug, slug), eq(blogs.status, "published")))
+      .limit(1);
+    return row ?? null;
+  },
+);
 // A product with its directly-applied promo (if any) resolved.
 export type ProductWithPromo = PublicProduct & { promo: PublicPromo | null };
 
 /* products */
 
-export async function listActiveProducts(input: {
-  page: number;
-  pageSize: number;
-  labels?: string[];
-  promoCode?: string;
-  q?: string;
-}): Promise<Paginated<ProductWithPromo>> {
+export const listActiveProducts = withCache(
+  "catalog:list-products",
+  async (input: {
+    page: number;
+    pageSize: number;
+    labels?: string[];
+    promoCode?: string;
+    q?: string;
+  }): Promise<Paginated<ProductWithPromo>> => {
   const conditions: SQL[] = [eq(products.status, "active")];
 
   const term = input.q?.trim();
@@ -70,25 +94,32 @@ export async function listActiveProducts(input: {
     .from(products)
     .where(where);
   return paginated(rows, total, input.page, input.pageSize);
-}
+  },
+);
 
-export async function getActiveProductLabels(): Promise<string[]> {
-  const rows = await db
-    .select({ labels: products.labels })
-    .from(products)
-    .where(eq(products.status, "active"));
-  const set = new Set<string>();
-  for (const r of rows) for (const l of r.labels) set.add(l);
-  return Array.from(set).sort();
-}
+export const getActiveProductLabels = withCache(
+  "catalog:product-labels",
+  async (): Promise<string[]> => {
+    const rows = await db
+      .select({ labels: products.labels })
+      .from(products)
+      .where(eq(products.status, "active"));
+    const set = new Set<string>();
+    for (const r of rows) for (const l of r.labels) set.add(l);
+    return Array.from(set).sort();
+  },
+);
 
-export async function getPublicProduct(code: string): Promise<ProductWithPromo | null> {
-  const row = await db.query.products.findFirst({
-    where: and(eq(products.code, code), eq(products.status, "active")),
-    with: { promo: true },
-  });
-  return row ?? null;
-}
+export const getPublicProduct = withCache(
+  "catalog:product-by-code",
+  async (code: string): Promise<ProductWithPromo | null> => {
+    const row = await db.query.products.findFirst({
+      where: and(eq(products.code, code), eq(products.status, "active")),
+      with: { promo: true },
+    });
+    return row ?? null;
+  },
+);
 
 /** Active promo directly applied to a product (null if none or inactive). */
 export function activePromoOf(product: ProductWithPromo): PublicPromo | null {
@@ -96,91 +127,107 @@ export function activePromoOf(product: ProductWithPromo): PublicPromo | null {
 }
 
 /** Active products carrying a given promo (for the promo detail CTA). */
-export async function productsForPromo(
-  promoId: string,
-): Promise<{ id: string; code: string | null; title: string }[]> {
-  return db
-    .select({ id: products.id, code: products.code, title: products.title })
-    .from(products)
-    .where(and(eq(products.status, "active"), eq(products.promoId, promoId)));
-}
+export const productsForPromo = withCache(
+  "catalog:products-for-promo",
+  async (promoId: string): Promise<{ id: string; code: string | null; title: string }[]> => {
+    return db
+      .select({ id: products.id, code: products.code, title: products.title })
+      .from(products)
+      .where(and(eq(products.status, "active"), eq(products.promoId, promoId)));
+  },
+);
 
-export async function relatedProducts(ids: string[]): Promise<PublicProduct[]> {
-  if (!ids.length) return [];
-  return db
-    .select()
-    .from(products)
-    .where(and(eq(products.status, "active"), inArray(products.id, ids)));
-}
+export const relatedProducts = withCache(
+  "catalog:related-products",
+  async (ids: string[]): Promise<PublicProduct[]> => {
+    if (!ids.length) return [];
+    return db
+      .select()
+      .from(products)
+      .where(and(eq(products.status, "active"), inArray(products.id, ids)));
+  },
+);
 
 /* promos */
 
-export async function listActivePromos(input: {
-  page: number;
-  pageSize: number;
-  label?: string;
-}): Promise<Paginated<PublicPromo>> {
-  const conditions: SQL[] = [eq(promos.status, "active")];
-  if (input.label) conditions.push(sql`${promos.labels} @> ${JSON.stringify([input.label])}::jsonb`);
-  const where = and(...conditions);
-  const rows = await db
-    .select()
-    .from(promos)
-    .where(where)
-    .orderBy(desc(promos.createdAt))
-    .limit(input.pageSize)
-    .offset((input.page - 1) * input.pageSize);
-  const [{ value: total }] = await db
-    .select({ value: sql<number>`count(*)::int` })
-    .from(promos)
-    .where(where);
-  return paginated(rows, total, input.page, input.pageSize);
-}
+export const listActivePromos = withCache(
+  "catalog:list-promos",
+  async (input: {
+    page: number;
+    pageSize: number;
+    label?: string;
+  }): Promise<Paginated<PublicPromo>> => {
+    const conditions: SQL[] = [eq(promos.status, "active")];
+    if (input.label) conditions.push(sql`${promos.labels} @> ${JSON.stringify([input.label])}::jsonb`);
+    const where = and(...conditions);
+    const rows = await db
+      .select()
+      .from(promos)
+      .where(where)
+      .orderBy(desc(promos.createdAt))
+      .limit(input.pageSize)
+      .offset((input.page - 1) * input.pageSize);
+    const [{ value: total }] = await db
+      .select({ value: sql<number>`count(*)::int` })
+      .from(promos)
+      .where(where);
+    return paginated(rows, total, input.page, input.pageSize);
+  },
+);
 
-export async function getActivePromoLabels(): Promise<string[]> {
-  const rows = await db
-    .select({ labels: promos.labels })
-    .from(promos)
-    .where(eq(promos.status, "active"));
-  const set = new Set<string>();
-  for (const r of rows) for (const l of r.labels) set.add(l);
-  return Array.from(set).sort();
-}
+export const getActivePromoLabels = withCache(
+  "catalog:promo-labels",
+  async (): Promise<string[]> => {
+    const rows = await db
+      .select({ labels: promos.labels })
+      .from(promos)
+      .where(eq(promos.status, "active"));
+    const set = new Set<string>();
+    for (const r of rows) for (const l of r.labels) set.add(l);
+    return Array.from(set).sort();
+  },
+);
 
-export async function getPublicPromo(id: string): Promise<PublicPromo | null> {
-  const [row] = await db.select().from(promos).where(eq(promos.id, id)).limit(1);
-  return row ?? null;
-}
+export const getPublicPromo = withCache(
+  "catalog:promo-by-id",
+  async (id: string): Promise<PublicPromo | null> => {
+    const [row] = await db.select().from(promos).where(eq(promos.id, id)).limit(1);
+    return row ?? null;
+  },
+);
 
 /* blogs */
 
-export async function listPublishedBlogs(input: {
-  page: number;
-  pageSize: number;
-}): Promise<Paginated<PublicBlog>> {
-  const where = and(eq(blogs.status, "published"), isNotNull(blogs.publishedAt));
-  const rows = await db
-    .select()
-    .from(blogs)
-    .where(where)
-    .orderBy(desc(blogs.publishedAt))
-    .limit(input.pageSize)
-    .offset((input.page - 1) * input.pageSize);
-  const [{ value: total }] = await db
-    .select({ value: sql<number>`count(*)::int` })
-    .from(blogs)
-    .where(where);
-  return paginated(rows, total, input.page, input.pageSize);
-}
+export const listPublishedBlogs = withCache(
+  "catalog:list-blogs",
+  async (input: { page: number; pageSize: number }): Promise<Paginated<PublicBlog>> => {
+    const where = and(eq(blogs.status, "published"), isNotNull(blogs.publishedAt));
+    const rows = await db
+      .select()
+      .from(blogs)
+      .where(where)
+      .orderBy(desc(blogs.publishedAt))
+      .limit(input.pageSize)
+      .offset((input.page - 1) * input.pageSize);
+    const [{ value: total }] = await db
+      .select({ value: sql<number>`count(*)::int` })
+      .from(blogs)
+      .where(where);
+    return paginated(rows, total, input.page, input.pageSize);
+  },
+);
 
-export async function getPublicBlog(id: string): Promise<PublicBlog | null> {
-  const [row] = await db
-    .select()
-    .from(blogs)
-    .where(and(eq(blogs.id, id), eq(blogs.status, "published")))
-    .limit(1);
-  return row ?? null;
-}
+export const getPublicBlog = withCache(
+  "catalog:blog-by-id",
+  async (id: string): Promise<PublicBlog | null> => {
+    const [row] = await db
+      .select()
+      .from(blogs)
+      .where(and(eq(blogs.id, id), eq(blogs.status, "published")))
+      .limit(1);
+    return row ?? null;
+  },
+);
 
 /* search */
 
@@ -190,6 +237,8 @@ export interface SearchResults {
   blogs: PublicBlog[];
 }
 
+// Search stays uncached on purpose: arbitrary `q` values would create an
+// unbounded cache keyspace for little hit-rate benefit.
 export async function searchPublic(q: string): Promise<SearchResults> {
   const term = q.trim();
   if (!term) return { products: [], promos: [], blogs: [] };
@@ -227,15 +276,18 @@ async function blogsByCodes(codes: string[]) {
   return db.select().from(blogs).where(inArray(blogs.code, codes));
 }
 
-export async function getResolvedContent(): Promise<ResolvedContent> {
-  const cfg = await getSiteConfig();
-  const [featuredProducts, featuredPromos, sectionProducts, sectionPromos, featuredBlogs] =
-    await Promise.all([
-      productsByCodes(cfg.featuredProducts),
-      promosByCodes(cfg.featuredPromos),
-      productsByCodes(cfg.sectionProducts),
-      promosByCodes(cfg.sectionPromos),
-      blogsByCodes(cfg.featuredBlogs),
-    ]);
-  return { heroBanners: cfg.heroBanners, featuredProducts, featuredPromos, sectionProducts, sectionPromos, featuredBlogs };
-}
+export const getResolvedContent = withCache(
+  "catalog:resolved-content",
+  async (): Promise<ResolvedContent> => {
+    const cfg = await getSiteConfig();
+    const [featuredProducts, featuredPromos, sectionProducts, sectionPromos, featuredBlogs] =
+      await Promise.all([
+        productsByCodes(cfg.featuredProducts),
+        promosByCodes(cfg.featuredPromos),
+        productsByCodes(cfg.sectionProducts),
+        promosByCodes(cfg.sectionPromos),
+        blogsByCodes(cfg.featuredBlogs),
+      ]);
+    return { heroBanners: cfg.heroBanners, featuredProducts, featuredPromos, sectionProducts, sectionPromos, featuredBlogs };
+  },
+);

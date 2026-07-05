@@ -176,6 +176,34 @@
       "when": 1783222622157,
       "tag": "0024_woozy_owl",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1783227733169,
+      "tag": "0025_puzzling_blue_marvel",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1783227733805,
+      "tag": "0026_data-version-triggers",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1783227920897,
+      "tag": "0027_data-change-notify",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1783228132034,
+      "tag": "0028_lyrical_cloak",
+      "breakpoints": true
     }
   ]
 }
