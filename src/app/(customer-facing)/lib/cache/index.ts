@@ -1,5 +1,6 @@
 import "server-only";
-import Redis from "ioredis";
+// import Redis from "ioredis";
+import { Redis } from '@upstash/redis'
 
 const VALUE_TTL_S = 7 * 24 * 60 * 60; // GC for superseded version keys only
 
@@ -10,12 +11,11 @@ const state: CacheState = (g.__customerCache ??= {});
 
 function getRedis(): Redis {
   if (!state.redis) {
-    state.redis = new Redis(process.env.REDIS_URL || "redis://localhost:6379", {
-      maxRetriesPerRequest: 1,
-      enableOfflineQueue: false,
+    state.redis = new Redis({
+      url: process.env.REDIS_URL || "redis://localhost:6379",
+      token: process.env.REDIS_TOKEN,
+      enableTelemetry: false,
     });
-    // Swallow connection errors; commands reject and we fall back to the DB.
-    state.redis.on("error", () => {});
   }
   return state.redis;
 }
@@ -31,10 +31,12 @@ export function withCache<A extends unknown[], R>(
       const cacheKey = `nutrina:cache:${key}:${JSON.stringify(args)}`;
 
       const hit = await r.get(cacheKey);
-      if (hit !== null) return JSON.parse(hit) as R;
+      if (hit !== null) return JSON.parse(hit as string) as R;
 
       const value = await fn(...args);
-      await r.set(cacheKey, JSON.stringify(value), "EX", VALUE_TTL_S);
+      await r.set(cacheKey, JSON.stringify(value), {
+        ex: VALUE_TTL_S,
+      });
       return value;
     } catch {
       // Redis unavailable — serve directly from the DB.
@@ -47,7 +49,7 @@ export function invalidateCache(key: string): void {
   try {
     const r = getRedis();
     r.keys(`nutrina:cache:${key}:*`).then((keys) => {
-      if (keys.length) r.del(keys);
+      if (keys.length) r.del(...keys);
     });
   } catch {
     // Redis unavailable — nothing to invalidate.

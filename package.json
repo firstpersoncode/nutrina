@@ -23,6 +23,7 @@
     "@aws-sdk/s3-request-presigner": "^3.700.0",
     "@neondatabase/serverless": "^0.10.4",
     "@tanstack/react-query": "^5.62.0",
+    "@upstash/redis": "^1.38.0",
     "axios": "^1.7.9",
     "bcryptjs": "^2.4.3",
     "drizzle-orm": "^0.38.2",
