@@ -12,3 +12,4 @@ coverage
 .vercel
 drizzle/meta/_journal.json.bak
 next-env.d.ts
+.claude
