@@ -4,7 +4,7 @@ Healthy-meal ordering & delivery platform. Three modules in one Next.js app:
 
 | Module | URL prefix | Auth |
 | --- | --- | --- |
-| Customer facing | `/` | public (WhatsApp OTP for refunds/blogs) |
+| Customer facing | `/` | public pages for customers |
 | Operational dashboard (admin) | `/admin` | username + password, access levels 0–9 |
 | Delivery dashboard (courier) | `/courier` | WhatsApp OTP |
 
@@ -29,10 +29,8 @@ src/app/(operational-dashboard)/
   stores/                 # React Context stores
 ```
 
-Data flow per module (see `docs/PROJECT.md`):
+Data flow per module:
 `API route → server.ts (SSR) → Server Component → Context store → client.ts (React Query hooks)`
-
-Shared foundation in `src/lib`: `auth`, `storage`, `whatsapp`, `otp`, `payment`, `http`, `api`, `env`; DB in `src/db`.
 
 ## Getting started
 
@@ -41,6 +39,7 @@ yarn install --ignore-engines        # Node < 20.19 needs --ignore-engines
 cp .env.example .env                 # fill in DATABASE_URL + secrets
 yarn db:generate && yarn db:migrate  # create tables
 yarn db:seed                         # first admin: admin / admin123
+yarn db:seed-content                 # sample products, promos, blogs
 yarn dev
 ```
 
