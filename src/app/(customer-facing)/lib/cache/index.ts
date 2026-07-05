@@ -1,22 +1,33 @@
-import "server-only";
+import 'server-only';
 // import Redis from "ioredis";
-import { Redis } from '@upstash/redis'
+import { Redis } from '@upstash/redis';
+import IORedis from 'ioredis';
 
 const VALUE_TTL_S = 7 * 24 * 60 * 60; // GC for superseded version keys only
 
 // Singletons on globalThis so dev HMR doesn't leak connections/timers.
-type CacheState = { redis?: Redis; watcherStarted?: boolean };
+type CacheState = { redis?: Redis | IORedis; watcherStarted?: boolean };
 const g = globalThis as unknown as { __customerCache?: CacheState };
 const state: CacheState = (g.__customerCache ??= {});
 
-function getRedis(): Redis {
+const isLocalhost =
+  !process.env.REDIS_URL || process.env.REDIS_URL.includes('localhost');
+
+function getRedis(): Redis | IORedis {
   if (!state.redis) {
-    state.redis = new Redis({
-      url: process.env.REDIS_URL || "redis://localhost:6379",
-      token: process.env.REDIS_TOKEN,
-      enableTelemetry: false,
-    });
+    if (isLocalhost) {
+      state.redis = new IORedis(
+        process.env.REDIS_URL || 'redis://localhost:6379',
+      );
+    } else {
+      state.redis = new Redis({
+        url: process.env.REDIS_URL,
+        token: process.env.REDIS_TOKEN,
+        enableTelemetry: false,
+      });
+    }
   }
+
   return state.redis;
 }
 
@@ -31,12 +42,20 @@ export function withCache<A extends unknown[], R>(
       const cacheKey = `nutrina:cache:${key}:${JSON.stringify(args)}`;
 
       const hit = await r.get(cacheKey);
-      if (hit !== null) return JSON.parse(hit as string) as R;
+      if (hit !== null) {
+        console.log('HIT!', key);
+        return JSON.parse(hit as string) as R;
+      }
 
       const value = await fn(...args);
-      await r.set(cacheKey, JSON.stringify(value), {
-        ex: VALUE_TTL_S,
-      });
+      if (isLocalhost) {
+        r.set(cacheKey, JSON.stringify(value), 'EX', VALUE_TTL_S);
+      } else {
+        await (r as {set: Redis["set"]}).set(cacheKey, JSON.stringify(value), {
+          ex: VALUE_TTL_S,
+        });
+      }
+
       return value;
     } catch {
       // Redis unavailable — serve directly from the DB.
