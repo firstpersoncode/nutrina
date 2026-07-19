@@ -1,8 +1,7 @@
-import { requireAdminPage } from "@/app/(operational-dashboard)/api/admin/auth/services/server";
-import { listPages } from "@/app/(operational-dashboard)/api/admin/pages/services/server";
+import { requireAdminPage } from "@/app/(operational-dashboard)/api/services/server.auth";
 import { PageStoreProvider } from "@/app/(operational-dashboard)/stores/pages/context";
 import { PageManager } from "./components/page-manager";
-import type { ListParams } from "@/app/(operational-dashboard)/lib/list-store";
+import type { ListParams } from "@/app/(operational-dashboard)/stores/list-store";
 
 export const metadata = { title: "Pages" };
 
@@ -15,12 +14,11 @@ const DEFAULT_PARAMS: ListParams = {
 
 export default async function PagesPage() {
   await requireAdminPage(0, "/admin/pages");
-  const initialData = await listPages(DEFAULT_PARAMS);
 
   return (
     <div>
       <h1 className="mb-4 text-2xl font-semibold">Pages</h1>
-      <PageStoreProvider initialParams={DEFAULT_PARAMS} initialData={initialData}>
+      <PageStoreProvider initialParams={DEFAULT_PARAMS}>
         <PageManager />
       </PageStoreProvider>
     </div>

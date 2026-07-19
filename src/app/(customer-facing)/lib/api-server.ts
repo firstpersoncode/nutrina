@@ -1,5 +1,4 @@
 import 'server-only';
-import { cache } from 'react';
 import { env } from '@/app/(customer-facing)/lib/env';
 
 /** Server-side fetch wrapper for calling same-origin API routes from server components. */
@@ -19,18 +18,9 @@ async function serverFetch(
   return res;
 }
 
-/**
- * GET JSON from a same-origin API route (server-side only).
- *
- * Deduped per-path within a single render pass via React's `cache()`: when
- * several server components in the same request call `serverGet("/api/...")`
- * with the same path, the underlying fetch runs once and every caller shares
- * the parsed JSON result. The cache is scoped to one render and never leaks
- * across requests (unlike a module-level Map).
- */
 const BASE_URL = '/api/customer/server';
 
-export const serverGet = cache(async function serverGet<T>(
+export const serverGet = async function serverGet<T>(
   path: string,
   init?: RequestInit,
 ): Promise<T> {
@@ -40,4 +30,4 @@ export const serverGet = cache(async function serverGet<T>(
   }
 
   return undefined as unknown as T;
-});
+}

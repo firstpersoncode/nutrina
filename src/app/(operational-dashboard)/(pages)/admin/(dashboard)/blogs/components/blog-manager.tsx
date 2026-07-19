@@ -8,7 +8,7 @@ import {
   useUpdateBlog,
   useDeleteBlog,
   usePublishBlog,
-} from "@/app/(operational-dashboard)/api/admin/blogs/services/client";
+} from "@/app/(operational-dashboard)/api/services/client.blogs";
 import {
   DataTable,
   type Column,
@@ -17,7 +17,7 @@ import { StatusBadge } from "@/app/(operational-dashboard)/components/status-bad
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { shortDate } from "@/app/(operational-dashboard)/lib/format";
 import { BlogForm } from "./blog-form";
-import type { BlogRow } from "@/app/(operational-dashboard)/api/admin/blogs/services/server";
+import type { BlogRow } from "@/app/(operational-dashboard)/api/services/client.blogs";
 
 export function BlogManager() {
   const store = useBlogStore();

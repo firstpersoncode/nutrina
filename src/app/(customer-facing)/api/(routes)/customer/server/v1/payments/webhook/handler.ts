@@ -4,7 +4,6 @@ import {
   mapPaymentStatus,
   type MidtransStatus,
 } from './lib/payment-status';
-import { cache } from 'react';
 
 interface Notification {
   order_id: string;
@@ -14,7 +13,7 @@ interface Notification {
   transaction_status: MidtransStatus;
 }
 
-export const HANDLER_POST = cache(async function HANDLER_POST(
+export async function HANDLER_POST(
   body: Notification,
 ): Promise<boolean> {
   if (!verifyNotificationSignature(body)) return false;
@@ -32,4 +31,4 @@ export const HANDLER_POST = cache(async function HANDLER_POST(
 
   await updatePaymentFromWebhook(body.order_id, data);
   return true;
-});
+}

@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useSignIn } from "@/app/(operational-dashboard)/api/admin/auth/services/client";
-import { safeInternalPath } from "@/app/(operational-dashboard)/lib/safe-redirect";
+import { useSignIn } from "@/app/(operational-dashboard)/api/services/client.auth";
+import { safeInternalPath } from "../lib/safe-redirect";
 
 export function SignInForm() {
   const router = useRouter();

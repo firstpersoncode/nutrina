@@ -1,7 +1,7 @@
 "use client";
 
-import { createListStore } from "@/app/(operational-dashboard)/lib/list-store";
-import type { PageRow } from "@/app/(operational-dashboard)/api/admin/pages/services/server";
+import { createListStore } from "@/app/(operational-dashboard)/stores/list-store";
+import type { PageRow } from "@/app/(operational-dashboard)/api/services/client.pages";
 
 const store = createListStore<PageRow>("Page");
 

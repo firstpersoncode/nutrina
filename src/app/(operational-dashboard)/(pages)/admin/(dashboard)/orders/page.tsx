@@ -1,8 +1,7 @@
-import { requireAdminPage } from "@/app/(operational-dashboard)/api/admin/auth/services/server";
-import { listOrders } from "@/app/(operational-dashboard)/api/admin/orders/services/server";
+import { requireAdminPage } from "@/app/(operational-dashboard)/api/services/server.auth";
 import { OrderStoreProvider } from "@/app/(operational-dashboard)/stores/orders/context";
 import { OrderManager } from "./components/order-manager";
-import type { ListParams } from "@/app/(operational-dashboard)/lib/list-store";
+import type { ListParams } from "@/app/(operational-dashboard)/stores/list-store";
 
 export const metadata = { title: "Order management" };
 
@@ -15,12 +14,11 @@ const DEFAULT_PARAMS: ListParams = {
 
 export default async function OrdersPage() {
   await requireAdminPage(2, "/admin/orders");
-  const initialData = await listOrders(DEFAULT_PARAMS);
 
   return (
     <div>
       <h1 className="mb-4 text-2xl font-semibold">Order management</h1>
-      <OrderStoreProvider initialParams={DEFAULT_PARAMS} initialData={initialData}>
+      <OrderStoreProvider initialParams={DEFAULT_PARAMS}>
         <OrderManager />
       </OrderStoreProvider>
     </div>

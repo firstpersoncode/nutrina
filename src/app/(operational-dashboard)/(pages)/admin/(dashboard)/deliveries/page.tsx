@@ -1,8 +1,7 @@
-import { requireAdminPage } from "@/app/(operational-dashboard)/api/admin/auth/services/server";
-import { listDeliveries } from "@/app/(operational-dashboard)/api/admin/deliveries/services/server";
+import { requireAdminPage } from "@/app/(operational-dashboard)/api/services/server.auth";
 import { DeliveryStoreProvider } from "@/app/(operational-dashboard)/stores/deliveries/context";
 import { DeliveryManager } from "./components/delivery-manager";
-import type { ListParams } from "@/app/(operational-dashboard)/lib/list-store";
+import type { ListParams } from "@/app/(operational-dashboard)/stores/list-store";
 
 export const metadata = { title: "Delivery management" };
 
@@ -16,12 +15,11 @@ const DEFAULT_PARAMS: ListParams = {
 
 export default async function DeliveriesPage() {
   await requireAdminPage(2, "/admin/deliveries");
-  const initialData = await listDeliveries(DEFAULT_PARAMS);
 
   return (
     <div>
       <h1 className="mb-4 text-2xl font-semibold">Delivery management</h1>
-      <DeliveryStoreProvider initialParams={DEFAULT_PARAMS} initialData={initialData}>
+      <DeliveryStoreProvider initialParams={DEFAULT_PARAMS}>
         <DeliveryManager />
       </DeliveryStoreProvider>
     </div>

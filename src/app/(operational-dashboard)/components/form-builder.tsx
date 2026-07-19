@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ImageUploader } from "@/app/(operational-dashboard)/components/image-uploader";
-import type { FieldSpec } from "@/app/(operational-dashboard)/lib/page-templates";
+import type { FieldSpec } from "@/app/(operational-dashboard)/templates/page-templates";
 
 type Values = Record<string, unknown>;
 

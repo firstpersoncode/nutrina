@@ -9,7 +9,7 @@ import {
   useUpdateCustomer,
   useDeleteCustomer,
   useGenerateLead,
-} from "@/app/(operational-dashboard)/api/admin/customers/services/client";
+} from "@/app/(operational-dashboard)/api/services/client.customers";
 import {
   DataTable,
   type Column,
@@ -17,7 +17,7 @@ import {
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { shortDate } from "@/app/(operational-dashboard)/lib/format";
 import { publicEnv } from "@/app/(operational-dashboard)/lib/env";
-import type { CustomerRow } from "@/app/(operational-dashboard)/api/admin/customers/services/server";
+import type { CustomerRow } from "@/app/(operational-dashboard)/api/services/client.customers";
 
 export function CustomerManager({ canDelete }: { canDelete: boolean }) {
   const store = useCustomerStore();
@@ -32,7 +32,7 @@ export function CustomerManager({ canDelete }: { canDelete: boolean }) {
   const [viewingId, setViewingId] = useState<string | null>(null);
   const [leadUrl, setLeadUrl] = useState<string | null>(null);
 
-  const result = query.data ?? store.initialData;
+  const result = query.data ?? store.initialData ?? { data: [], page: store.params.page, pageSize: store.params.pageSize, total: 0, totalPages: 0 };
 
   const columns: Column<CustomerRow>[] = [
     { key: "name", header: "Name", sortable: true },

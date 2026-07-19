@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { apiClient } from "@/app/(operational-dashboard)/api/api-client";
+import { apiClient } from "@/app/(operational-dashboard)/lib/api-client";
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import {
   useMarkPaid,
   useFinishPayment,
   useCancelPayment,
-} from "@/app/(operational-dashboard)/api/admin/payments/services/client";
+} from "@/app/(operational-dashboard)/api/services/client.payments";
 
 // Shared payment CTAs — used in the list row, the detail modal, and the page.
 export function PaymentActions({ code, status }: { code: string; status: string }) {
@@ -69,7 +69,7 @@ function MarkPaidPanel({ code, onClose }: { code: string; onClose: () => void })
     setError(null);
     try {
       const { data: presign } = await apiClient.post<{ uploadUrl: string; key: string }>(
-        "/api/admin/uploads/presign",
+        "/api/admin/client/v1/uploads/presign",
         { fileName: file.name, contentType: file.type, folder: "payment-proofs" },
       );
       const put = await fetch(presign.uploadUrl, {

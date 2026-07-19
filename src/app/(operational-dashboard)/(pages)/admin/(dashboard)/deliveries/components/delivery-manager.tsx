@@ -7,7 +7,7 @@ import {
   useDeliveries,
   useDelivery,
   useCreateDelivery,
-} from "@/app/(operational-dashboard)/api/admin/deliveries/services/client";
+} from "@/app/(operational-dashboard)/api/services/client.deliveries";
 import {
   DataTable,
   type Column,
@@ -17,7 +17,7 @@ import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { SearchBar } from "@/app/(operational-dashboard)/components/search-bar";
 import { dateTime } from "@/app/(operational-dashboard)/lib/format";
 import { DeliveryActions } from "./delivery-actions";
-import type { DeliveryListRow } from "@/app/(operational-dashboard)/api/admin/deliveries/services/server";
+import type { DeliveryListRow } from "@/app/(operational-dashboard)/api/services/client.deliveries";
 
 export function DeliveryManager() {
   const store = useDeliveryStore();

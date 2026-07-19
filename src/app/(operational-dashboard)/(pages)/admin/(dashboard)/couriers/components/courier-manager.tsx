@@ -7,14 +7,14 @@ import {
   useCreateCourier,
   useUpdateCourier,
   useDeleteCourier,
-} from "@/app/(operational-dashboard)/api/admin/couriers/services/client";
+} from "@/app/(operational-dashboard)/api/services/client.couriers";
 import {
   DataTable,
   type Column,
 } from "@/app/(operational-dashboard)/components/data-table";
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { shortDate } from "@/app/(operational-dashboard)/lib/format";
-import type { CourierRow } from "@/app/(operational-dashboard)/api/admin/couriers/services/server";
+import type { CourierRow } from "@/app/(operational-dashboard)/api/services/client.couriers";
 
 const columns: Column<CourierRow>[] = [
   { key: "name", header: "Name", sortable: true },

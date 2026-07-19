@@ -4,10 +4,10 @@ import { useState } from "react";
 import {
   useSiteConfig,
   useUpdateSiteConfig,
-} from "@/app/(operational-dashboard)/api/admin/content/services/client";
+} from "@/app/(operational-dashboard)/api/services/client.content";
 import { FormBuilder } from "@/app/(operational-dashboard)/components/form-builder";
-import type { FieldSpec } from "@/app/(operational-dashboard)/lib/page-templates";
-import type { SiteConfigRow } from "@/app/(operational-dashboard)/lib/site-config";
+import type { FieldSpec } from "@/app/(operational-dashboard)/templates/page-templates";
+import type { SiteConfigRow } from "@/app/(operational-dashboard)/api/services/client.content";
 
 // Branding + chrome only; page content lives in CMS > Pages.
 const FIELDS: FieldSpec[] = [
@@ -55,17 +55,17 @@ const FIELDS: FieldSpec[] = [
   { type: "textarea", key: "footerText", label: "Footer text" },
 ];
 
-export function ContentConfigEditor({ initial }: { initial: SiteConfigRow }) {
+export function ContentConfigEditor({ initial }: { initial?: SiteConfigRow }) {
   const { data } = useSiteConfig(initial);
   const config = data ?? initial;
   const updateMut = useUpdateSiteConfig();
 
   const [value, setValue] = useState<Record<string, unknown>>({
-    companyName: config.companyName,
-    logo: config.logo ?? "",
-    navigations: config.navigations,
-    footerLinks: config.footerLinks,
-    footerText: config.footerText ?? "",
+    companyName: config?.companyName,
+    logo: config?.logo ?? "",
+    navigations: config?.navigations ?? [],
+    footerLinks: config?.footerLinks ?? [],
+    footerText: config?.footerText ?? "",
   });
 
   async function save() {

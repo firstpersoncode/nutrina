@@ -1,6 +1,5 @@
-import { getPublicBlogBySlug } from "@/app/(customer-facing)/api/repositories/blogs";
-import { cache } from "react";
+import { getPublicBlogBySlug } from '@/app/(customer-facing)/api/repositories/blogs';
 
-export const HANDLER_GET = cache(async function HANDLER_GET(slug: string) {
+export async function HANDLER_GET(slug: string) {
   return getPublicBlogBySlug(slug);
-});
+}

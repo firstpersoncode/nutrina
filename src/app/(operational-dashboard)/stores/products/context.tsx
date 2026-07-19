@@ -1,7 +1,7 @@
 "use client";
 
-import { createListStore } from "@/app/(operational-dashboard)/lib/list-store";
-import type { ProductRow } from "@/app/(operational-dashboard)/api/admin/products/services/server";
+import { createListStore } from "@/app/(operational-dashboard)/stores/list-store";
+import type { ProductRow } from "@/app/(operational-dashboard)/api/services/client.products";
 
 const store = createListStore<ProductRow>("Product");
 

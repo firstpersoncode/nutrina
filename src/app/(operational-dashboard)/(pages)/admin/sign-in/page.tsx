@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getCurrentAdmin } from "@/app/(operational-dashboard)/api/admin/auth/services/server";
+import { getCurrentAdmin } from "@/app/(operational-dashboard)/api/services/server.auth";
 import { redirect } from "next/navigation";
 import { SignInForm } from "./components/sign-in-form";
 

@@ -5,7 +5,7 @@ import {
   usePrepareDelivery,
   useCancelDelivery,
   useFinishDelivery,
-} from "@/app/(operational-dashboard)/api/admin/deliveries/services/client";
+} from "@/app/(operational-dashboard)/api/services/client.deliveries";
 
 // Shared delivery CTAs — used in the list row and the detail modal.
 export function DeliveryActions({

@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { apiClient } from "@/app/(operational-dashboard)/api/api-client";
+import { apiClient } from "@/app/(operational-dashboard)/lib/api-client";
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import {
   useRefundRefunded,
   useFinishRefund,
   useCancelRefund,
-} from "@/app/(operational-dashboard)/api/admin/refunds/services/client";
+} from "@/app/(operational-dashboard)/api/services/client.refunds";
 
 // Shared refund CTAs — used in the list row and the detail modal.
 export function RefundActions({ code, status }: { code: string; status: string }) {
@@ -69,7 +69,7 @@ function MarkRefundedPanel({ code, onClose }: { code: string; onClose: () => voi
     setError(null);
     try {
       const { data: presign } = await apiClient.post<{ uploadUrl: string; key: string }>(
-        "/api/admin/uploads/presign",
+        "/api/admin/client/v1/uploads/presign",
         { fileName: file.name, contentType: file.type, folder: "refund-proofs" },
       );
       const put = await fetch(presign.uploadUrl, {

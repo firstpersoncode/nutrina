@@ -1,8 +1,7 @@
-import { requireAdminPage } from "@/app/(operational-dashboard)/api/admin/auth/services/server";
-import { listCourierSigninRequests } from "@/app/(operational-dashboard)/api/admin/courier-signin-requests/services/server";
+import { requireAdminPage } from "@/app/(operational-dashboard)/api/services/server.auth";
 import { CourierSigninRequestStoreProvider } from "@/app/(operational-dashboard)/stores/courier-signin-requests/context";
 import { CourierSigninRequestManager } from "./components/courier-signin-request-manager";
-import type { ListParams } from "@/app/(operational-dashboard)/lib/list-store";
+import type { ListParams } from "@/app/(operational-dashboard)/stores/list-store";
 
 export const metadata = { title: "Courier sign-in requests" };
 
@@ -10,7 +9,6 @@ const DEFAULT_PARAMS: ListParams = { page: 1, pageSize: 20 };
 
 export default async function CourierSigninRequestsPage() {
   await requireAdminPage(1, "/admin/courier-signin-requests");
-  const initialData = await listCourierSigninRequests(DEFAULT_PARAMS);
 
   return (
     <div>
@@ -19,7 +17,7 @@ export default async function CourierSigninRequestsPage() {
         Approve a request to generate a sign-in code, then open WhatsApp prefilled
         with the message and send it manually.
       </p>
-      <CourierSigninRequestStoreProvider initialParams={DEFAULT_PARAMS} initialData={initialData}>
+      <CourierSigninRequestStoreProvider initialParams={DEFAULT_PARAMS}>
         <CourierSigninRequestManager />
       </CourierSigninRequestStoreProvider>
     </div>

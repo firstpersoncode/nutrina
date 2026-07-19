@@ -1,7 +1,6 @@
 
 import { setCustomerCookie } from '@/app/(customer-facing)/lib/customer-session';
 import { findCustomerByToken } from '@/app/(customer-facing)/api/repositories/customers';
-import { cache } from 'react';
 
 /**
  * Token-based auth: validates a lead token, sets the `nutrina_customer`
@@ -11,7 +10,7 @@ import { cache } from 'react';
  * If the token is missing/invalid, no cookie is set and we still redirect
  * to `next` so the page renders its "new user" state.
  */
-export const HANDLER_GET = cache(async function HANDLER_GET({
+export async function HANDLER_GET({
   token,
   next,
 }: {
@@ -26,7 +25,7 @@ export const HANDLER_GET = cache(async function HANDLER_GET({
   }
 
   return safePath(next);
-});
+}
 
 /** Only allow same-origin relative paths; block protocol-relative `//host`. */
 function safePath(next: string | null): string {

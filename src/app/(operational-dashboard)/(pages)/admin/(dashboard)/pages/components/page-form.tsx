@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { TEMPLATE_NAMES, getTemplate } from "@/app/(operational-dashboard)/lib/page-templates";
+import { TEMPLATE_NAMES, getTemplate } from "@/app/(operational-dashboard)/templates/page-templates";
 import { FormBuilder } from "@/app/(operational-dashboard)/components/form-builder";
-import type { PageInput } from "@/app/(operational-dashboard)/api/admin/pages/services/client";
-import type { PageRow } from "@/app/(operational-dashboard)/api/admin/pages/services/server";
+import type { PageInput } from "@/app/(operational-dashboard)/api/services/client.pages";
+import type { PageRow } from "@/app/(operational-dashboard)/api/services/client.pages";
 
 const csv = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
 // Keeps "/" so admins can create nested paths (e.g. about/team). Lenient while

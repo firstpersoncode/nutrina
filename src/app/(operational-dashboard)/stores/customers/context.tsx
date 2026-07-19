@@ -8,16 +8,15 @@ import {
   type ReactNode,
 } from "react";
 import type { Paginated } from "@/app/(operational-dashboard)/lib/http";
-import type { CustomerRow } from "@/app/(operational-dashboard)/api/admin/customers/services/server";
-import type { CustomerListParams } from "@/app/(operational-dashboard)/api/admin/customers/services/client";
+import type { CustomerRow } from "@/app/(operational-dashboard)/api/services/client.customers";
+import type { CustomerListParams } from "@/app/(operational-dashboard)/api/services/client.customers";
 
 interface CustomerStoreValue {
   params: CustomerListParams;
   setPage: (page: number) => void;
   setSearch: (q: string) => void;
   setSort: (sort: string, order: "asc" | "desc") => void;
-  /** SSR-hydrated first page; client query takes over after interaction. */
-  initialData: Paginated<CustomerRow>;
+  initialData?: Paginated<CustomerRow>;
 }
 
 const CustomerStoreContext = createContext<CustomerStoreValue | null>(null);
@@ -29,7 +28,7 @@ export function CustomerStoreProvider({
 }: {
   children: ReactNode;
   initialParams: CustomerListParams;
-  initialData: Paginated<CustomerRow>;
+  initialData?: Paginated<CustomerRow>;
 }) {
   const [params, setParams] = useState<CustomerListParams>(initialParams);
 

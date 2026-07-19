@@ -7,7 +7,7 @@ import {
   useCreateProduct,
   useUpdateProduct,
   useDeleteProduct,
-} from "@/app/(operational-dashboard)/api/admin/products/services/client";
+} from "@/app/(operational-dashboard)/api/services/client.products";
 import {
   DataTable,
   type Column,
@@ -15,7 +15,7 @@ import {
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { SearchBar } from "@/app/(operational-dashboard)/components/search-bar";
 import { ProductForm } from "./product-form";
-import type { ProductRow } from "@/app/(operational-dashboard)/api/admin/products/services/server";
+import type { ProductRow } from "@/app/(operational-dashboard)/api/services/client.products";
 import { useSearchParams } from "next/navigation";
 
 const idr = (n: number) => `Rp${n.toLocaleString("id-ID")}`;

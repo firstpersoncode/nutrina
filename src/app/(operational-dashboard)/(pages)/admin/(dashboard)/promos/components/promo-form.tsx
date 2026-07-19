@@ -6,9 +6,9 @@ import { FormBuilder } from "@/app/(operational-dashboard)/components/form-build
 import {
   PROMO_TEMPLATE_NAMES,
   getPromoTemplate,
-} from "@/app/(operational-dashboard)/lib/promo-templates";
-import type { PromoInput } from "@/app/(operational-dashboard)/api/admin/promos/services/client";
-import type { PromoRow } from "@/app/(operational-dashboard)/api/admin/promos/services/server";
+} from "@/app/(operational-dashboard)/templates/promo-templates";
+import type { PromoInput } from "@/app/(operational-dashboard)/api/services/client.promos";
+import type { PromoRow } from "@/app/(operational-dashboard)/api/services/client.promos";
 
 const csv = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
 

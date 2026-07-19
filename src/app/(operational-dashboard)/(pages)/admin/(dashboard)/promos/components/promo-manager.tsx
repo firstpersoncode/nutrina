@@ -7,7 +7,7 @@ import {
   useCreatePromo,
   useUpdatePromo,
   useDeletePromo,
-} from "@/app/(operational-dashboard)/api/admin/promos/services/client";
+} from "@/app/(operational-dashboard)/api/services/client.promos";
 import {
   DataTable,
   type Column,
@@ -15,7 +15,7 @@ import {
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { SearchBar } from "@/app/(operational-dashboard)/components/search-bar";
 import { PromoForm } from "./promo-form";
-import type { PromoRow } from "@/app/(operational-dashboard)/api/admin/promos/services/server";
+import type { PromoRow } from "@/app/(operational-dashboard)/api/services/client.promos";
 
 export function PromoManager({ canDelete }: { canDelete: boolean }) {
   const store = usePromoStore();

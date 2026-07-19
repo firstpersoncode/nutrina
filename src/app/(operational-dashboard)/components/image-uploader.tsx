@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { apiClient } from "@/app/(operational-dashboard)/api/api-client";
+import { apiClient } from "@/app/(operational-dashboard)/lib/api-client";
 
 interface ImageUploaderProps {
   value: string[];
@@ -32,7 +32,7 @@ export function ImageUploader({
         form.append("file", file);
         form.append("folder", folder);
         const { data } = await apiClient.post<{ url: string }>(
-          "/api/admin/uploads",
+          "/api/admin/client/v1/uploads",
           form,
           { headers: { "Content-Type": "multipart/form-data" } },
         );

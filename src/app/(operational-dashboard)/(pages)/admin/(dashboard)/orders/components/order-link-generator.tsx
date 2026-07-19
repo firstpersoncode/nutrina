@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { apiClient } from "@/app/(operational-dashboard)/api/api-client";
-import { useGenerateOrderLink } from "@/app/(operational-dashboard)/api/admin/orders/services/client";
+import { apiClient } from "@/app/(operational-dashboard)/lib/api-client";
+import { useGenerateOrderLink } from "@/app/(operational-dashboard)/api/services/client.orders";
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { idr } from "@/app/(operational-dashboard)/lib/format";
 import type { Paginated } from "@/app/(operational-dashboard)/lib/http";
-import type { ProductRow } from "@/app/(operational-dashboard)/api/admin/products/services/server";
-import type { CustomerRow } from "@/app/(operational-dashboard)/api/admin/customers/services/server";
+import type { ProductRow } from "@/app/(operational-dashboard)/api/services/client.products";
+import type { CustomerRow } from "@/app/(operational-dashboard)/api/services/client.customers";
 
 export function OrderLinkGenerator() {
   const [open, setOpen] = useState(false);
@@ -29,7 +29,7 @@ export function OrderLinkGenerator() {
     retry: false,
     queryFn: async (): Promise<ProductRow> => {
       const { data } = await apiClient.get<ProductRow>(
-        `/api/admin/products/${encodeURIComponent(lookupCode!)}`,
+        `/api/admin/client/v1/products/${encodeURIComponent(lookupCode!)}`,
       );
       return data;
     },
@@ -40,7 +40,7 @@ export function OrderLinkGenerator() {
     enabled: open,
     queryFn: async (): Promise<Paginated<CustomerRow>> => {
       const { data } = await apiClient.get(
-        `/api/admin/customers?pageSize=20${custSearch ? `&q=${encodeURIComponent(custSearch)}` : ""}`,
+        `/api/admin/client/v1/customers?pageSize=20${custSearch ? `&q=${encodeURIComponent(custSearch)}` : ""}`,
       );
       return data;
     },

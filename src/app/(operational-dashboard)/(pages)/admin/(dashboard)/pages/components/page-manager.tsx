@@ -8,7 +8,7 @@ import {
   useUpdatePage,
   useDeletePage,
   usePublishPage,
-} from "@/app/(operational-dashboard)/api/admin/pages/services/client";
+} from "@/app/(operational-dashboard)/api/services/client.pages";
 import {
   DataTable,
   type Column,
@@ -18,7 +18,7 @@ import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { SearchBar } from "@/app/(operational-dashboard)/components/search-bar";
 import { shortDate } from "@/app/(operational-dashboard)/lib/format";
 import { PageForm } from "./page-form";
-import type { PageRow } from "@/app/(operational-dashboard)/api/admin/pages/services/server";
+import type { PageRow } from "@/app/(operational-dashboard)/api/services/client.pages";
 
 export function PageManager() {
   const store = usePageStore();

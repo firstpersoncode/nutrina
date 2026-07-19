@@ -6,10 +6,10 @@ import { FormBuilder } from "@/app/(operational-dashboard)/components/form-build
 import {
   PRODUCT_TEMPLATE_NAMES,
   getProductTemplate,
-} from "@/app/(operational-dashboard)/lib/product-templates";
-import { usePromos } from "@/app/(operational-dashboard)/api/admin/promos/services/client";
-import type { ProductInput } from "@/app/(operational-dashboard)/api/admin/products/services/client";
-import type { ProductRow } from "@/app/(operational-dashboard)/api/admin/products/services/server";
+} from "@/app/(operational-dashboard)/templates/product-templates";
+import { usePromos } from "@/app/(operational-dashboard)/api/services/client.promos";
+import type { ProductInput } from "@/app/(operational-dashboard)/api/services/client.products";
+import type { ProductRow } from "@/app/(operational-dashboard)/api/services/client.products";
 
 const csv = (s: string) =>
   s.split(",").map((x) => x.trim()).filter(Boolean);

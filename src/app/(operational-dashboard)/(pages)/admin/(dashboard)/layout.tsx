@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { getCurrentAdmin } from "@/app/(operational-dashboard)/api/admin/auth/services/server";
-import { getSiteConfig } from "@/app/(operational-dashboard)/lib/site-config";
+import { getCurrentAdmin } from "@/app/(operational-dashboard)/api/services/server.auth";
+import { getSiteConfig } from "@/app/(operational-dashboard)/api/services/server.site-config";
 import { Sidebar } from "@/app/(operational-dashboard)/components/sidebar";
 
 export default async function DashboardLayout({

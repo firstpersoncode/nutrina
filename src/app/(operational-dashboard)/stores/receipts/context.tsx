@@ -1,7 +1,7 @@
 "use client";
 
-import { createListStore } from "@/app/(operational-dashboard)/lib/list-store";
-import type { ReceiptListRow } from "@/app/(operational-dashboard)/api/admin/receipts/services/server";
+import { createListStore } from "@/app/(operational-dashboard)/stores/list-store";
+import type { ReceiptListRow } from "@/app/(operational-dashboard)/api/services/client.receipts";
 
 const store = createListStore<ReceiptListRow>("Receipt");
 

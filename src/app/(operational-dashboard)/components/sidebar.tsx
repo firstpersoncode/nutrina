@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useSignOut } from '@/app/(operational-dashboard)/api/admin/auth/services/client';
+import { useSignOut } from '@/app/(operational-dashboard)/api/services/client.auth';
 
 interface NavItem {
   label: string;

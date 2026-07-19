@@ -2,10 +2,11 @@
 // import { getCustomerId } from '@/app/(customer-facing)/lib/customer-session';
 import { OrderAggregate } from '@/app/(customer-facing)/api/repositories/orders';
 import { HANDLER_GET as _getOrderByCode } from '../(routes)/customer/server/v1/orders/[invoiceCode]/handler';
+import { cache } from 'react';
 
 // const basePath = "/v1/orders"
 
-export async function getOrderByCode(
+export const getOrderByCode = cache(async function getOrderByCode(
   invoiceCode: string,
 ): Promise<OrderAggregate> {
   // const customerId = await getCustomerId();
@@ -19,9 +20,11 @@ export async function getOrderByCode(
   const order = await _getOrderByCode(invoiceCode);
   if (!order) throw new Error('Order not found');
   return order;
-}
+});
 
-export async function getOrderById(orderId: string): Promise<OrderAggregate> {
+export const getOrderById = cache(async function getOrderById(
+  orderId: string,
+): Promise<OrderAggregate> {
   // const customerId = await getCustomerId();
   // if (!customerId) throw new Error('Not authenticated');
   //
@@ -33,4 +36,4 @@ export async function getOrderById(orderId: string): Promise<OrderAggregate> {
   const order = await _getOrderByCode(orderId);
   if (!order) throw new Error('Order not found');
   return order;
-}
+});

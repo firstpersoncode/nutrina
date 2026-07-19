@@ -7,7 +7,7 @@ import {
   useApproveCourierSigninRequest,
   useRejectCourierSigninRequest,
   type ApproveResult,
-} from "@/app/(operational-dashboard)/api/admin/courier-signin-requests/services/client";
+} from "@/app/(operational-dashboard)/api/services/client.courier-signin-requests";
 import {
   DataTable,
   type Column,
@@ -15,7 +15,7 @@ import {
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { StatusBadge } from "@/app/(operational-dashboard)/components/status-badge";
 import { dateTime } from "@/app/(operational-dashboard)/lib/format";
-import type { CourierSigninRequestRow } from "@/app/(operational-dashboard)/api/admin/courier-signin-requests/services/server";
+import type { CourierSigninRequestRow } from "@/app/(operational-dashboard)/api/services/client.courier-signin-requests";
 
 export function CourierSigninRequestManager() {
   const store = useCourierSigninRequestStore();

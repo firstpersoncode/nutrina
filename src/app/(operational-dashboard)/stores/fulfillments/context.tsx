@@ -1,7 +1,7 @@
 "use client";
 
-import { createListStore } from "@/app/(operational-dashboard)/lib/list-store";
-import type { FulfillmentListRow } from "@/app/(operational-dashboard)/api/admin/fulfillments/services/server";
+import { createListStore } from "@/app/(operational-dashboard)/stores/list-store";
+import type { FulfillmentListRow } from "@/app/(operational-dashboard)/api/services/client.fulfillments";
 
 const store = createListStore<FulfillmentListRow>("Fulfillment");
 

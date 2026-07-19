@@ -6,7 +6,7 @@ import { useState } from "react";
 import {
   usePayments,
   usePayment,
-} from "@/app/(operational-dashboard)/api/admin/payments/services/client";
+} from "@/app/(operational-dashboard)/api/services/client.payments";
 import {
   DataTable,
   type Column,
@@ -17,7 +17,7 @@ import { SearchBar } from "@/app/(operational-dashboard)/components/search-bar";
 import { idr, dateTime } from "@/app/(operational-dashboard)/lib/format";
 import { fileUrl } from "@/app/(operational-dashboard)/lib/env";
 import { PaymentActions } from "./payment-actions";
-import type { PaymentListRow } from "@/app/(operational-dashboard)/api/admin/payments/services/server";
+import type { PaymentListRow } from "@/app/(operational-dashboard)/api/services/client.payments";
 
 export function PaymentManager() {
   const store = usePaymentStore();

@@ -1,4 +1,4 @@
-import { getCurrentAdmin } from "@/app/(operational-dashboard)/api/admin/auth/services/server";
+import { getCurrentAdmin } from "@/app/(operational-dashboard)/api/services/server.auth";
 
 export const metadata = { title: "Dashboard" };
 

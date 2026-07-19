@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useFulfillmentStore } from "@/app/(operational-dashboard)/stores/fulfillments/context";
-import { useFulfillments } from "@/app/(operational-dashboard)/api/admin/fulfillments/services/client";
+import { useFulfillments } from "@/app/(operational-dashboard)/api/services/client.fulfillments";
 import {
   DataTable,
   type Column,
@@ -10,7 +10,7 @@ import {
 import { StatusBadge } from "@/app/(operational-dashboard)/components/status-badge";
 import { SearchBar } from "@/app/(operational-dashboard)/components/search-bar";
 import { dateTime } from "@/app/(operational-dashboard)/lib/format";
-import type { FulfillmentListRow } from "@/app/(operational-dashboard)/api/admin/fulfillments/services/server";
+import type { FulfillmentListRow } from "@/app/(operational-dashboard)/api/services/client.fulfillments";
 
 export function FulfillmentManager() {
   const store = useFulfillmentStore();

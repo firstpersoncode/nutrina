@@ -6,9 +6,9 @@ import { FormBuilder } from "@/app/(operational-dashboard)/components/form-build
 import {
   BLOG_TEMPLATE_NAMES,
   getBlogTemplate,
-} from "@/app/(operational-dashboard)/lib/blog-templates";
-import type { BlogInput } from "@/app/(operational-dashboard)/api/admin/blogs/services/client";
-import type { BlogRow } from "@/app/(operational-dashboard)/api/admin/blogs/services/server";
+} from "@/app/(operational-dashboard)/templates/blog-templates";
+import type { BlogInput } from "@/app/(operational-dashboard)/api/services/client.blogs";
+import type { BlogRow } from "@/app/(operational-dashboard)/api/services/client.blogs";
 
 const csv = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
 const slugify = (s: string) =>

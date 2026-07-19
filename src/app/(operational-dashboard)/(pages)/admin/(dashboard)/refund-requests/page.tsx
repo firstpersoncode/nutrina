@@ -1,8 +1,7 @@
-import { requireAdminPage } from "@/app/(operational-dashboard)/api/admin/auth/services/server";
-import { listRefundRequests } from "@/app/(operational-dashboard)/api/admin/refund-requests/services/server";
+import { requireAdminPage } from "@/app/(operational-dashboard)/api/services/server.auth";
 import { RefundRequestStoreProvider } from "@/app/(operational-dashboard)/stores/refund-requests/context";
 import { RefundRequestManager } from "./components/refund-request-manager";
-import type { ListParams } from "@/app/(operational-dashboard)/lib/list-store";
+import type { ListParams } from "@/app/(operational-dashboard)/stores/list-store";
 
 export const metadata = { title: "Refund requests" };
 
@@ -10,7 +9,6 @@ const DEFAULT_PARAMS: ListParams = { page: 1, pageSize: 20 };
 
 export default async function RefundRequestsPage() {
   await requireAdminPage(3, "/admin/refund-requests");
-  const initialData = await listRefundRequests(DEFAULT_PARAMS);
 
   return (
     <div>
@@ -19,7 +17,7 @@ export default async function RefundRequestsPage() {
         Approve a request to generate a refund verification code, then open
         WhatsApp prefilled with the message and send it manually.
       </p>
-      <RefundRequestStoreProvider initialParams={DEFAULT_PARAMS} initialData={initialData}>
+      <RefundRequestStoreProvider initialParams={DEFAULT_PARAMS}>
         <RefundRequestManager />
       </RefundRequestStoreProvider>
     </div>

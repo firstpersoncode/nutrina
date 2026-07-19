@@ -1,7 +1,7 @@
 "use client";
 
-import { createListStore } from "@/app/(operational-dashboard)/lib/list-store";
-import type { CourierSigninRequestRow } from "@/app/(operational-dashboard)/api/admin/courier-signin-requests/services/server";
+import { createListStore } from "@/app/(operational-dashboard)/stores/list-store";
+import type { CourierSigninRequestRow } from "@/app/(operational-dashboard)/api/services/client.courier-signin-requests";
 
 const store = createListStore<CourierSigninRequestRow>("CourierSigninRequest");
 

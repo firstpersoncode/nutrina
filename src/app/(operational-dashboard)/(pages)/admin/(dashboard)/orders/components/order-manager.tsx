@@ -5,7 +5,7 @@ import { useOrderStore } from '@/app/(operational-dashboard)/stores/orders/conte
 import {
   useOrders,
   useOrder,
-} from '@/app/(operational-dashboard)/api/admin/orders/services/client';
+} from '@/app/(operational-dashboard)/api/services/client.orders';
 import { OrderActions } from './order-actions';
 import {
   DataTable,
@@ -21,7 +21,7 @@ import {
 } from '@/app/(operational-dashboard)/lib/format';
 import { fileUrl } from '@/app/(operational-dashboard)/lib/env';
 import { OrderLinkGenerator } from './order-link-generator';
-import type { OrderListRow } from '@/app/(operational-dashboard)/api/admin/orders/services/server';
+import type { OrderListRow } from '@/app/(operational-dashboard)/api/services/client.orders';
 
 export function OrderManager() {
   const store = useOrderStore();

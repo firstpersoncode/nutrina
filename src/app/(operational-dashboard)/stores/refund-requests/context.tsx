@@ -1,7 +1,7 @@
 "use client";
 
-import { createListStore } from "@/app/(operational-dashboard)/lib/list-store";
-import type { RefundRequestRow } from "@/app/(operational-dashboard)/api/admin/refund-requests/services/server";
+import { createListStore } from "@/app/(operational-dashboard)/stores/list-store";
+import type { RefundRequestRow } from "@/app/(operational-dashboard)/api/services/client.refund-requests";
 
 const store = createListStore<RefundRequestRow>("RefundRequest");
 

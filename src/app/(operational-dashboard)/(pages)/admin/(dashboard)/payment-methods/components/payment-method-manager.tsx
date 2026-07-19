@@ -8,12 +8,12 @@ import {
   useDeletePaymentMethod,
   type PaymentMethodRow,
   type PaymentMethodInput,
-} from "@/app/(operational-dashboard)/api/admin/payment-methods/services/client";
+} from "@/app/(operational-dashboard)/api/services/client.payment-methods";
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 
-export function PaymentMethodManager({ initial }: { initial: PaymentMethodRow[] }) {
+export function PaymentMethodManager({ initial }: { initial?: PaymentMethodRow[] }) {
   const { data } = usePaymentMethods(initial);
-  const methods = data ?? initial;
+  const methods = data ?? initial ?? [];
   const createMut = useCreatePaymentMethod();
   const deleteMut = useDeletePaymentMethod();
   const [showCreate, setShowCreate] = useState(false);

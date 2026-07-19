@@ -1,7 +1,6 @@
 import { listActiveProducts } from '@/app/(customer-facing)/api/repositories/products';
-import { cache } from 'react';
 
-export const HANDLER_GET = cache(async function HANDLER_GET(input: {
+export async function HANDLER_GET(input: {
   page: number;
   pageSize: number;
   labels?: string[];
@@ -17,4 +16,4 @@ export const HANDLER_GET = cache(async function HANDLER_GET(input: {
     promoCode: input.promoCode,
     q: input.q,
   });
-});
+}

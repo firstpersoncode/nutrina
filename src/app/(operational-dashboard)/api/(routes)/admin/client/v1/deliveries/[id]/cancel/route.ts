@@ -1,0 +1,21 @@
+import { NextRequest } from "next/server";
+import { requireAdmin } from "@/app/(operational-dashboard)/lib/auth";
+import { errorResponse, handle, ok } from "@/app/(operational-dashboard)/lib/http";
+import { cancelDelivery } from "@/app/(operational-dashboard)/api/repositories/deliveries";
+
+type Ctx = { params: Promise<{ id: string }> };
+
+// POST /api/admin/client/v1/deliveries/:id/cancel
+export async function POST(_req: NextRequest, { params }: Ctx) {
+  return handle(async () => {
+    const admin = await requireAdmin(2);
+    const { id } = await params;
+
+    const row = await cancelDelivery(id, admin.sub);
+
+    if (!row) {
+      return errorResponse("Delivery not found or already closed", 409);
+    }
+    return ok(row);
+  });
+}

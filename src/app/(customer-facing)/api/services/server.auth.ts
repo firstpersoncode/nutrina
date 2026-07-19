@@ -1,10 +1,11 @@
 import { serverGet } from '@/app/(customer-facing)/lib/api-server';
 import { HANDLER_GET as _authenticateWithToken } from '../(routes)/customer/server/v1/auth/token/handler';
 import { redirect } from 'next/navigation';
+import { cache } from 'react';
 
 const basePath = '/v1/auth';
 
-export async function authenticateWithToken(
+export const authenticateWithToken = cache(async function authenticateWithToken(
   token: string,
   next: string,
 ): Promise<string> {
@@ -19,4 +20,4 @@ export async function authenticateWithToken(
   // const redirectPath = await _authenticateWithToken({ token, next });
 
   return redirect(redirectPath);
-}
+})
