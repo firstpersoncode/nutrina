@@ -18,6 +18,10 @@ ARG DATABASE_URL
 # declared so Railway passes them into the build.
 ARG NEXT_PUBLIC_APP_URL
 ARG NEXT_PUBLIC_S3_PUBLIC_URL
+# Apply DB migrations before the build: `next build` runs generateStaticParams,
+# which queries the latest schema (e.g. pages.is_private). Without this, the
+# build crashes on a DB that's behind the migrations in /drizzle.
+RUN yarn db:migrate
 RUN yarn build
 
 # ---------- runner ----------
