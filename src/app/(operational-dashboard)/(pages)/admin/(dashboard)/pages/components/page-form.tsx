@@ -35,6 +35,7 @@ export function PageForm({
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [template, setTemplate] = useState(initial?.template ?? TEMPLATE_NAMES[0] ?? "");
   const [status, setStatus] = useState<PageInput["status"]>(initial?.status ?? "draft");
+  const [isPrivate, setIsPrivate] = useState(initial?.isPrivate ?? false);
   const [description, setDescription] = useState(initial?.description ?? "");
   const [metaTitle, setMetaTitle] = useState(initial?.metaTitle ?? "");
   const [metaDescription, setMetaDescription] = useState(initial?.metaDescription ?? "");
@@ -54,6 +55,7 @@ export function PageForm({
           slug: cleanSlug(slug || slugify(title)),
           template,
           status,
+          isPrivate,
           content,
           description,
           metaTitle,
@@ -90,6 +92,12 @@ export function PageForm({
             <option value="draft">draft</option>
             <option value="published">published</option>
             <option value="archived">archived</option>
+          </select>
+        </F>
+        <F label="Private">
+          <select className="input" value={String(isPrivate)} onChange={(e) => setIsPrivate(e.target.value === "true")}>
+            <option value="false">No</option>
+            <option value="true">Yes</option>
           </select>
         </F>
       </div>

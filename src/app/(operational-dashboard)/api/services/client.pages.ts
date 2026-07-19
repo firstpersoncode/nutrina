@@ -22,6 +22,7 @@ export type PageInput = {
   slug: string;
   template: string;
   status?: "draft" | "published" | "archived";
+  isPrivate?: boolean;
   content?: Record<string, unknown>;
   description?: string;
   metaTitle?: string;

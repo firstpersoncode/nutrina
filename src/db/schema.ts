@@ -323,6 +323,7 @@ export const pages = pgTable(
     metaDescription: text("meta_description"),
     metaTitle: text("meta_title"),
     metaTags: jsonb("meta_tags").$type<string[]>().notNull().default([]),
+    isPrivate: boolean("is_private").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

@@ -16,4 +16,5 @@ export const pageWriteSchema = z.object({
   metaTitle: z.string().optional(),
   metaDescription: z.string().optional(),
   metaTags: z.array(z.string()).default([]),
+  isPrivate: z.boolean().default(false),
 });

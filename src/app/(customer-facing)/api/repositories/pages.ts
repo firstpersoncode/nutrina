@@ -14,7 +14,12 @@ export const getAllPublicPages = cache(
     const rows = await db
       .select({ slug: pages.slug })
       .from(pages)
-      .where(and(eq(pages.status, 'published'), notInArray(pages.template, ['page-order', 'page-invoice', 'page-customer'])));
+      .where(
+        and(
+          eq(pages.status, 'published'),
+          eq(pages.isPrivate, false),
+        ),
+      );
 
     return rows;
   },
