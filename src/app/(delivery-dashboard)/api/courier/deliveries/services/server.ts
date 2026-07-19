@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, eq, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { addresses, customers, deliveries, orders } from "@/db/schema";
+import { customers, deliveries, orders } from "@/db/schema";
 
 export interface CourierDelivery {
   id: string;
@@ -19,20 +19,16 @@ export interface CourierDelivery {
   customerPhone: string;
 }
 
-// Delivery address is derived from the order customer's PRIMARY address.
-const primaryAddressJoin = and(
-  eq(addresses.ownerId, customers.id),
-  eq(addresses.isPrimary, true),
-);
-
+// One-line address built from the delivery's snapshot columns (stored at
+// creation time), NOT the live customer address.
 const SELECT = {
   id: deliveries.id,
   code: deliveries.code,
   orderId: deliveries.orderId,
   status: deliveries.status,
-  deliveryAddress: sql<string>`concat_ws(', ', ${addresses.address}, ${addresses.city}, ${addresses.province})`,
-  lat: addresses.lat,
-  lng: addresses.lng,
+  deliveryAddress: sql<string>`coalesce(concat_ws(', ', ${deliveries.deliveryAddress}, ${deliveries.deliveryCity}, ${deliveries.deliveryProvince}), '—')`,
+  lat: deliveries.deliveryLat,
+  lng: deliveries.deliveryLng,
   scheduledAt: deliveries.scheduledAt,
   preparedAt: deliveries.preparedAt,
   pickedAt: deliveries.pickedAt,
@@ -50,7 +46,6 @@ export async function getActiveDelivery(
     .from(deliveries)
     .innerJoin(orders, eq(deliveries.orderId, orders.id))
     .innerJoin(customers, eq(orders.customerId, customers.id))
-    .leftJoin(addresses, primaryAddressJoin)
     .where(
       and(
         eq(deliveries.pickedBy, courierId),
@@ -68,7 +63,6 @@ export async function getIncomingDeliveries(): Promise<CourierDelivery[]> {
     .from(deliveries)
     .innerJoin(orders, eq(deliveries.orderId, orders.id))
     .innerJoin(customers, eq(orders.customerId, customers.id))
-    .leftJoin(addresses, primaryAddressJoin)
     .where(
       and(
         eq(deliveries.status, "prepared"),

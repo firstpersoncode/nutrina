@@ -396,8 +396,15 @@ export const deliveries = pgTable(
       .notNull()
       .references(() => orders.id, { onDelete: "cascade" }),
     status: deliveryStatus("status").notNull().default("pending"),
-    // Delivery address is NOT stored here — it is derived from the order's
-    // customer primary address at read time (see delivery services).
+    // Snapshot of the delivery address captured at delivery creation time.
+    // Stored (not derived) so later customer address edits/deletes never
+    // retroactively change a delivery's recorded destination.
+    deliveryAddress: text("delivery_address"),
+    deliveryCity: text("delivery_city"),
+    deliveryProvince: text("delivery_province"),
+    deliveryLat: doublePrecision("delivery_lat"),
+    deliveryLng: doublePrecision("delivery_lng"),
+    deliveryContact: text("delivery_contact"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

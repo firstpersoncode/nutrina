@@ -195,8 +195,9 @@ function CreateDeliveryForm({
     >
       <input className="input" placeholder="Order code" value={orderCode} onChange={(e) => setOrderCode(e.target.value)} required />
       <p className="text-xs text-gray-500">
-        Address is taken from the customer&apos;s primary address, and the time of
-        day from the order&apos;s delivery time. Pick the delivery date only.
+        Address is snapshotted from the customer&apos;s primary address at
+        creation time, and the time of day comes from the order&apos;s delivery
+        time. Pick the delivery date only.
       </p>
       <input className="input" type="date" value={deliveryDate} onChange={(e) => setDeliveryDate(e.target.value)} required />
       {error && <p className="text-sm text-red-600">{error}</p>}

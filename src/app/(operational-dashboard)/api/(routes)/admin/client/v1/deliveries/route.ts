@@ -63,7 +63,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Delivery address is derived from the customer's primary address — require it.
+    // Snapshot the customer's current primary address onto the delivery so
+    // it's frozen at creation time. Require one to exist before scheduling.
     const primaryAddress = await getPrimaryAddressByOwner(order.customerId);
     if (!primaryAddress) {
       return errorResponse(
@@ -104,6 +105,14 @@ export async function POST(req: NextRequest) {
       orderId: order.id,
       scheduledAt,
       createdBy: admin.sub,
+      // Snapshot the customer's primary address so this delivery's recorded
+      // destination never changes when the customer later edits it.
+      deliveryAddress: primaryAddress.address,
+      deliveryCity: primaryAddress.city,
+      deliveryProvince: primaryAddress.province,
+      deliveryLat: primaryAddress.lat,
+      deliveryLng: primaryAddress.lng,
+      deliveryContact: primaryAddress.contact,
     });
 
     return created(row);

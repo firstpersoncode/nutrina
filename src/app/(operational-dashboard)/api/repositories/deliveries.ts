@@ -28,21 +28,17 @@ import {
   type DeliveryListInput,
 } from "./delivery-query";
 
-/** One-line address string from an address record. */
+/** One-line address string from an address record (fields nullable). */
 export function formatAddress(
-  a?: { address: string; city: string; province: string } | null,
+  a?: { address?: string | null; city?: string | null; province?: string | null } | null,
 ): string {
   if (!a) return "—";
   return [a.address, a.city, a.province].filter(Boolean).join(", ") || "—";
 }
 
-// Delivery address is derived from the order customer's PRIMARY address.
-const primaryAddressJoin = and(
-  eq(addresses.ownerId, customers.id),
-  eq(addresses.isPrimary, true),
-);
-// SQL fragment producing the one-line address (empty string if none).
-const addressExpr = sql<string>`concat_ws(', ', ${addresses.address}, ${addresses.city}, ${addresses.province})`;
+// One-line delivery address built from the snapshot columns (stored at
+// creation time), NOT from the live customer address.
+const addressExpr = sql<string>`coalesce(concat_ws(', ', ${deliveries.deliveryAddress}, ${deliveries.deliveryCity}, ${deliveries.deliveryProvince}), '—')`;
 
 export interface DeliveryListRow {
   id: string;
@@ -64,15 +60,17 @@ export async function listDeliveries(
 ): Promise<Paginated<DeliveryListRow>> {
   const plan = buildDeliveryListQuery(input);
 
-  // Search across delivery code + order code + customer name + address.
+  // Search across delivery code + order code + customer name + snapshot
+  // address fields.
   const term = input.q?.trim();
   const search = term
     ? or(
         ilike(deliveries.code, `%${term}%`),
         ilike(orders.code, `%${term}%`),
         ilike(customers.name, `%${term}%`),
-        ilike(addresses.address, `%${term}%`),
-        ilike(addresses.city, `%${term}%`),
+        ilike(deliveries.deliveryAddress, `%${term}%`),
+        ilike(deliveries.deliveryCity, `%${term}%`),
+        ilike(deliveries.deliveryProvince, `%${term}%`),
       )
     : undefined;
   const where = and(...([plan.where, search].filter(Boolean) as SQL[]));
@@ -95,7 +93,6 @@ export async function listDeliveries(
     .from(deliveries)
     .innerJoin(orders, eq(deliveries.orderId, orders.id))
     .innerJoin(customers, eq(orders.customerId, customers.id))
-    .leftJoin(addresses, primaryAddressJoin)
     .leftJoin(couriers, eq(deliveries.pickedBy, couriers.id))
     .where(where)
     .orderBy(plan.orderBy)
@@ -107,7 +104,6 @@ export async function listDeliveries(
     .from(deliveries)
     .innerJoin(orders, eq(deliveries.orderId, orders.id))
     .innerJoin(customers, eq(orders.customerId, customers.id))
-    .leftJoin(addresses, primaryAddressJoin)
     .where(where);
 
   return paginated(rows, total, input.page, input.pageSize);
@@ -117,14 +113,11 @@ export async function getDelivery(id: string) {
   const row = await db.query.deliveries.findFirst({
     where: eq(deliveries.code, id),
     with: {
-      order: { with: { customer: { with: { addresses: true } } } },
+      order: { with: { customer: true } },
       courier: true,
     },
   });
   if (!row) return null;
-
-  const addrs = row.order?.customer?.addresses ?? [];
-  const primary = addrs.find((a) => a.isPrimary) ?? addrs[0] ?? null;
 
   // If picked, include the courier's latest recorded location.
   let courierLocation: {
@@ -153,9 +146,14 @@ export async function getDelivery(id: string) {
     id: row.id,
     orderId: row.orderId,
     status: row.status,
-    deliveryAddress: formatAddress(primary),
-    lat: primary?.lat ?? null,
-    lng: primary?.lng ?? null,
+    // Address snapshot (captured at delivery creation time).
+    deliveryAddress: formatAddress({
+      address: row.deliveryAddress,
+      city: row.deliveryCity,
+      province: row.deliveryProvince,
+    }),
+    lat: row.deliveryLat ?? null,
+    lng: row.deliveryLng ?? null,
     scheduledAt: row.scheduledAt,
     preparedAt: row.preparedAt,
     pickedAt: row.pickedAt,
@@ -212,6 +210,13 @@ export async function createDelivery(input: {
   orderId: string;
   scheduledAt: Date;
   createdBy: string;
+  // Address snapshot captured at creation time (see schema comment).
+  deliveryAddress?: string | null;
+  deliveryCity?: string | null;
+  deliveryProvince?: string | null;
+  deliveryLat?: number | null;
+  deliveryLng?: number | null;
+  deliveryContact?: string | null;
 }) {
   const [row] = await db
     .insert(deliveries)
@@ -221,6 +226,12 @@ export async function createDelivery(input: {
       scheduledAt: input.scheduledAt,
       status: "pending",
       createdBy: input.createdBy,
+      deliveryAddress: input.deliveryAddress ?? null,
+      deliveryCity: input.deliveryCity ?? null,
+      deliveryProvince: input.deliveryProvince ?? null,
+      deliveryLat: input.deliveryLat ?? null,
+      deliveryLng: input.deliveryLng ?? null,
+      deliveryContact: input.deliveryContact ?? null,
     })
     .returning();
   return row;
