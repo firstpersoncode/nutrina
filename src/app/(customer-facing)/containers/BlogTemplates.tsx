@@ -1,0 +1,54 @@
+import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
+import { getBlogBySlug } from '@/app/(customer-facing)/api/services/server.blogs';
+import { BLOG_TEMPLATES } from '@/app/(customer-facing)/templates/blog';
+import { PublicBlog } from '../api/repositories/types';
+import { memo } from 'react';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const blog = await getBlogBySlug(slug);
+  if (!blog) return { title: 'Blog Post' };
+  return {
+    title: blog.metaTitle || blog.title,
+    description: blog.metaDescription || blog.description || undefined,
+  };
+}
+
+const Template = memo(function BlogTemplate({
+  template,
+  blog,
+  content,
+}: {
+  template: string;
+  blog: PublicBlog;
+  content: Record<string, unknown>;
+}) {
+  const Comp = BLOG_TEMPLATES[template];
+  if (!Comp) return notFound();
+  return <Comp blog={blog} content={content} />;
+});
+
+export default async function BlogDetails({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const blog = await getBlogBySlug(slug);
+  if (!blog) notFound();
+
+  return (
+    <Template
+      template={blog.template}
+      blog={blog}
+      content={blog.content as Record<string, unknown>}
+    />
+  );
+}
+
+BlogDetails.displayName = 'BlogDetails';

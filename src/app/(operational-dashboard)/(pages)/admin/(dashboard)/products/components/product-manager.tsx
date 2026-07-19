@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useProductStore } from "@/app/(operational-dashboard)/stores/products/context";
 import {
   useProducts,
@@ -16,6 +16,7 @@ import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { SearchBar } from "@/app/(operational-dashboard)/components/search-bar";
 import { ProductForm } from "./product-form";
 import type { ProductRow } from "@/app/(operational-dashboard)/api/admin/products/services/server";
+import { useSearchParams } from "next/navigation";
 
 const idr = (n: number) => `Rp${n.toLocaleString("id-ID")}`;
 
@@ -66,6 +67,14 @@ export function ProductManager({ canDelete }: { canDelete: boolean }) {
       store.params.sort === key && store.params.order === "asc" ? "desc" : "asc";
     store.setSort(key, next);
   }
+
+  const search = useSearchParams();
+
+  useEffect(() => {
+    if (search.get("code")) {
+      store.setSearch(search.get("code") as string);
+    }
+  }, [search]);
 
   return (
     <div className="space-y-4">

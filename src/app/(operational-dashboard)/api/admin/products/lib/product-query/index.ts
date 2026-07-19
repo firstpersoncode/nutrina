@@ -40,7 +40,7 @@ export function buildProductListQuery(input: ProductListInput): {
 } {
   const sortColumn = pickSort(SORT_COLUMNS, input.sort, "createdAt");
   const conditions = [
-    ilikeAny([products.title, products.description], input.q),
+    ilikeAny([products.title, products.description, products.code], input.q),
     labelFilter(input.filters?.label),
     statusFilter(input.filters?.status),
   ].filter(Boolean) as SQL[];

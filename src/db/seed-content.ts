@@ -297,6 +297,34 @@ async function main() {
         featured: { __entity: "blogs", codes: blogRow?.code ? [blogRow.code] : [] },
       },
     },
+    {
+      slug: "order",
+      title: "Order",
+      template: "page-order",
+      content: {
+        title: "Place Your Order",
+        tagline: "Choose your plan duration and preferred delivery time. Promos are applied automatically when eligible.",
+        ctaLabel: "Place Order",
+      },
+    },
+    {
+      slug: "invoice",
+      title: "Invoice",
+      template: "page-invoice",
+      content: {
+        featuredTitle: "Your Invoice",
+      },
+    },
+    {
+      slug: "customer",
+      title: "Customer",
+      template: "page-customer",
+      content: {
+        tagLineExistingUser: "Tell us who you are and where to deliver. We use your WhatsApp number for order updates and verification. Your info is saved to this device so you can check out faster.",
+        tagLineNewUser: "Please enter your details below to complete your profile.",
+        ctaLabel: "Save Info",
+      },
+    },
   ];
   for (const p of seedPages) {
     await db

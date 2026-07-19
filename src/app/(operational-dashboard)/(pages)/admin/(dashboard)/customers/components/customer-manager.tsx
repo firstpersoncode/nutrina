@@ -127,7 +127,7 @@ export function CustomerManager({ canDelete }: { canDelete: boolean }) {
             <button onClick={() => setViewingId(c.id)} className="text-sm text-gray-600 hover:underline">View</button>
             {c.leadToken && (
               <button
-                onClick={() => setLeadUrl(`${publicEnv.appUrl}/l/${c.leadToken}`)}
+                onClick={() => setLeadUrl(`${publicEnv.appUrl}/customer?token=${c.leadToken}`)}
                 className="text-sm text-gray-600 hover:underline"
               >
                 Info link
