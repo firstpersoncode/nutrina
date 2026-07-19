@@ -1,4 +1,4 @@
-import { ok, handle } from "@/app/(customer-facing)/lib/http";
+import { cachedOk, handle } from "@/app/(customer-facing)/lib/http";
 import { HANDLER_GET } from "./handler";
 
 export async function GET(
@@ -8,6 +8,6 @@ export async function GET(
   return handle(async () => {
     const { code } = await params;
     const promo = await HANDLER_GET(code);
-    return ok({ promo });
+    return cachedOk({ promo }, { sMaxage: 300, swr: 600, maxAge: 60 });
   });
 }

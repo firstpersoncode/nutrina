@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getProductByCode } from '@/app/(customer-facing)/api/services/server.products';
+import { getProductByCode, listActiveProducts } from '@/app/(customer-facing)/api/services/server.products';
 import { PRODUCT_TEMPLATES } from '@/app/(customer-facing)/templates/products';
 import { memo } from 'react';
 import { ProductWithPromo } from '../api/repositories/types';
@@ -17,6 +17,15 @@ export async function generateMetadata({
     title: product.metaTitle || product.title,
     description: product.metaDescription || product.description || undefined,
   };
+}
+
+export async function generateStaticParams() {
+  const products = await listActiveProducts({ page: 1, pageSize: 1000 });
+  return (products?.data ?? [])
+    .filter((product) => product.code)
+    .map((product) => ({
+      id: product.code!,
+    }));
 }
 
 const Template = memo(function ProductTemplate({

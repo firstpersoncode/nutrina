@@ -1,4 +1,4 @@
-import { handle, ok } from "@/app/(customer-facing)/lib/http";
+import { handle, noStoreOk } from "@/app/(customer-facing)/lib/http";
 import { HANDLER_GET } from "./handler";
 
 export async function GET(
@@ -8,6 +8,6 @@ export async function GET(
   return handle(async () => {
     const { token } = await params;
     const customer = await HANDLER_GET(token);
-    return ok({ customer });
+    return noStoreOk({ customer });
   });
 }

@@ -1,66 +1,46 @@
-// import { serverGet } from '@/app/(customer-facing)/lib/api-server';
 import type { Paginated } from '@/app/(customer-facing)/lib/http';
-import type {
-  ProductWithPromo,
-  PublicProduct,
-} from '@/app/(customer-facing)/api/repositories/types';
 import { HANDLER_GET as _listActiveProducts } from '../(routes)/customer/server/v1/products/handler';
 import { HANDLER_GET as _getProductByCode } from '../(routes)/customer/server/v1/products/[code]/handler';
 import { HANDLER_GET as _getActiveProductLabels } from '../(routes)/customer/server/v1/products/labels/handler';
 import { HANDLER_GET as _getRelatedProducts } from '../(routes)/customer/server/v1/products/related/handler';
 import { cache } from 'react';
+import { withNextCache } from '@/app/(customer-facing)/lib/next-cache';
+import { cacheTags, nextCacheKeyParts } from '@/app/(customer-facing)/lib/cacheKeys';
 
-// const basePath = "/v1/products"
+// Layer 2 — Next.js Data Cache (tagged). React `cache()` dedupes within a
+// request; `withNextCache` persists across requests and is purged via
+// `revalidateTag('products')`. The repository read underneath is itself
+// Redis-cached (Layer 1), so a Data-Cache miss still avoids the database.
 
-export const getProductByCode = cache(async function getProductByCode(
-  code: string,
-): Promise<ProductWithPromo | null> {
-  // const { product } = await serverGet<{ product: ProductWithPromo | null }>(
-  //   `${basePath}/${encodeURIComponent(code)}`,
-  // );
-  // return product;
-
-  return _getProductByCode(code);
-});
+export const getProductByCode = cache(
+  withNextCache(
+    _getProductByCode,
+    nextCacheKeyParts.product.byCode,
+    { tags: [cacheTags.products] },
+  ),
+);
 
 export const listActiveProducts = cache(
-  async function listActiveProducts(input: {
-    page: number;
-    pageSize: number;
-    labels?: string[];
-    promoCode?: string;
-    q?: string;
-  }): Promise<Paginated<ProductWithPromo>> {
-    // const qs = new URLSearchParams();
-    // qs.set('page', String(input.page));
-    // qs.set('pageSize', String(input.pageSize));
-    // if (input.labels?.length) qs.set('labels', input.labels.join(','));
-    // if (input.promoCode) qs.set('promo', input.promoCode);
-    // if (input.q) qs.set('q', input.q);
-    // return serverGet<Paginated<ProductWithPromo>>(`${basePath}?${qs}`);
-
-    return _listActiveProducts(input);
-  },
+  withNextCache(
+    _listActiveProducts,
+    nextCacheKeyParts.product.list,
+    { tags: [cacheTags.products] },
+  ),
 );
 
 export const getActiveProductLabels = cache(
-  async function getActiveProductLabels(): Promise<string[]> {
-    // const { labels } = await serverGet<{ labels: string[] }>(
-    //   `${basePath}/labels`,
-    // );
-    // return labels;
-
-    return _getActiveProductLabels();
-  },
+  withNextCache(
+    _getActiveProductLabels,
+    nextCacheKeyParts.product.labels,
+    { tags: [cacheTags.products] },
+  ),
 );
 
-export const getRelatedProducts = cache(async function getRelatedProducts(
-  ids: string[],
-): Promise<PublicProduct[]> {
-  // const { products } = await serverGet<{ products: PublicProduct[] }>(
-  //   `${basePath}/related?ids=${ids.map(encodeURIComponent).join(',')}`,
-  // );
-  // return products;
+export const getRelatedProducts = cache(
+  withNextCache(
+    _getRelatedProducts,
+    nextCacheKeyParts.product.related,
+    { tags: [cacheTags.products] },
+  ),
+);
 
-  return _getRelatedProducts(ids);
-});

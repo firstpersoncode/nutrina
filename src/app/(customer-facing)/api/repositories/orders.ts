@@ -1,4 +1,6 @@
 import "server-only";
+import { cache } from "@/app/(customer-facing)/lib/cache";
+import { cacheKeys, cacheTags, cacheTtl } from "@/app/(customer-facing)/lib/cacheKeys";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { orderItems, orders, payments, products, promos } from "@/db/schema";
@@ -70,20 +72,30 @@ export async function createOrderWithInvoice(input: {
   });
 }
 
-export async function getOrderByInvoiceCode(invoiceCode: string) {
-  const [pay] = await db
-    .select({ orderId: payments.orderId })
-    .from(payments)
-    .where(eq(payments.code, invoiceCode))
-    .limit(1);
-  if (!pay) return null;
-  return db.query.orders.findFirst({
-    where: eq(orders.id, pay.orderId),
-    with: ORDER_WITH,
-  });
-}
+// Layer 1 — Redis cache (user-scoped key). Ownership is still enforced in the
+// handler after the read, so caching by invoice code never bypasses authz.
+// Tagged `orders` so payment/refund mutations can purge the aggregate.
+export const getOrderByInvoiceCode = cache(
+  cacheKeys.order.byInvoiceCode,
+  cacheTtl.order,
+  async (invoiceCode: string) => {
+    const [pay] = await db
+      .select({ orderId: payments.orderId })
+      .from(payments)
+      .where(eq(payments.code, invoiceCode))
+      .limit(1);
+    if (!pay) return null;
+    return db.query.orders.findFirst({
+      where: eq(orders.id, pay.orderId),
+      with: ORDER_WITH,
+    });
+  },
+  (args) => [cacheTags.orders, cacheTags.order(args[0])],
+);
 
-export type OrderAggregate = NonNullable<Awaited<ReturnType<typeof getOrderByInvoiceCode>>>;
+export type OrderAggregate = NonNullable<
+  Awaited<ReturnType<typeof getOrderByInvoiceCode>>
+>;
 
 export async function findOwnedOrder(customerId: string, orderId: string) {
   const [row] = await db

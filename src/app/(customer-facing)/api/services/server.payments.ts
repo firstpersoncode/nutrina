@@ -1,17 +1,11 @@
-// import { serverGet } from '@/app/(customer-facing)/lib/api-server';
-import type { PaymentMethodRow } from '@/app/(customer-facing)/api/repositories/payment-methods';
 import { HANDLER_GET as _listActivePaymentMethods } from '../(routes)/customer/server/v1/payment-methods/handler';
 import { cache } from 'react';
+import { withNextCache } from '@/app/(customer-facing)/lib/next-cache';
+import { cacheTags, nextCacheKeyParts } from '@/app/(customer-facing)/lib/cacheKeys';
 
-// const basePath = "/v1/payment-methods"
-
+// Layer 2 — Next.js Data Cache, tagged `payment-methods`.
 export const listActivePaymentMethods = cache(
-  async function listActivePaymentMethods(): Promise<PaymentMethodRow[]> {
-    // const { methods } = await serverGet<{ methods: PaymentMethodRow[] }>(
-    //   basePath,
-    // );
-    // return methods;
-
-    return _listActivePaymentMethods();
-  },
+  withNextCache(_listActivePaymentMethods, nextCacheKeyParts.paymentMethod, {
+    tags: [cacheTags.paymentMethods],
+  }),
 );

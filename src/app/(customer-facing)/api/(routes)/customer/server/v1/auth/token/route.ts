@@ -1,5 +1,5 @@
 import { HANDLER_GET } from './handler';
-import { handle, ok } from '@/app/(customer-facing)/lib/http';
+import { handle, noStoreOk } from '@/app/(customer-facing)/lib/http';
 
 export async function GET(req: Request) {
   return handle(async () => {
@@ -12,6 +12,6 @@ export async function GET(req: Request) {
       next: next!,
     });
 
-    return ok({ redirectPath });
+    return noStoreOk({ redirectPath });
   });
 }

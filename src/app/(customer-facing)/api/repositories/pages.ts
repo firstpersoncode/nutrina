@@ -1,13 +1,15 @@
 import 'server-only';
-import { withCache } from '@/app/(customer-facing)/lib/cache';
-import { and, eq, notInArray } from 'drizzle-orm';
+import { cache } from '@/app/(customer-facing)/lib/cache';
+import { cacheKeys, cacheTags, cacheTtl } from '@/app/(customer-facing)/lib/cacheKeys';
+import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { pages } from '@/db/schema';
 import type { PublicPage } from './types';
 import { resolveEntityRefs } from './entity-refs';
 
-export const getAllPublicPages = withCache(
-  'catalog:pages',
+export const getAllPublicPages = cache(
+  cacheKeys.page.all,
+  cacheTtl.page,
   async (): Promise<Partial<PublicPage>[]> => {
     const rows = await db
       .select({ slug: pages.slug })
@@ -16,10 +18,12 @@ export const getAllPublicPages = withCache(
 
     return rows;
   },
+  [cacheTags.pages],
 );
 
-export const getPublicPageBySlug = withCache(
-  'catalog:page-by-slug',
+export const getPublicPageBySlug = cache(
+  cacheKeys.page.bySlug,
+  cacheTtl.page,
   async (slug: string): Promise<PublicPage | null> => {
     const [row] = await db
       .select()
@@ -32,4 +36,5 @@ export const getPublicPageBySlug = withCache(
     )) as PublicPage['content'];
     return { ...row, content };
   },
+  (args) => [cacheTags.pages, cacheTags.page(args[0])],
 );

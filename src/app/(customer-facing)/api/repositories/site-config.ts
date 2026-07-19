@@ -1,13 +1,15 @@
 import "server-only";
-import { withCache } from "@/app/(customer-facing)/lib/cache";
+import { cache } from "@/app/(customer-facing)/lib/cache";
+import { cacheKeys, cacheTags, cacheTtl } from "@/app/(customer-facing)/lib/cacheKeys";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { siteConfig } from "@/db/schema";
 
 export type SiteConfigRow = typeof siteConfig.$inferSelect;
 
-export const getSiteConfig = withCache(
-  "customer:site-config",
+export const getSiteConfig = cache(
+  cacheKeys.siteConfig.get,
+  cacheTtl.siteConfig,
   async (): Promise<SiteConfigRow> => {
     const [row] = await db.select().from(siteConfig).where(eq(siteConfig.id, 1)).limit(1);
     if (row) return row;
@@ -21,4 +23,5 @@ export const getSiteConfig = withCache(
       updatedAt: new Date(),
     } as SiteConfigRow;
   },
+  [cacheTags.siteConfig],
 );

@@ -1,13 +1,15 @@
 import "server-only";
-import { withCache } from "@/app/(customer-facing)/lib/cache";
+import { cache } from "@/app/(customer-facing)/lib/cache";
+import { cacheKeys, cacheTags, cacheTtl } from "@/app/(customer-facing)/lib/cacheKeys";
 import { paginated, type Paginated } from "@/app/(customer-facing)/lib/http";
 import { and, desc, eq, inArray, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { products, promos } from "@/db/schema";
 import type { ProductWithPromo, PublicProduct } from "./types";
 
-export const getPublicProduct = withCache(
-  "catalog:product-by-code",
+export const getPublicProduct = cache(
+  cacheKeys.product.byCode,
+  cacheTtl.product,
   async (code: string): Promise<ProductWithPromo | null> => {
     const row = await db.query.products.findFirst({
       where: and(eq(products.code, code), eq(products.status, "active")),
@@ -15,10 +17,12 @@ export const getPublicProduct = withCache(
     });
     return row ?? null;
   },
+  (args) => [cacheTags.products, cacheTags.product(args[0])],
 );
 
-export const listActiveProducts = withCache(
-  "catalog:list-products",
+export const listActiveProducts = cache(
+  cacheKeys.product.list,
+  cacheTtl.product,
   async (input: {
     page: number;
     pageSize: number;
@@ -63,10 +67,12 @@ export const listActiveProducts = withCache(
       .where(where);
     return paginated(rows, total, input.page, input.pageSize);
   },
+  [cacheTags.products],
 );
 
-export const getActiveProductLabels = withCache(
-  "catalog:product-labels",
+export const getActiveProductLabels = cache(
+  cacheKeys.product.labels,
+  cacheTtl.product,
   async (): Promise<string[]> => {
     const rows = await db
       .select({ labels: products.labels })
@@ -76,10 +82,12 @@ export const getActiveProductLabels = withCache(
     for (const r of rows) for (const l of r.labels) set.add(l);
     return Array.from(set).sort();
   },
+  [cacheTags.products],
 );
 
-export const relatedProducts = withCache(
-  "catalog:related-products",
+export const relatedProducts = cache(
+  cacheKeys.product.related,
+  cacheTtl.product,
   async (ids: string[]): Promise<PublicProduct[]> => {
     if (!ids.length) return [];
     return db
@@ -87,6 +95,7 @@ export const relatedProducts = withCache(
       .from(products)
       .where(and(eq(products.status, "active"), inArray(products.id, ids)));
   },
+  [cacheTags.products],
 );
 
 export async function findActiveProductsByIds(ids: string[]) {

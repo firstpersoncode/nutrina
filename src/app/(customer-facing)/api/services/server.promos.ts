@@ -1,57 +1,42 @@
-// import { serverGet } from '@/app/(customer-facing)/lib/api-server';
 import type { Paginated } from '@/app/(customer-facing)/lib/http';
-import type { PublicPromo } from '@/app/(customer-facing)/api/repositories/types';
 import { HANDLER_GET as _listActivePromos } from '../(routes)/customer/server/v1/promos/handler';
 import { HANDLER_GET as _getPromoByCode } from '../(routes)/customer/server/v1/promos/[code]/handler';
 import { HANDLER_GET as _getActivePromoLabels } from '../(routes)/customer/server/v1/promos/labels/handler';
 import { HANDLER_GET as _getProductsForPromo } from '../(routes)/customer/server/v1/promos/products-for-promo/handler';
 import { cache } from 'react';
+import { withNextCache } from '@/app/(customer-facing)/lib/next-cache';
+import { cacheTags, nextCacheKeyParts } from '@/app/(customer-facing)/lib/cacheKeys';
 
-// const basePath = "/v1/promos"
-
-export const getPromoByCode = cache(async function getPromoByCode(
-  code: string,
-): Promise<PublicPromo | null> {
-  // const { promo } = await serverGet<{ promo: PublicPromo | null }>(
-  //   `${basePath}/${encodeURIComponent(code)}`,
-  // );
-  // return promo;
-
-  return _getPromoByCode(code);
-});
-
-export const listActivePromos = cache(async function listActivePromos(input: {
-  page: number;
-  pageSize: number;
-  label?: string;
-}): Promise<Paginated<PublicPromo>> {
-  // const qs = new URLSearchParams();
-  // qs.set('page', String(input.page));
-  // qs.set('pageSize', String(input.pageSize));
-  // if (input.label) qs.set('label', input.label);
-  // return serverGet<Paginated<PublicPromo>>(`${basePath}?${qs}`);
-
-  return _listActivePromos(input);
-});
-
-export const getActivePromoLabels = cache(
-  async function getActivePromoLabels(): Promise<string[]> {
-    // const { labels } = await serverGet<{ labels: string[] }>(
-    //   `${basePath}/labels`,
-    // );
-    // return labels;
-
-    return _getActivePromoLabels();
-  },
+// Layer 2 — Next.js Data Cache, tagged `promos` (and `products` for the
+// products-for-promo view, since it reads the products table).
+export const getPromoByCode = cache(
+  withNextCache(
+    _getPromoByCode,
+    nextCacheKeyParts.promo.byCode,
+    { tags: [cacheTags.promos] },
+  ),
 );
 
-export const getProductsForPromo = cache(async function getProductsForPromo(
-  promoId: string,
-): Promise<{ id: string; code: string | null; title: string }[]> {
-  // const { products } = await serverGet<{
-  //   products: { id: string; code: string | null; title: string }[];
-  // }>(`${basePath}/products-for-promo?promoId=${encodeURIComponent(promoId)}`);
-  // return products;
+export const listActivePromos = cache(
+  withNextCache(
+    _listActivePromos,
+    nextCacheKeyParts.promo.list,
+    { tags: [cacheTags.promos] },
+  ),
+);
 
-  return _getProductsForPromo(promoId);
-});
+export const getActivePromoLabels = cache(
+  withNextCache(
+    _getActivePromoLabels,
+    nextCacheKeyParts.promo.labels,
+    { tags: [cacheTags.promos] },
+  ),
+);
+
+export const getProductsForPromo = cache(
+  withNextCache(
+    _getProductsForPromo,
+    nextCacheKeyParts.promo.productsForPromo,
+    { tags: [cacheTags.promos, cacheTags.products] },
+  ),
+);

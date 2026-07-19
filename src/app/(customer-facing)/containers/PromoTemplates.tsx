@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getPromoByCode } from '@/app/(customer-facing)/api/services/server.promos';
+import { getPromoByCode, listActivePromos } from '@/app/(customer-facing)/api/services/server.promos';
 import { PROMO_TEMPLATES } from '@/app/(customer-facing)/templates/promo';
 import { memo } from 'react';
 import { PublicPromo } from '../api/repositories/types';
@@ -17,6 +17,15 @@ export async function generateMetadata({
     title: promo.metaTitle || promo.title,
     description: promo.metaDescription || promo.description || undefined,
   };
+}
+
+export async function generateStaticParams() {
+  const promos = await listActivePromos({ page: 1, pageSize: 1000 });
+  return (promos?.data ?? [])
+    .filter((promo) => promo.code)
+    .map((promo) => ({
+      id: promo.code!,
+    }));
 }
 
 const Template = memo(function PromoTemplate({

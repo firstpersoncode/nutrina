@@ -6,6 +6,8 @@ import {
   listAddressesForOwner,
   createAddress,
 } from "@/app/(customer-facing)/api/repositories/customers";
+import { revalidate } from "@/app/(customer-facing)/lib/cache-invalidation";
+import { cacheTags } from "@/app/(customer-facing)/lib/cacheKeys";
 
 const createSchema = z.object({
   province: z.string().min(1),
@@ -37,6 +39,7 @@ export async function POST(req: NextRequest) {
       isPrimary: existing.length === 0, // first address is primary
     });
 
+    await revalidate({ tags: [cacheTags.customer(customerId)] });
     return created(row);
   });
 }

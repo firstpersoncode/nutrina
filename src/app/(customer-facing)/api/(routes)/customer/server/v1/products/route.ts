@@ -1,4 +1,4 @@
-import { ok, handle } from "@/app/(customer-facing)/lib/http";
+import { cachedOk, handle } from "@/app/(customer-facing)/lib/http";
 import { HANDLER_GET } from "./handler";
 
 export async function GET(req: Request) {
@@ -11,6 +11,6 @@ export async function GET(req: Request) {
       promoCode: sp.get("promo") ?? undefined,
       q: sp.get("q") ?? undefined,
     });
-    return ok(result);
+    return cachedOk(result, { sMaxage: 300, swr: 600, maxAge: 60 });
   });
 }

@@ -1,5 +1,7 @@
 import { apiClient } from '@/app/(customer-facing)/lib/api-client';
-import { QueryObserverOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { QueryObserverOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useApiQuery } from '@/app/(customer-facing)/lib/query';
+import { queryCustomerKeys, queryKeys } from '@/app/(customer-facing)/lib/query-keys';
 
 const basePath = "/v1/customers"
 
@@ -21,19 +23,16 @@ export interface Customer {
   addresses: Address[];
 }
 
-export const queryCustomerKeys = ['customer', 'me'];
+export { queryCustomerKeys };
 
 export const useQueryCustomer = (
   params?: Omit<QueryObserverOptions<{ customer: Customer | null }>, 'queryKey' | 'queryFn'>,
 ) => {
-  return useQuery({
-    ...params,
-    queryKey: queryCustomerKeys,
-    queryFn: async (): Promise<{ customer: Customer | null }> => {
-      const { data } = await apiClient.get(basePath);
-      return data;
-    },
-  });
+  return useApiQuery<{ customer: Customer | null }>(
+    queryKeys.customer.me(),
+    basePath,
+    { staleTime: 60 * 1000, ...params },
+  );
 };
 
 interface CustomerParams {
@@ -49,7 +48,7 @@ export const useMutateCustomer = () => {
       await apiClient.post(basePath, data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryCustomerKeys });
+      queryClient.invalidateQueries({ queryKey: queryKeys.customer.me() });
     },
   });
 };
@@ -84,7 +83,7 @@ export const useMutateCreateAddress = () => {
       return row;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryCustomerKeys });
+      queryClient.invalidateQueries({ queryKey: queryKeys.customer.me() });
     },
   });
 };
@@ -97,7 +96,7 @@ export const useMutateUpdateAddress = () => {
       return row;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryCustomerKeys });
+      queryClient.invalidateQueries({ queryKey: queryKeys.customer.me() });
     },
   });
 };
@@ -109,7 +108,7 @@ export const useMutateSetPrimaryAddress = () => {
       await apiClient.post(`${basePath}/address/${id}/primary`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryCustomerKeys });
+      queryClient.invalidateQueries({ queryKey: queryKeys.customer.me() });
     },
   });
 };
@@ -121,7 +120,7 @@ export const useMutateDeleteAddress = () => {
       await apiClient.delete(`${basePath}/address/${id}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryCustomerKeys });
+      queryClient.invalidateQueries({ queryKey: queryKeys.customer.me() });
     },
   });
 };

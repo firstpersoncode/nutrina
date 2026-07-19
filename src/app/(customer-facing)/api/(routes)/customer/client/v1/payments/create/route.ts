@@ -9,6 +9,8 @@ import {
 import { createSnapTransaction } from "./lib/snap-transaction";
 import { findOwnedOrder } from "@/app/(customer-facing)/api/repositories/orders";
 import { findCustomerById } from "@/app/(customer-facing)/api/repositories/customers";
+import { revalidate } from "@/app/(customer-facing)/lib/cache-invalidation";
+import { cacheTags } from "@/app/(customer-facing)/lib/cacheKeys";
 
 const schema = z.object({ orderId: z.string().uuid() });
 
@@ -42,6 +44,8 @@ export async function POST(req: NextRequest) {
 
     await setPaymentGatewayRef(payment.id, gatewayOrderId);
 
+    // Invalidate the cached order/invoice aggregate (gatewayRef changed).
+    await revalidate({ tags: [cacheTags.orders] });
     return ok({ redirectUrl: snap.redirectUrl, token: snap.token });
   });
 }

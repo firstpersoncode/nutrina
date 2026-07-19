@@ -1,4 +1,6 @@
 import { updatePaymentFromWebhook } from '@/app/(customer-facing)/api/repositories/payments';
+import { revalidate } from '@/app/(customer-facing)/lib/cache-invalidation';
+import { cacheTags } from '@/app/(customer-facing)/lib/cacheKeys';
 import {
   verifyNotificationSignature,
   mapPaymentStatus,
@@ -30,5 +32,9 @@ export async function HANDLER_POST(
   if (status === 'paid') data.paidAt = new Date();
 
   await updatePaymentFromWebhook(body.order_id, data);
+
+  // Gateway payment-status change: purge cached order/invoice aggregates so
+  // the invoice page reflects the new payment status.
+  await revalidate({ tags: [cacheTags.orders] });
   return true;
 }

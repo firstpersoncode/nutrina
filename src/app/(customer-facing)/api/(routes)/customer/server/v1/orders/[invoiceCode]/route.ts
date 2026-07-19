@@ -1,4 +1,4 @@
-import { ok, errorResponse, handle } from "@/app/(customer-facing)/lib/http";
+import { noStoreOk, errorResponse, handle } from "@/app/(customer-facing)/lib/http";
 import { HANDLER_GET } from "./handler";
 
 export async function GET(
@@ -10,7 +10,7 @@ export async function GET(
     try {
       const order = await HANDLER_GET(invoiceCode);
       if (!order) return errorResponse("Order not found", 404);
-      return ok({ order });
+      return noStoreOk({ order });
     } catch {
       return errorResponse("Not authenticated", 401);
     }

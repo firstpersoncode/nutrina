@@ -7,6 +7,8 @@ import {
   updateAddress,
   deleteAddress,
 } from "@/app/(customer-facing)/api/repositories/customers";
+import { revalidate } from "@/app/(customer-facing)/lib/cache-invalidation";
+import { cacheTags } from "@/app/(customer-facing)/lib/cacheKeys";
 
 const updateSchema = z.object({
   province: z.string().min(1).optional(),
@@ -31,6 +33,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
 
     const body = updateSchema.parse(await req.json());
     const row = await updateAddress(id, body);
+    await revalidate({ tags: [cacheTags.customer(customerId)] });
     return ok(row);
   });
 }
@@ -46,6 +49,7 @@ export async function DELETE(_req: NextRequest, { params }: Ctx) {
     }
 
     await deleteAddress(id);
+    await revalidate({ tags: [cacheTags.customer(customerId)] });
     return noContent();
   });
 }

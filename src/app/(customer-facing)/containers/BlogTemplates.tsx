@@ -1,6 +1,9 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getBlogBySlug } from '@/app/(customer-facing)/api/services/server.blogs';
+import {
+  listPublishedBlogs,
+  getBlogBySlug,
+} from '@/app/(customer-facing)/api/services/server.blogs';
 import { BLOG_TEMPLATES } from '@/app/(customer-facing)/templates/blog';
 import { PublicBlog } from '../api/repositories/types';
 import { memo } from 'react';
@@ -17,6 +20,15 @@ export async function generateMetadata({
     title: blog.metaTitle || blog.title,
     description: blog.metaDescription || blog.description || undefined,
   };
+}
+
+export async function generateStaticParams() {
+  const blogs = await listPublishedBlogs({ page: 1, pageSize: 1000 });
+  return (blogs?.data ?? [])
+    .filter((blog) => blog.slug)
+    .map((blog) => ({
+      slug: blog.slug!.split('/'),
+    }));
 }
 
 const Template = memo(function BlogTemplate({

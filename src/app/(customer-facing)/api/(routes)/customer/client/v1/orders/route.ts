@@ -10,6 +10,8 @@ import { computeOrderTotal, durationToDays } from "./lib/order-pricing";
 import { orderCode, invoiceCode } from "./lib/code";
 import { findActiveProductsByIds } from "@/app/(customer-facing)/api/repositories/products";
 import { findActivePromoByIds } from "@/app/(customer-facing)/api/repositories/promos";
+import { revalidate } from "@/app/(customer-facing)/lib/cache-invalidation";
+import { cacheTags } from "@/app/(customer-facing)/lib/cacheKeys";
 
 const schema = z.object({
   productIds: z.array(z.string().uuid()).min(1),
@@ -71,6 +73,14 @@ export async function POST(req: NextRequest) {
       invoiceExpiredAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
     });
 
+    // New order/invoice: purge the cached (non-existent) order lookup and the
+    // customer's cached record so the invoice appears immediately.
+    await revalidate({
+      tags: [
+        cacheTags.order(order.invoiceCode),
+        cacheTags.customer(customerId),
+      ],
+    });
     return created({ invoiceCode: order.invoiceCode });
   });
 }

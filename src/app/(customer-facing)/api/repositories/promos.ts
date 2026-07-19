@@ -1,21 +1,25 @@
 import "server-only";
-import { withCache } from "@/app/(customer-facing)/lib/cache";
+import { cache } from "@/app/(customer-facing)/lib/cache";
+import { cacheKeys, cacheTags, cacheTtl } from "@/app/(customer-facing)/lib/cacheKeys";
 import { paginated, type Paginated } from "@/app/(customer-facing)/lib/http";
 import { and, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { products, promos } from "@/db/schema";
 import type { PublicPromo } from "./types";
 
-export const getPublicPromo = withCache(
-  "catalog:promo-by-code",
+export const getPublicPromo = cache(
+  cacheKeys.promo.byCode,
+  cacheTtl.promo,
   async (code: string): Promise<PublicPromo | null> => {
     const [row] = await db.select().from(promos).where(eq(promos.code, code)).limit(1);
     return row ?? null;
   },
+  (args) => [cacheTags.promos, cacheTags.promo(args[0])],
 );
 
-export const listActivePromos = withCache(
-  "catalog:list-promos",
+export const listActivePromos = cache(
+  cacheKeys.promo.list,
+  cacheTtl.promo,
   async (input: {
     page: number;
     pageSize: number;
@@ -37,10 +41,12 @@ export const listActivePromos = withCache(
       .where(where);
     return paginated(rows, total, input.page, input.pageSize);
   },
+  [cacheTags.promos],
 );
 
-export const getActivePromoLabels = withCache(
-  "catalog:promo-labels",
+export const getActivePromoLabels = cache(
+  cacheKeys.promo.labels,
+  cacheTtl.promo,
   async (): Promise<string[]> => {
     const rows = await db
       .select({ labels: promos.labels })
@@ -50,16 +56,19 @@ export const getActivePromoLabels = withCache(
     for (const r of rows) for (const l of r.labels) set.add(l);
     return Array.from(set).sort();
   },
+  [cacheTags.promos],
 );
 
-export const productsForPromo = withCache(
-  "catalog:products-for-promo",
+export const productsForPromo = cache(
+  cacheKeys.promo.productsForPromo,
+  cacheTtl.promo,
   async (promoId: string): Promise<{ id: string; code: string | null; title: string }[]> => {
     return db
       .select({ id: products.id, code: products.code, title: products.title })
       .from(products)
       .where(and(eq(products.status, "active"), eq(products.promoId, promoId)));
   },
+  (args) => [cacheTags.promos, cacheTags.products],
 );
 
 export async function findActivePromoByIds(promoIds: string[]) {

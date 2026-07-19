@@ -1,4 +1,6 @@
 import "server-only";
+import { cache } from "@/app/(customer-facing)/lib/cache";
+import { cacheKeys, cacheTags, cacheTtl } from "@/app/(customer-facing)/lib/cacheKeys";
 import { and, eq, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { addresses, customers } from "@/db/schema";
@@ -6,12 +8,35 @@ import { addresses, customers } from "@/db/schema";
 export type CustomerRow = typeof customers.$inferSelect;
 export type AddressRow = typeof addresses.$inferSelect;
 
-export async function findCustomerById(id: string) {
-  return db.query.customers.findFirst({
-    where: eq(customers.id, id),
-    with: { addresses: true },
-  });
-}
+// Layer 1 — Redis cache (user-scoped by id). Tagged `customer:{id}` for
+// granular purge on this customer's mutations + `customers` collection.
+export const findCustomerById = cache(
+  cacheKeys.customer.byId,
+  cacheTtl.customer,
+  async (id: string) => {
+    return db.query.customers.findFirst({
+      where: eq(customers.id, id),
+      with: { addresses: true },
+    });
+  },
+  (args) => [cacheTags.customers, cacheTags.customer(args[0])],
+);
+
+// Token → id lookup (auth/lead flow). Collection-tagged only, since
+// invalidation runs by id, not token.
+export const findCustomerByToken = cache(
+  cacheKeys.customer.byToken,
+  cacheTtl.customer,
+  async (token: string) => {
+    const [row] = await db
+      .select({ id: customers.id })
+      .from(customers)
+      .where(eq(customers.leadToken, token))
+      .limit(1);
+    return row ?? null;
+  },
+  [cacheTags.customers],
+);
 
 export async function findCustomerByEmailClash(email: string, excludeId: string) {
   const [row] = await db
@@ -112,13 +137,4 @@ export async function deleteAddress(id: string) {
 export async function setPrimaryAddress(ownerId: string, id: string) {
   await db.update(addresses).set({ isPrimary: false }).where(eq(addresses.ownerId, ownerId));
   await db.update(addresses).set({ isPrimary: true }).where(eq(addresses.id, id));
-}
-
-export async function findCustomerByToken(token: string) {
-  const [row] = await db
-      .select({ id: customers.id })
-      .from(customers)
-      .where(eq(customers.leadToken, token))
-      .limit(1);
-  return row ?? null;
 }

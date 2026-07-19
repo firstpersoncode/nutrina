@@ -7,6 +7,8 @@ import {
   setPaymentMethod,
 } from "@/app/(customer-facing)/api/repositories/payments";
 import { findOwnedOrder } from "@/app/(customer-facing)/api/repositories/orders";
+import { revalidate } from "@/app/(customer-facing)/lib/cache-invalidation";
+import { cacheTags } from "@/app/(customer-facing)/lib/cacheKeys";
 
 const schema = z.object({ orderId: z.string().uuid(), method: z.string().min(1) });
 
@@ -25,6 +27,8 @@ export async function POST(req: NextRequest) {
     if (!payment) return errorResponse("No pending payment", 409);
 
     await setPaymentMethod(payment.id, method);
+    // Invalidate the cached order/invoice aggregate (payment.method changed).
+    await revalidate({ tags: [cacheTags.orders] });
     return ok({ method });
   });
 }

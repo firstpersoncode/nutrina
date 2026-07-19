@@ -17,4 +17,5 @@ export const env = {
     isProduction: optional("MIDTRANS_IS_PRODUCTION", "false") === "true",
   }),
   jwtSecret: () => required("JWT_SECRET"),
+  revalidateSecret: () => optional("REVALIDATE_SECRET", ""),
 };

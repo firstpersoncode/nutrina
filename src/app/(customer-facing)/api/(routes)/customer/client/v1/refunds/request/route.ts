@@ -10,6 +10,8 @@ import {
 import { findOwnedOrder } from "@/app/(customer-facing)/api/repositories/orders";
 import { findFinishedPayment } from "@/app/(customer-facing)/api/repositories/payments";
 import { findCustomerPhone } from "@/app/(customer-facing)/api/repositories/customers";
+import { revalidate } from "@/app/(customer-facing)/lib/cache-invalidation";
+import { cacheTags } from "@/app/(customer-facing)/lib/cacheKeys";
 
 const schema = z.object({
   orderId: z.string().uuid(),
@@ -62,6 +64,8 @@ export async function POST(req: NextRequest) {
       bankAccountName,
     });
 
+    // Invalidate the cached refund/open-request flag for this order.
+    await revalidate({ tags: [cacheTags.refunds, cacheTags.refund(orderId)] });
     return ok({ requested: true });
   });
 }

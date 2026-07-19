@@ -1,32 +1,23 @@
-// import { serverGet } from '@/app/(customer-facing)/lib/api-server';
 import type { Paginated } from '@/app/(customer-facing)/lib/http';
-import type { PublicBlog } from '@/app/(customer-facing)/api/repositories/types';
 import { HANDLER_GET as _listPublishedBlogs } from '../(routes)/customer/server/v1/blogs/handler';
 import { HANDLER_GET as _getBlogBySlug } from '../(routes)/customer/server/v1/blogs/[slug]/handler';
 import { cache } from 'react';
+import { withNextCache } from '@/app/(customer-facing)/lib/next-cache';
+import { cacheTags, nextCacheKeyParts } from '@/app/(customer-facing)/lib/cacheKeys';
 
-// const basePath = '/v1/blogs'
-
-export const getBlogBySlug = cache(async function getBlogBySlug(
-  slug: string,
-): Promise<PublicBlog | null> {
-  // const { blog } = await serverGet<{ blog: PublicBlog | null }>(
-  //   `${basePath}/${encodeURIComponent(slug)}`,
-  // );
-  // return blog;
-
-  return _getBlogBySlug(slug);
-});
+// Layer 2 — Next.js Data Cache, tagged `blogs` for on-demand revalidation.
+export const getBlogBySlug = cache(
+  withNextCache(
+    _getBlogBySlug,
+    nextCacheKeyParts.blog.bySlug,
+    { tags: [cacheTags.blogs] },
+  ),
+);
 
 export const listPublishedBlogs = cache(
-  async function listPublishedBlogs(input: {
-    page: number;
-    pageSize: number;
-  }): Promise<Paginated<PublicBlog>> {
-    // return serverGet<Paginated<PublicBlog>>(
-    //   `${basePath}?page=${input.page}&pageSize=${input.pageSize}`,
-    // );
-
-    return _listPublishedBlogs(input);
-  },
+  withNextCache(
+    _listPublishedBlogs,
+    nextCacheKeyParts.blog.list,
+    { tags: [cacheTags.blogs] },
+  ),
 );

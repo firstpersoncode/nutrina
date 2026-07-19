@@ -5,6 +5,8 @@ import {
   findOwnedAddress,
   setPrimaryAddress,
 } from "@/app/(customer-facing)/api/repositories/customers";
+import { revalidate } from "@/app/(customer-facing)/lib/cache-invalidation";
+import { cacheTags } from "@/app/(customer-facing)/lib/cacheKeys";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -20,6 +22,7 @@ export async function POST(_req: NextRequest, { params }: Ctx) {
 
     await setPrimaryAddress(customerId, id);
 
+    await revalidate({ tags: [cacheTags.customer(customerId)] });
     return ok({ addressId: id });
   });
 }

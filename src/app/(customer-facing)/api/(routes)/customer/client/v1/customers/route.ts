@@ -1,7 +1,9 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
-import { errorResponse, handle, ok } from "@/app/(customer-facing)/lib/http";
+import { errorResponse, handle, ok, noStoreOk } from "@/app/(customer-facing)/lib/http";
 import { setCustomerCookie, getCustomerId } from "@/app/(customer-facing)/lib/customer-session";
+import { revalidate } from "@/app/(customer-facing)/lib/cache-invalidation";
+import { cacheTags } from "@/app/(customer-facing)/lib/cacheKeys";
 import {
   findCustomerById,
   findCustomerByEmailClash,
@@ -84,6 +86,8 @@ export async function POST(req: NextRequest) {
     }
 
     await setCustomerCookie(customerId);
+    // Layer 1/2 purge: customer read is cached by id.
+    await revalidate({ tags: [cacheTags.customer(customerId)] });
     return ok({ customerId });
   });
 }
@@ -97,7 +101,7 @@ export async function GET(req: NextRequest) {
     if (!customer) return ok({ customer: null });
 
     const isLead = LEAD_EMAIL.test(customer.email);
-    return ok({
+    return noStoreOk({
       customer: {
         ...customer,
         name: customer.name === "New lead" ? "" : customer.name,

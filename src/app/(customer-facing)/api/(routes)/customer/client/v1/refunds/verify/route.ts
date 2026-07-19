@@ -11,6 +11,8 @@ import { findFinishedPayment } from "@/app/(customer-facing)/api/repositories/pa
 import { verifyOtp } from "@/app/(customer-facing)/api/repositories/otps";
 import { findCustomerPhone } from "@/app/(customer-facing)/api/repositories/customers";
 import { refundCode } from "./lib/code";
+import { revalidate } from "@/app/(customer-facing)/lib/cache-invalidation";
+import { cacheTags } from "@/app/(customer-facing)/lib/cacheKeys";
 
 const schema = z.object({
   orderId: z.string().uuid(),
@@ -57,6 +59,16 @@ export async function POST(req: NextRequest) {
       expiredAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
     });
 
+    // Invalidate cached order + refund caches so the invoice page shows the
+    // new refund and the open-request flag flips.
+    await revalidate({
+      tags: [
+        cacheTags.orders,
+        cacheTags.order(order.code ?? orderId),
+        cacheTags.refunds,
+        cacheTags.refund(orderId),
+      ],
+    });
     return created({ refundId: refund.id });
   });
 }

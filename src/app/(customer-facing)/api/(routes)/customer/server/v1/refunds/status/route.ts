@@ -1,4 +1,4 @@
-import { ok, errorResponse, handle } from "@/app/(customer-facing)/lib/http";
+import { noStoreOk, errorResponse, handle } from "@/app/(customer-facing)/lib/http";
 import { HANDLER_GET } from "./handler";
 
 export async function GET(req: Request) {
@@ -9,7 +9,7 @@ export async function GET(req: Request) {
 
     try {
       const hasOpen = await HANDLER_GET(orderId);
-      return ok({ hasOpenRefundRequest: hasOpen });
+      return noStoreOk({ hasOpenRefundRequest: hasOpen });
     } catch {
       return errorResponse("Not authenticated", 401);
     }
