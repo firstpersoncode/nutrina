@@ -24,10 +24,12 @@ export async function generateMetadata({
 
 export async function generateStaticParams() {
   const blogs = await listPublishedBlogs({ page: 1, pageSize: 1000 });
+  // `/blog/[slug]` is a single dynamic segment, so slug must be a string
+  // (NOT split into an array — that shape is for catch-all `[...slug]`).
   return (blogs?.data ?? [])
-    .filter((blog) => blog.slug)
+    .filter((blog) => blog.slug && !blog.slug.includes('/'))
     .map((blog) => ({
-      slug: blog.slug!.split('/'),
+      slug: blog.slug!,
     }));
 }
 
