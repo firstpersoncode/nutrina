@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { apiClient } from "@/app/(operational-dashboard)/lib/api-client";
 import { useGenerateOrderLink } from "@/app/(operational-dashboard)/api/services/client.orders";
+import { useProduct } from "@/app/(operational-dashboard)/api/services/client.products";
+import { useCustomers } from "@/app/(operational-dashboard)/api/services/client.customers";
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { idr } from "@/app/(operational-dashboard)/lib/format";
-import type { Paginated } from "@/app/(operational-dashboard)/lib/http";
 import type { ProductRow } from "@/app/(operational-dashboard)/api/services/client.products";
 import type { CustomerRow } from "@/app/(operational-dashboard)/api/services/client.customers";
 
@@ -23,27 +22,12 @@ export function OrderLinkGenerator() {
 
   const gen = useGenerateOrderLink();
 
-  const lookup = useQuery({
-    queryKey: ["admin", "orderlink", "product", lookupCode],
-    enabled: !!lookupCode,
-    retry: false,
-    queryFn: async (): Promise<ProductRow> => {
-      const { data } = await apiClient.get<ProductRow>(
-        `/api/admin/client/v1/products/${encodeURIComponent(lookupCode!)}`,
-      );
-      return data;
-    },
-  });
+  const lookup = useProduct(lookupCode);
 
-  const customers = useQuery({
-    queryKey: ["admin", "orderlink", "customers", custSearch],
-    enabled: open,
-    queryFn: async (): Promise<Paginated<CustomerRow>> => {
-      const { data } = await apiClient.get(
-        `/api/admin/client/v1/customers?pageSize=20${custSearch ? `&q=${encodeURIComponent(custSearch)}` : ""}`,
-      );
-      return data;
-    },
+  const customers = useCustomers({
+    page: 1,
+    pageSize: 20,
+    q: custSearch || undefined,
   });
 
   async function generate() {
@@ -127,7 +111,7 @@ export function OrderLinkGenerator() {
         />
         <select className="input" value={customerId} onChange={(e) => setCustomerId(e.target.value)}>
           <option value="">Select customer…</option>
-          {customers.data?.data.map((c) => (
+          {customers.data?.data.map((c: CustomerRow) => (
             <option key={c.id} value={c.id}>{c.name} — {c.email}</option>
           ))}
         </select>

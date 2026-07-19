@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { apiClient } from "@/app/(operational-dashboard)/lib/api-client";
+import { useUploadFile } from "@/app/(operational-dashboard)/api/services/client.uploads";
 
 interface ImageUploaderProps {
   value: string[];
@@ -21,6 +21,7 @@ export function ImageUploader({
 }: ImageUploaderProps) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const uploadMut = useUploadFile();
 
   async function upload(files: FileList) {
     setUploading(true);
@@ -28,15 +29,8 @@ export function ImageUploader({
     try {
       const urls: string[] = [];
       for (const file of Array.from(files)) {
-        const form = new FormData();
-        form.append("file", file);
-        form.append("folder", folder);
-        const { data } = await apiClient.post<{ url: string }>(
-          "/api/admin/client/v1/uploads",
-          form,
-          { headers: { "Content-Type": "multipart/form-data" } },
-        );
-        urls.push(data.url);
+        const { url } = await uploadMut.mutateAsync({ file, folder });
+        urls.push(url);
       }
       onChange(multiple ? [...value, ...urls] : urls.slice(0, 1));
     } catch (e) {

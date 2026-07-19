@@ -37,6 +37,7 @@ export type ProductInput = {
 export const productKeys = {
   all: ["admin", "products"] as const,
   list: (p: ListParams) => ["admin", "products", "list", p] as const,
+  detail: (code: string) => ["admin", "products", "detail", code] as const,
 };
 
 export function useProducts(params: ListParams) {
@@ -49,6 +50,20 @@ export function useProducts(params: ListParams) {
       return data;
     },
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useProduct(code: string | null) {
+  return useQuery({
+    queryKey: productKeys.detail(code ?? ""),
+    enabled: !!code,
+    retry: false,
+    queryFn: async (): Promise<ProductRow> => {
+      const { data } = await apiClient.get<ProductRow>(
+        `${basePath}/${encodeURIComponent(code!)}`,
+      );
+      return data;
+    },
   });
 }
 

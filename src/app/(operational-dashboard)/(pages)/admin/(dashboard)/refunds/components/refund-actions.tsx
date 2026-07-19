@@ -2,13 +2,16 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { apiClient } from "@/app/(operational-dashboard)/lib/api-client";
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import {
   useRefundRefunded,
   useFinishRefund,
   useCancelRefund,
 } from "@/app/(operational-dashboard)/api/services/client.refunds";
+import {
+  usePresignUpload,
+  putToStorage,
+} from "@/app/(operational-dashboard)/api/services/client.uploads";
 
 // Shared refund CTAs — used in the list row and the detail modal.
 export function RefundActions({ code, status }: { code: string; status: string }) {
@@ -59,6 +62,7 @@ export function RefundActions({ code, status }: { code: string; status: string }
 
 function MarkRefundedPanel({ code, onClose }: { code: string; onClose: () => void }) {
   const refundMut = useRefundRefunded();
+  const presignMut = usePresignUpload();
   const [file, setFile] = useState<File | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,16 +72,12 @@ function MarkRefundedPanel({ code, onClose }: { code: string; onClose: () => voi
     setPending(true);
     setError(null);
     try {
-      const { data: presign } = await apiClient.post<{ uploadUrl: string; key: string }>(
-        "/api/admin/client/v1/uploads/presign",
-        { fileName: file.name, contentType: file.type, folder: "refund-proofs" },
-      );
-      const put = await fetch(presign.uploadUrl, {
-        method: "PUT",
-        body: file,
-        headers: { "Content-Type": file.type },
+      const presign = await presignMut.mutateAsync({
+        fileName: file.name,
+        contentType: file.type,
+        folder: "refund-proofs",
       });
-      if (!put.ok) throw new Error("Upload to storage failed");
+      await putToStorage(presign.uploadUrl, file);
       await refundMut.mutateAsync({
         code,
         key: presign.key,
