@@ -5,6 +5,7 @@ import { useQueryProducts, type ProductsResponse } from "@/app/(customer-facing)
 import { ProductCard } from "@/app/(customer-facing)/components/product-card";
 import { ProductFilters, type FilterChip } from "./product-filters";
 import { Pager } from "@/app/(customer-facing)/components/pager";
+import { useMemo } from "react";
 
 export default function ProductList({ initialData }: { initialData?: ProductsResponse }) {
   const sp = useSearchParams();
@@ -13,14 +14,14 @@ export default function ProductList({ initialData }: { initialData?: ProductsRes
   const promo = sp.get("promo") ?? undefined;
   const q = sp.get("q") ?? undefined;
 
-  // Only use server-provided initialData when params match (page 1, no filters).
-  // For any other params, React Query fetches fresh data from the API route.
-  const isInitial = page === 1 && labels.length === 0 && !promo && !q;
-
-  const { data, isLoading } = useQueryProducts(
+  const { data: products, isLoading } = useQueryProducts(
     { page, pageSize: 12, labels, promo, q },
-    isInitial ? initialData : undefined,
   );
+  
+  const data = useMemo(() => {
+    if (!products?.data?.length) return initialData;
+    return products;
+  }, [products, initialData]);
 
   const chips: FilterChip[] =
     data?.allLabels?.map((l) => ({ label: l, type: "label" as const, value: l })) ?? [];

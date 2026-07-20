@@ -5,17 +5,21 @@ import { useQueryPromos, type PromosResponse } from "@/app/(customer-facing)/api
 import { PromoCard } from "@/app/(customer-facing)/components/promo-card";
 import { PromoTabs } from "./promo-tabs";
 import { Pager } from "@/app/(customer-facing)/components/pager";
+import { useMemo } from "react";
 
 export default function PromoList({ initialData }: { initialData?: PromosResponse }) {
   const sp = useSearchParams();
   const page = Math.max(1, Number(sp.get("page")) || 1);
   const label = sp.get("label") ?? undefined;
 
-  const isInitial = page === 1 && !label;
-  const { data, isLoading } = useQueryPromos(
+  const { data: promo, isLoading } = useQueryPromos(
     { page, pageSize: 9, label },
-    isInitial ? initialData : undefined,
   );
+
+  const data = useMemo(() => {
+    if (!promo?.data?.length) return initialData;
+    return promo;
+  }, [promo, initialData]);
 
   return (
     <div>
