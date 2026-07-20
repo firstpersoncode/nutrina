@@ -6,7 +6,7 @@ import {
 } from '@/app/(customer-facing)/api/services/server.blogs';
 import { BLOG_TEMPLATES } from '@/app/(customer-facing)/templates/blog';
 import { PublicBlog } from '../api/repositories/types';
-import { memo } from 'react';
+import { memo, Suspense } from 'react';
 
 export async function generateMetadata({
   params,
@@ -57,11 +57,13 @@ export default async function BlogDetails({
   if (!blog) notFound();
 
   return (
-    <Template
-      template={blog.template}
-      blog={blog}
-      content={blog.content as Record<string, unknown>}
-    />
+    <Suspense>
+      <Template
+        template={blog.template}
+        blog={blog}
+        content={blog.content as Record<string, unknown>}
+      />
+    </Suspense>
   );
 }
 

@@ -12,7 +12,7 @@ export default function PromoList({ initialData }: { initialData?: PromosRespons
   const page = Math.max(1, Number(sp.get("page")) || 1);
   const label = sp.get("label") ?? undefined;
 
-  const { data: promo, isLoading } = useQueryPromos(
+  const { data: promo } = useQueryPromos(
     { page, pageSize: 9, label },
   );
 
@@ -27,9 +27,7 @@ export default function PromoList({ initialData }: { initialData?: PromosRespons
         <PromoTabs labels={data?.allLabels ?? []} />
       </div>
 
-      {isLoading ? (
-        <p className="text-gray-500">Loading…</p>
-      ) : data && data.data.length === 0 ? (
+      {data && data.data.length === 0 ? (
         <p className='text-gray-500'>No promos found.</p>
       ) : (
         <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>

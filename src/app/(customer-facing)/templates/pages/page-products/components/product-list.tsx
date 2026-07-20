@@ -14,7 +14,7 @@ export default function ProductList({ initialData }: { initialData?: ProductsRes
   const promo = sp.get("promo") ?? undefined;
   const q = sp.get("q") ?? undefined;
 
-  const { data: products, isLoading } = useQueryProducts(
+  const { data: products } = useQueryProducts(
     { page, pageSize: 12, labels, promo, q },
   );
   
@@ -38,9 +38,7 @@ export default function ProductList({ initialData }: { initialData?: ProductsRes
           <ProductFilters chips={chips} />
         </aside>
         <div>
-          {isLoading ? (
-            <p className="text-gray-500">Loading…</p>
-          ) : data && data.data.length === 0 ? (
+          {data && data.data.length === 0 ? (
             <p className='text-gray-500'>No products found.</p>
           ) : (
             <div className='grid grid-cols-2 gap-4 lg:grid-cols-3'>

@@ -1,8 +1,11 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getPromoByCode, listActivePromos } from '@/app/(customer-facing)/api/services/server.promos';
+import {
+  getPromoByCode,
+  listActivePromos,
+} from '@/app/(customer-facing)/api/services/server.promos';
 import { PROMO_TEMPLATES } from '@/app/(customer-facing)/templates/promo';
-import { memo } from 'react';
+import { memo, Suspense } from 'react';
 import { PublicPromo } from '../api/repositories/types';
 
 export async function generateMetadata({
@@ -52,11 +55,13 @@ export default async function PromoTemplates({
   if (!promo) notFound();
 
   return (
-    <Template
-      template={promo.template}
-      promo={promo}
-      content={promo.content as Record<string, unknown>}
-    />
+    <Suspense>
+      <Template
+        template={promo.template}
+        promo={promo}
+        content={promo.content as Record<string, unknown>}
+      />
+    </Suspense>
   );
 }
 

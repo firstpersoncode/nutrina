@@ -18,19 +18,16 @@ export default function BlogList({
 
   const {
     data: blogs,
-    isLoading,
   } = useQueryBlogs({ page, pageSize: 10 });
 
   const data = useMemo(() => {
     if (!blogs?.data?.length) return initialData;
     return blogs;
-  }, [blogs]);
+  }, [blogs, initialData]);
 
   return (
     <div>
-      {isLoading ? (
-        <p className='text-gray-500'>Loading…</p>
-      ) : data && data.data.length === 0 ? (
+      {data && data.data.length === 0 ? (
         <p className='text-gray-500'>No posts yet.</p>
       ) : (
         <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>

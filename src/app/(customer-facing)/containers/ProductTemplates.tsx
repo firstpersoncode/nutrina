@@ -1,8 +1,11 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getProductByCode, listActiveProducts } from '@/app/(customer-facing)/api/services/server.products';
+import {
+  getProductByCode,
+  listActiveProducts,
+} from '@/app/(customer-facing)/api/services/server.products';
 import { PRODUCT_TEMPLATES } from '@/app/(customer-facing)/templates/products';
-import { memo } from 'react';
+import { memo, Suspense } from 'react';
 import { ProductWithPromo } from '../api/repositories/types';
 
 export async function generateMetadata({
@@ -52,11 +55,13 @@ export default async function ProductDetails({
   if (!product) notFound();
 
   return (
-    <Template
-      template={product.template}
-      product={product}
-      content={product.content as Record<string, unknown>}
-    />
+    <Suspense>
+      <Template
+        template={product.template}
+        product={product}
+        content={product.content as Record<string, unknown>}
+      />
+    </Suspense>
   );
 }
 
