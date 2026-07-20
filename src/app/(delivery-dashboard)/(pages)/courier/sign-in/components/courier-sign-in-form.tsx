@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   useRequestCourierOtp,
   useVerifyCourierOtp,
-} from "@/app/(delivery-dashboard)/api/courier/auth/services/client";
+} from "@/app/(delivery-dashboard)/api/services/client.auth";
 import { safeInternalPath } from "@/app/(delivery-dashboard)/lib/safe-redirect";
 
 export function CourierSignInForm() {

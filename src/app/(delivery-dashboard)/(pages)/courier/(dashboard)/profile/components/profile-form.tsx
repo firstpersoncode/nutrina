@@ -4,14 +4,14 @@ import { useState } from "react";
 import {
   useCourierProfile,
   useUpdateCourierProfile,
-  type CourierProfile,
-} from "@/app/(delivery-dashboard)/api/courier/profile/services/client";
+  type CourierRow,
+} from "@/app/(delivery-dashboard)/api/services/client.profile";
 
-export function ProfileForm({ initial }: { initial: CourierProfile }) {
+export function ProfileForm({ initial }: { initial?: CourierRow }) {
   const { data } = useCourierProfile(initial);
   const profile = data ?? initial;
   const updateMut = useUpdateCourierProfile();
-  const [name, setName] = useState(profile.name);
+  const [name, setName] = useState(profile?.name ?? "");
   const [saved, setSaved] = useState(false);
 
   return (
@@ -30,7 +30,7 @@ export function ProfileForm({ initial }: { initial: CourierProfile }) {
       </label>
       <label className="block space-y-1">
         <span className="text-sm font-medium">Phone (WhatsApp)</span>
-        <input className="input bg-gray-100" value={profile.phone} readOnly disabled />
+        <input className="input bg-gray-100" value={profile?.phone ?? ""} readOnly disabled />
         <span className="text-xs text-gray-400">Phone number cannot be changed.</span>
       </label>
       {updateMut.isError && <p className="text-sm text-red-600">{updateMut.error.message}</p>}

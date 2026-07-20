@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import "./globals.css";
+import "@/app/(delivery-dashboard)/styles/globals.css";
 import { QueryProvider } from "@/app/(delivery-dashboard)/components/query-provider";
 
 export const metadata: Metadata = {

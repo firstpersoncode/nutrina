@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { getCurrentCourier } from "@/app/(delivery-dashboard)/api/courier/auth/services/server";
-import { getBranding } from "@/app/(delivery-dashboard)/lib/site-config";
+import { getCurrentCourier } from "@/app/(delivery-dashboard)/api/services/server.auth";
+import { getBranding } from "@/app/(delivery-dashboard)/api/services/server.site-config";
 import { Sidebar } from "@/app/(delivery-dashboard)/components/sidebar";
 import { LocationGate } from "@/app/(delivery-dashboard)/components/location-gate";
 

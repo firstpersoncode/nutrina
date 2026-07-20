@@ -2,10 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  getPositionAndPlace,
-  saveCourierLocation,
-} from "@/app/(delivery-dashboard)/lib/geo";
+import { getPositionAndPlace } from "@/app/(delivery-dashboard)/lib/geo";
+import { useRecordLocation } from "@/app/(delivery-dashboard)/api/services/client.location";
 import { safeInternalPath } from "@/app/(delivery-dashboard)/lib/safe-redirect";
 
 export function LocationActivation() {
@@ -13,8 +11,8 @@ export function LocationActivation() {
   const sp = useSearchParams();
   const [status, setStatus] = useState<"working" | "error">("working");
   const [msg, setMsg] = useState("");
+  const recordMut = useRecordLocation();
 
-  // Return to the last page; never back to this activation screen.
   const redirect = safeInternalPath(sp.get("redirect"), "/courier/delivery");
   const target = redirect.startsWith("/courier/location") ? "/courier/delivery" : redirect;
 
@@ -23,7 +21,7 @@ export function LocationActivation() {
     setMsg("");
     try {
       const place = await getPositionAndPlace();
-      await saveCourierLocation(place);
+      await recordMut.mutateAsync(place);
       router.replace(target);
     } catch (e) {
       setStatus("error");
@@ -33,7 +31,7 @@ export function LocationActivation() {
           : "Location permission is required to use the dashboard.",
       );
     }
-  }, [router, target]);
+  }, [router, target, recordMut]);
 
   // Prompt on load, and retry whenever the tab/window regains focus (e.g. after
   // the courier enables location in browser settings).

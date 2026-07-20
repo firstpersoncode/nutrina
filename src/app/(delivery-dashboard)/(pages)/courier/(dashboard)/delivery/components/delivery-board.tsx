@@ -4,21 +4,25 @@ import {
   useDeliveryScreen,
   usePickDelivery,
   useDeliverDelivery,
-} from "@/app/(delivery-dashboard)/api/courier/deliveries/services/client";
+} from "@/app/(delivery-dashboard)/api/services/client.deliveries";
 import type {
   CourierDelivery,
   DeliveryScreen,
-} from "@/app/(delivery-dashboard)/api/courier/deliveries/services/server";
+} from "@/app/(delivery-dashboard)/api/services/client.deliveries";
 import { SlideToDeliver } from "./slide-to-deliver";
 
 const fmt = (d: Date | string | null) =>
   d ? new Date(d).toLocaleString("id-ID") : "—";
 
-export function DeliveryBoard({ initial }: { initial: DeliveryScreen }) {
-  const { data } = useDeliveryScreen(initial);
+export function DeliveryBoard({ initial }: { initial?: DeliveryScreen }) {
+  const { data, isLoading } = useDeliveryScreen(initial);
   const screen = data ?? initial;
   const pickMut = usePickDelivery();
   const deliverMut = useDeliverDelivery();
+
+  if (isLoading || !screen) {
+    return <p className="py-12 text-center text-sm text-gray-500">Loading…</p>;
+  }
 
   if (screen.active) {
     return (

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { getCurrentCourier } from "@/app/(delivery-dashboard)/api/courier/auth/services/server";
+import { getCurrentCourier } from "@/app/(delivery-dashboard)/api/services/server.auth";
 import { CourierSignInForm } from "./components/courier-sign-in-form";
 
 export const metadata = { title: "Sign in" };
