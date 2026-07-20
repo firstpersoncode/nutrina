@@ -1,15 +1,25 @@
-import { OrderAggregate } from '@/app/(customer-facing)/api/repositories/orders';
-import { HANDLER_GET as _getOrderByCode } from '../(routes)/customer/server/v1/orders/[invoiceCode]/handler';
+import {
+  OrderAggregate,
+  getOrderByInvoiceCode,
+} from '@/app/(customer-facing)/api/repositories/orders';
+import { getCustomerId } from '@/app/(customer-facing)/lib/customer-session';
 import { cache } from 'react';
 
-// User-specific reads stay out of the shared Next.js Data Cache (Layer 2) to
-// avoid cross-customer leakage. React `cache()` dedupes within a request;
-// cross-request caching is handled by the Redis layer (Layer 1) in the
-// repository, keyed by invoice code and purged on payment/refund changes.
+async function fetchOrderByCode(
+  invoiceCode: string,
+): Promise<OrderAggregate | null> {
+  const customerId = await getCustomerId();
+  if (!customerId) throw new Error('Not authenticated');
+
+  const order = await getOrderByInvoiceCode(invoiceCode);
+  if (!order || order.customerId !== customerId) return null;
+  return order;
+}
+
 export const getOrderByCode = cache(async function getOrderByCode(
   invoiceCode: string,
 ): Promise<OrderAggregate> {
-  const order = await _getOrderByCode(invoiceCode);
+  const order = await fetchOrderByCode(invoiceCode);
   if (!order) throw new Error('Order not found');
   return order;
 });
@@ -17,7 +27,7 @@ export const getOrderByCode = cache(async function getOrderByCode(
 export const getOrderById = cache(async function getOrderById(
   orderId: string,
 ): Promise<OrderAggregate> {
-  const order = await _getOrderByCode(orderId);
+  const order = await fetchOrderByCode(orderId);
   if (!order) throw new Error('Order not found');
   return order;
 });

@@ -1,14 +1,38 @@
 import type { Paginated } from '@/app/(customer-facing)/lib/http';
-import { HANDLER_GET as _listActivePromos } from '../(routes)/customer/server/v1/promos/handler';
-import { HANDLER_GET as _getPromoByCode } from '../(routes)/customer/server/v1/promos/[code]/handler';
-import { HANDLER_GET as _getActivePromoLabels } from '../(routes)/customer/server/v1/promos/labels/handler';
-import { HANDLER_GET as _getProductsForPromo } from '../(routes)/customer/server/v1/promos/products-for-promo/handler';
 import { cache } from 'react';
 import { withNextCache } from '@/app/(customer-facing)/lib/next-cache';
 import { cacheTags, nextCacheKeyParts } from '@/app/(customer-facing)/lib/cacheKeys';
+import {
+  listActivePromos as listActivePromosRepo,
+  getPublicPromo,
+  getActivePromoLabels as getActivePromoLabelsRepo,
+  productsForPromo,
+} from '@/app/(customer-facing)/api/repositories/promos';
 
 // Layer 2 — Next.js Data Cache, tagged `promos` (and `products` for the
 // products-for-promo view, since it reads the products table).
+async function _getPromoByCode(code: string) {
+  return getPublicPromo(code);
+}
+
+async function _listActivePromos(input: {
+  page: number;
+  pageSize: number;
+  label?: string;
+}) {
+  const page = Math.max(1, input.page || 1);
+  const pageSize = Math.max(1, input.pageSize || 9);
+  return listActivePromosRepo({ page, pageSize, label: input.label });
+}
+
+async function _getActivePromoLabels() {
+  return getActivePromoLabelsRepo();
+}
+
+async function _getProductsForPromo(promoId: string) {
+  return productsForPromo(promoId);
+}
+
 export const getPromoByCode = cache(
   withNextCache(
     _getPromoByCode,

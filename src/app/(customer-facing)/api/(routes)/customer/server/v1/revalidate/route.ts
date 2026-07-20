@@ -1,7 +1,23 @@
 import { NextRequest } from 'next/server';
 import { errorResponse, handle, ok } from '@/app/(customer-facing)/lib/http';
 import { env } from '@/app/(customer-facing)/lib/env';
-import { HANDLER_POST, type RevalidateBody } from './handler';
+import { revalidate } from '@/app/(customer-facing)/lib/cache-invalidation';
+import { cacheTags } from '@/app/(customer-facing)/lib/cacheKeys';
+
+interface RevalidateBody {
+  tags?: string[];
+  paths?: string[];
+}
+
+const TAG_ALIASES: Record<string, string[]> = {
+  products: [cacheTags.products],
+  promos: [cacheTags.promos],
+  blogs: [cacheTags.blogs],
+  pages: [cacheTags.pages],
+  'site-config': [cacheTags.siteConfig],
+  'payment-methods': [cacheTags.paymentMethods],
+  search: [cacheTags.search],
+};
 
 // POST /api/customer/server/v1/revalidate — on-demand cache purge.
 // Secret-protected (bearer token); used by external content edits (admin
@@ -22,4 +38,9 @@ export async function POST(req: NextRequest) {
     await HANDLER_POST(body);
     return ok({ revalidated: true });
   });
+}
+
+async function HANDLER_POST(body: RevalidateBody): Promise<void> {
+  const resolvedTags = (body.tags ?? []).flatMap((t) => TAG_ALIASES[t] ?? []);
+  await revalidate({ tags: resolvedTags, paths: body.paths ?? [] });
 }

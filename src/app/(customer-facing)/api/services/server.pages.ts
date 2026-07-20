@@ -1,8 +1,16 @@
-import { HANDLER_GET as _getAllPages } from '../(routes)/customer/server/v1/pages/handler';
-import { HANDLER_GET as _getPageBySlug } from '../(routes)/customer/server/v1/pages/[slug]/handler';
 import { cache } from 'react';
 import { withNextCache } from '@/app/(customer-facing)/lib/next-cache';
 import { cacheTags, nextCacheKeyParts } from '@/app/(customer-facing)/lib/cacheKeys';
+import { getAllPublicPages as _repoGetAllPublicPages } from '@/app/(customer-facing)/api/repositories/pages';
+import { getPublicPageBySlug as _repoGetPublicPageBySlug } from '@/app/(customer-facing)/api/repositories/pages';
+
+async function _getAllPages() {
+  return _repoGetAllPublicPages();
+}
+
+async function _getPageBySlug(slug: string) {
+  return _repoGetPublicPageBySlug(slug);
+}
 
 // Layer 2 — Next.js Data Cache, tagged `pages`. Powers ISR for the
 // `generateStaticParams`/`force-static` home and CMS pages.
@@ -17,4 +25,3 @@ export const getPageBySlug = cache(
     tags: [cacheTags.pages],
   }),
 );
-
