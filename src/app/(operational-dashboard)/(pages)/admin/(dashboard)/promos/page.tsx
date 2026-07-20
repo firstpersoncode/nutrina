@@ -1,9 +1,9 @@
-import { requireAdminPage } from "@/app/(operational-dashboard)/api/services/server.auth";
+"use client";
+
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
 import { PromoStoreProvider } from "@/app/(operational-dashboard)/stores/promos/context";
 import { PromoManager } from "./components/promo-manager";
 import type { ListParams } from "@/app/(operational-dashboard)/stores/list-store";
-
-export const metadata = { title: "Promo management" };
 
 const DEFAULT_PARAMS: ListParams = {
   page: 1,
@@ -12,8 +12,10 @@ const DEFAULT_PARAMS: ListParams = {
   order: "desc",
 };
 
-export default async function PromosPage() {
-  const admin = await requireAdminPage(0, "/admin/promos");
+export default function PromosPage() {
+  const { admin, isLoading } = useRequireAdminPage(0, "/admin/promos");
+
+  if (isLoading || !admin) return null;
 
   return (
     <div>

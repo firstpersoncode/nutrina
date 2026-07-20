@@ -1,9 +1,9 @@
-import { requireAdminPage } from "@/app/(operational-dashboard)/api/services/server.auth";
+"use client";
+
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
 import { PaymentStoreProvider } from "@/app/(operational-dashboard)/stores/payments/context";
 import { PaymentManager } from "./components/payment-manager";
 import type { ListParams } from "@/app/(operational-dashboard)/stores/list-store";
-
-export const metadata = { title: "Payment management" };
 
 const DEFAULT_PARAMS: ListParams = {
   page: 1,
@@ -12,8 +12,10 @@ const DEFAULT_PARAMS: ListParams = {
   order: "desc",
 };
 
-export default async function PaymentsPage() {
-  await requireAdminPage(3, "/admin/payments");
+export default function PaymentsPage() {
+  const { admin, isLoading } = useRequireAdminPage(3, "/admin/payments");
+
+  if (isLoading || !admin) return null;
 
   return (
     <div>

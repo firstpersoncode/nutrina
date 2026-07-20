@@ -1,15 +1,14 @@
-import { requireAdminPage } from "@/app/(operational-dashboard)/api/services/server.auth";
+"use client";
+
+import { useParams } from "next/navigation";
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
 import ReceiptDetail from "./components/detail";
 
-export const metadata = { title: "Receipt detail" };
+export default function ReceiptDetailPage() {
+  const params = useParams<{ id: string }>();
+  const { admin, isLoading } = useRequireAdminPage(3, `/admin/receipts/${params.id}`);
 
-export default async function ReceiptDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
-  await requireAdminPage(3, `/admin/receipts/${id}`);
+  if (isLoading || !admin) return null;
 
-  return <ReceiptDetail id={id} />;
+  return <ReceiptDetail id={params.id} />;
 }

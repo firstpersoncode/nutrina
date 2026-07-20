@@ -1,10 +1,12 @@
-import { requireAdminPage } from "@/app/(operational-dashboard)/api/services/server.auth";
+"use client";
+
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
 import SiteConfigDetail from "./components/detail";
 
-export const metadata = { title: "Site config" };
+export default function SiteConfigPage() {
+  const { admin, isLoading } = useRequireAdminPage(0, "/admin/site-config");
 
-export default async function SiteConfigPage() {
-  await requireAdminPage(0, "/admin/site-config");
+  if (isLoading || !admin) return null;
 
   return <SiteConfigDetail />;
 }

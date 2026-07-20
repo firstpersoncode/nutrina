@@ -1,9 +1,9 @@
-import { requireAdminPage } from "@/app/(operational-dashboard)/api/services/server.auth";
+"use client";
+
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
 import { PageStoreProvider } from "@/app/(operational-dashboard)/stores/pages/context";
 import { PageManager } from "./components/page-manager";
 import type { ListParams } from "@/app/(operational-dashboard)/stores/list-store";
-
-export const metadata = { title: "Pages" };
 
 const DEFAULT_PARAMS: ListParams = {
   page: 1,
@@ -12,8 +12,10 @@ const DEFAULT_PARAMS: ListParams = {
   order: "desc",
 };
 
-export default async function PagesPage() {
-  await requireAdminPage(0, "/admin/pages");
+export default function PagesPage() {
+  const { admin, isLoading } = useRequireAdminPage(0, "/admin/pages");
+
+  if (isLoading || !admin) return null;
 
   return (
     <div>

@@ -1,9 +1,9 @@
-import { requireAdminPage } from "@/app/(operational-dashboard)/api/services/server.auth";
+"use client";
+
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
 import { ReceiptStoreProvider } from "@/app/(operational-dashboard)/stores/receipts/context";
 import { ReceiptManager } from "./components/receipt-manager";
 import type { ListParams } from "@/app/(operational-dashboard)/stores/list-store";
-
-export const metadata = { title: "Receipts" };
 
 const DEFAULT_PARAMS: ListParams = {
   page: 1,
@@ -12,8 +12,10 @@ const DEFAULT_PARAMS: ListParams = {
   order: "desc",
 };
 
-export default async function ReceiptsPage() {
-  await requireAdminPage(3, "/admin/receipts");
+export default function ReceiptsPage() {
+  const { admin, isLoading } = useRequireAdminPage(3, "/admin/receipts");
+
+  if (isLoading || !admin) return null;
 
   return (
     <div>

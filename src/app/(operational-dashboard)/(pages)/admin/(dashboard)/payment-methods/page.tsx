@@ -1,10 +1,12 @@
-import { requireAdminPage } from "@/app/(operational-dashboard)/api/services/server.auth";
+"use client";
+
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
 import { PaymentMethodManager } from "./components/payment-method-manager";
 
-export const metadata = { title: "Payment methods" };
+export default function PaymentMethodsPage() {
+  const { admin, isLoading } = useRequireAdminPage(3, "/admin/payment-methods");
 
-export default async function PaymentMethodsPage() {
-  await requireAdminPage(3, "/admin/payment-methods");
+  if (isLoading || !admin) return null;
 
   return (
     <div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/app/(operational-dashboard)/lib/api-client";
 
@@ -24,6 +26,38 @@ export function useCurrentAdmin() {
     },
     retry: false,
   });
+}
+
+/**
+ * Client-side guard for protected pages. Triggers a client-side redirect to
+ * the sign-in page when unauthenticated, or to the access-denied page when the
+ * admin's access level is below `minLevel`. Returns the resolved admin (or
+ * null while loading / redirecting) so the page can render nothing until ready.
+ */
+export function useRequireAdminPage(minLevel: number, currentPath: string) {
+  const { data: admin, isLoading, isError } = useCurrentAdmin();
+  const router = useRouter();
+
+  const redirecting = isLoading
+    ? false
+    : !admin || isError
+      ? true
+      : admin.accessLevel < minLevel;
+
+  useEffect(() => {
+    if (isLoading) return;
+    if (!admin || isError) {
+      router.replace(
+        `/admin/sign-in?redirect=${encodeURIComponent(currentPath)}`,
+      );
+      return;
+    }
+    if (admin.accessLevel < minLevel) {
+      router.replace("/admin/access-denied");
+    }
+  }, [admin, isError, isLoading, minLevel, currentPath, router]);
+
+  return { admin: admin ?? null, isLoading, redirecting };
 }
 
 export function useSignIn() {

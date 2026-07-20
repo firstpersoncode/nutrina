@@ -1,14 +1,26 @@
-import { Suspense } from "react";
-import { getCurrentAdmin } from "@/app/(operational-dashboard)/api/services/server.auth";
-import { redirect } from "next/navigation";
+"use client";
+
+import { Suspense, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useCurrentAdmin } from "@/app/(operational-dashboard)/api/services/client.auth";
 import { SignInForm } from "./components/sign-in-form";
 
-export const metadata = { title: "Sign in" };
+export default function AdminSignInPage() {
+  const { data: admin, isLoading } = useCurrentAdmin();
+  const router = useRouter();
 
-export default async function AdminSignInPage() {
-  // Already signed in? skip the form.
-  const admin = await getCurrentAdmin();
-  if (admin) redirect("/admin");
+  useEffect(() => {
+    if (isLoading) return;
+    if (admin) router.replace("/admin");
+  }, [admin, isLoading, router]);
+
+  if (isLoading || admin) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gray-50 text-sm text-gray-500">
+        Loading…
+      </div>
+    );
+  }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-50 p-4">

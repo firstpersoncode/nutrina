@@ -1,9 +1,9 @@
-import { requireAdminPage } from "@/app/(operational-dashboard)/api/services/server.auth";
+"use client";
+
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
 import { CourierStoreProvider } from "@/app/(operational-dashboard)/stores/couriers/context";
 import { CourierManager } from "./components/courier-manager";
 import type { ListParams } from "@/app/(operational-dashboard)/stores/list-store";
-
-export const metadata = { title: "Courier management" };
 
 const DEFAULT_PARAMS: ListParams = {
   page: 1,
@@ -12,8 +12,10 @@ const DEFAULT_PARAMS: ListParams = {
   order: "desc",
 };
 
-export default async function CouriersPage() {
-  const admin = await requireAdminPage(1, "/admin/couriers");
+export default function CouriersPage() {
+  const { admin, isLoading } = useRequireAdminPage(1, "/admin/couriers");
+
+  if (isLoading || !admin) return null;
 
   return (
     <div>

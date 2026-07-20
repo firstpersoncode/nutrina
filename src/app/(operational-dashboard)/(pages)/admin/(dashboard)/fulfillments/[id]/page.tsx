@@ -1,15 +1,17 @@
-import { requireAdminPage } from "@/app/(operational-dashboard)/api/services/server.auth";
+"use client";
+
+import { useParams } from "next/navigation";
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
 import FulfillmentDetail from "./components/detail";
 
-export const metadata = { title: "Fulfillment detail" };
+export default function FulfillmentDetailPage() {
+  const params = useParams<{ id: string }>();
+  const { admin, isLoading } = useRequireAdminPage(
+    2,
+    `/admin/fulfillments/${params.id}`,
+  );
 
-export default async function FulfillmentDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
-  await requireAdminPage(2, `/admin/fulfillments/${id}`);
+  if (isLoading || !admin) return null;
 
-  return <FulfillmentDetail id={id} />;
+  return <FulfillmentDetail id={params.id} />;
 }

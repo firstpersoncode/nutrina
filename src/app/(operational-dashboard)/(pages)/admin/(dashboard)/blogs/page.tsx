@@ -1,9 +1,9 @@
-import { requireAdminPage } from "@/app/(operational-dashboard)/api/services/server.auth";
+"use client";
+
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
 import { BlogStoreProvider } from "@/app/(operational-dashboard)/stores/blogs/context";
 import { BlogManager } from "./components/blog-manager";
 import type { ListParams } from "@/app/(operational-dashboard)/stores/list-store";
-
-export const metadata = { title: "Blogs" };
 
 const DEFAULT_PARAMS: ListParams = {
   page: 1,
@@ -12,8 +12,10 @@ const DEFAULT_PARAMS: ListParams = {
   order: "desc",
 };
 
-export default async function BlogsPage() {
-  await requireAdminPage(0, "/admin/blogs");
+export default function BlogsPage() {
+  const { admin, isLoading } = useRequireAdminPage(0, "/admin/blogs");
+
+  if (isLoading || !admin) return null;
 
   return (
     <div>

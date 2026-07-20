@@ -1,14 +1,16 @@
-import { requireAdminPage } from "@/app/(operational-dashboard)/api/services/server.auth";
+"use client";
+
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
 import { RefundRequestStoreProvider } from "@/app/(operational-dashboard)/stores/refund-requests/context";
 import { RefundRequestManager } from "./components/refund-request-manager";
 import type { ListParams } from "@/app/(operational-dashboard)/stores/list-store";
 
-export const metadata = { title: "Refund requests" };
-
 const DEFAULT_PARAMS: ListParams = { page: 1, pageSize: 20 };
 
-export default async function RefundRequestsPage() {
-  await requireAdminPage(3, "/admin/refund-requests");
+export default function RefundRequestsPage() {
+  const { admin, isLoading } = useRequireAdminPage(3, "/admin/refund-requests");
+
+  if (isLoading || !admin) return null;
 
   return (
     <div>

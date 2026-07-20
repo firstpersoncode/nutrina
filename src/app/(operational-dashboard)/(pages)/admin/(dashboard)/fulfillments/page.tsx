@@ -1,9 +1,9 @@
-import { requireAdminPage } from "@/app/(operational-dashboard)/api/services/server.auth";
+"use client";
+
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
 import { FulfillmentStoreProvider } from "@/app/(operational-dashboard)/stores/fulfillments/context";
 import { FulfillmentManager } from "./components/fulfillment-manager";
 import type { ListParams } from "@/app/(operational-dashboard)/stores/list-store";
-
-export const metadata = { title: "Fulfillments" };
 
 const DEFAULT_PARAMS: ListParams = {
   page: 1,
@@ -12,8 +12,10 @@ const DEFAULT_PARAMS: ListParams = {
   order: "desc",
 };
 
-export default async function FulfillmentsPage() {
-  await requireAdminPage(2, "/admin/fulfillments");
+export default function FulfillmentsPage() {
+  const { admin, isLoading } = useRequireAdminPage(2, "/admin/fulfillments");
+
+  if (isLoading || !admin) return null;
 
   return (
     <div>

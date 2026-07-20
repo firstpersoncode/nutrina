@@ -1,14 +1,14 @@
-import { requireAdminPage } from "@/app/(operational-dashboard)/api/services/server.auth";
+"use client";
+
+import { useParams } from "next/navigation";
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
 import Detail from "./detail";
 
-export const metadata = { title: "Order detail" };
+export default function OrderDetailPage() {
+  const params = useParams<{ id: string }>();
+  const { admin, isLoading } = useRequireAdminPage(2, `/admin/orders/${params.id}`);
 
-export default async function OrderDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
-  await requireAdminPage(2, `/admin/orders/${id}`);
-  return <Detail id={id} />;
+  if (isLoading || !admin) return null;
+
+  return <Detail id={params.id} />;
 }

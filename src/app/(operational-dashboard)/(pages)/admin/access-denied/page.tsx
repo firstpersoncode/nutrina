@@ -1,6 +1,6 @@
-import Link from "next/link";
+"use client";
 
-export const metadata = { title: "Access denied" };
+import Link from "next/link";
 
 export default function AccessDeniedPage() {
   return (

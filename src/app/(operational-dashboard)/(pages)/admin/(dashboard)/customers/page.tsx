@@ -1,9 +1,9 @@
-import { requireAdminPage } from "@/app/(operational-dashboard)/api/services/server.auth";
+"use client";
+
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
 import { CustomerStoreProvider } from "@/app/(operational-dashboard)/stores/customers/context";
 import { CustomerManager } from "./components/customer-manager";
 import type { CustomerListParams } from "@/app/(operational-dashboard)/api/services/client.customers";
-
-export const metadata = { title: "Customer management" };
 
 const DEFAULT_PARAMS: CustomerListParams = {
   page: 1,
@@ -12,8 +12,10 @@ const DEFAULT_PARAMS: CustomerListParams = {
   order: "desc",
 };
 
-export default async function CustomersPage() {
-  const admin = await requireAdminPage(1, "/admin/customers");
+export default function CustomersPage() {
+  const { admin, isLoading } = useRequireAdminPage(1, "/admin/customers");
+
+  if (isLoading || !admin) return null;
 
   return (
     <div>

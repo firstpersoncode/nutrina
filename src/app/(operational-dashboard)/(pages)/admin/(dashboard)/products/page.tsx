@@ -1,9 +1,9 @@
-import { requireAdminPage } from "@/app/(operational-dashboard)/api/services/server.auth";
+"use client";
+
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
 import { ProductStoreProvider } from "@/app/(operational-dashboard)/stores/products/context";
 import { ProductManager } from "./components/product-manager";
 import type { ListParams } from "@/app/(operational-dashboard)/stores/list-store";
-
-export const metadata = { title: "Product management" };
 
 const DEFAULT_PARAMS: ListParams = {
   page: 1,
@@ -12,8 +12,10 @@ const DEFAULT_PARAMS: ListParams = {
   order: "desc",
 };
 
-export default async function ProductsPage() {
-  const admin = await requireAdminPage(0, "/admin/products");
+export default function ProductsPage() {
+  const { admin, isLoading } = useRequireAdminPage(0, "/admin/products");
+
+  if (isLoading || !admin) return null;
 
   return (
     <div>
