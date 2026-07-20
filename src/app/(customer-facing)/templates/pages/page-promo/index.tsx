@@ -2,6 +2,11 @@ import {
   PromoCard,
   type PromoCardData,
 } from '@/app/(customer-facing)/components/promo-card';
+import {
+  listActivePromos,
+  getActivePromoLabels,
+} from '@/app/(customer-facing)/api/services/server.promos';
+import type { PromosResponse } from '@/app/(customer-facing)/api/services/client.promos';
 import PromoList from './components/promo-list';
 
 type PromoPageContent = {
@@ -16,17 +21,23 @@ export const DEFAULT_PROMO_CONTENT: Record<string, unknown> = {
   tagline: 'Current deals — applied automatically at checkout.',
 };
 
-// Intro (copy + featured strip) for the promo catalog page. The dynamic list
-// below it is business logic in the route, not CMS content.
-export default function PagePromoTemplate({
+export default async function PagePromoTemplate({
   content,
-  searchParams,
 }: {
   content: Record<string, unknown>;
-  searchParams?: Record<string, string | undefined>;
 }) {
   const c = content as PromoPageContent;
   const featured = c.featured?.items ?? [];
+
+  const [initialResult, initialLabels] = await Promise.all([
+    listActivePromos({ page: 1, pageSize: 9 }),
+    getActivePromoLabels(),
+  ]);
+
+  const initialData: PromosResponse = {
+    ...initialResult,
+    allLabels: initialLabels,
+  };
 
   return (
     <div className='mx-auto max-w-6xl px-4 py-8'>
@@ -49,7 +60,7 @@ export default function PagePromoTemplate({
           </section>
         )}
       </header>
-      <PromoList searchParams={searchParams} />
+      <PromoList initialData={initialData} />
     </div>
   );
 }

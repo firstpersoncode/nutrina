@@ -1,0 +1,21 @@
+import { NextRequest } from "next/server";
+import { handle, ok } from "@/app/(customer-facing)/lib/http";
+import { listActivePromos, getActivePromoLabels } from "@/app/(customer-facing)/api/repositories/promos";
+
+// GET /api/customer/client/v1/promos — paginated active promos for client-side
+// fetching. The repository read underneath is Redis-cached (Layer 1).
+export async function GET(req: NextRequest) {
+  return handle(async () => {
+    const sp = new URL(req.url).searchParams;
+    const page = Math.max(1, Number(sp.get("page")) || 1);
+    const pageSize = Math.min(100, Math.max(1, Number(sp.get("pageSize")) || 9));
+    const label = sp.get("label") ?? undefined;
+
+    const [result, allLabels] = await Promise.all([
+      listActivePromos({ page, pageSize, label }),
+      getActivePromoLabels(),
+    ]);
+
+    return ok({ ...result, allLabels });
+  });
+}

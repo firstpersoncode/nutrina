@@ -2,6 +2,11 @@ import {
   ProductCard,
   type ProductCardData,
 } from '@/app/(customer-facing)/components/product-card';
+import {
+  listActiveProducts,
+  getActiveProductLabels,
+} from '@/app/(customer-facing)/api/services/server.products';
+import type { ProductsResponse } from '@/app/(customer-facing)/api/services/client.products';
 import ProductList from './components/product-list';
 
 type ProductsPageContent = {
@@ -16,17 +21,27 @@ export const DEFAULT_PRODUCTS_CONTENT: Record<string, unknown> = {
   tagline: 'Balanced meals, ready when you are.',
 };
 
-// Intro (copy + featured strip) for the products catalog page. The dynamic
-// list/filters below it are business logic in the route, not CMS content.
-export default function PageProductsTemplate({
+// Server component — fetches page-1 data at build/request time for SEO and
+// passes it as initialData to the client list. The route stays static (no
+// searchParams read here); the client component handles pagination via
+// useSearchParams() + React Query.
+export default async function PageProductsTemplate({
   content,
-  searchParams,
 }: {
   content: Record<string, unknown>;
-  searchParams?: Record<string, string | undefined>;
 }) {
   const c = content as ProductsPageContent;
   const featured = c.featured?.items ?? [];
+
+  const [initialResult, initialLabels] = await Promise.all([
+    listActiveProducts({ page: 1, pageSize: 12 }),
+    getActiveProductLabels(),
+  ]);
+
+  const initialData: ProductsResponse = {
+    ...initialResult,
+    allLabels: initialLabels,
+  };
 
   return (
     <div className='mx-auto max-w-6xl px-4 py-8'>
@@ -49,7 +64,7 @@ export default function PageProductsTemplate({
           </section>
         )}
       </header>
-      <ProductList searchParams={searchParams} />
+      <ProductList initialData={initialData} />
     </div>
   );
 }

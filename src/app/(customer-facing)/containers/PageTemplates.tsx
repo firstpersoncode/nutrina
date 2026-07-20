@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import {
   getAllPages,
   getPageBySlug,
@@ -32,41 +33,36 @@ export async function generateStaticParams() {
 
 const Template = memo(function PageTemplate({
   template,
-  searchParams,
   content,
-  pathname,
 }: {
   template: string;
-  searchParams: Record<string, string | undefined>;
   content: Record<string, unknown>;
-  pathname: string;
 }) {
   const Comp = PAGE_TEMPLATES[template];
   if (!Comp) return notFound();
-  return <Comp content={content} searchParams={searchParams} pathname={pathname} />;
+  return <Comp content={content} />;
 });
 
+// NOTE: This server component does NOT read `searchParams` — that would force
+// the entire [...slug] route dynamic (no-store). Templates that need query
+// params read them client-side via useSearchParams() in their own client
+// components, wrapped in <Suspense> to satisfy static generation.
 export default async function Pages({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug?: string[] }>;
-  searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const { slug } = await params;
   const page = await getPageBySlug(slug?.join('/') ?? 'home');
   if (!page) notFound();
 
-  const sp = await searchParams;
-  const pathname = '/' + (slug?.join('/') ?? '');
-
   return (
-    <Template
-      template={page.template}
-      content={page.content as Record<string, unknown>}
-      searchParams={sp}
-      pathname={pathname}
-    />
+    <Suspense>
+      <Template
+        template={page.template}
+        content={page.content as Record<string, unknown>}
+      />
+    </Suspense>
   );
 }
 

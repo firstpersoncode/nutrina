@@ -2,6 +2,9 @@ import {
   BlogCard,
   type BlogCardData,
 } from '@/app/(customer-facing)/components/blog-card';
+import { listPublishedBlogs } from '@/app/(customer-facing)/api/services/server.blogs';
+import type { Paginated } from '@/app/(customer-facing)/lib/http';
+import type { PublicBlog } from '@/app/(customer-facing)/api/repositories/types';
 import BlogList from './components/blog-list';
 import { memo } from 'react';
 
@@ -17,18 +20,18 @@ export const DEFAULT_BLOG_CONTENT: Record<string, unknown> = {
   tagline: 'Short reads on eating well.',
 };
 
-// Intro (copy + featured strip) for the blog catalog page. The dynamic list
-// below it is business logic in this FE template, not CMS content.
-
-function PageBlogTemplate({
+async function PageBlogTemplate({
   content,
-  searchParams,
 }: {
   content: Record<string, unknown>;
-  searchParams?: Record<string, string | undefined>;
 }) {
   const c = content as BlogPageContent;
   const featured = c.featured?.items ?? [];
+
+  const initialData: Paginated<PublicBlog> = await listPublishedBlogs({
+    page: 1,
+    pageSize: 10,
+  });
 
   return (
     <div className='mx-auto max-w-4xl px-4 py-8'>
@@ -42,7 +45,7 @@ function PageBlogTemplate({
           <section className='mt-8'>
             {c.featuredTitle && (
               <h2 className='mb-4 text-lg font-semibold'>{c.featuredTitle}</h2>
-            )}
+                )}
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               {featured.map((b) => (
                 <BlogCard key={b.id} blog={b} />
@@ -51,7 +54,7 @@ function PageBlogTemplate({
           </section>
         )}
       </header>
-      <BlogList searchParams={searchParams} />
+      <BlogList initialData={initialData} />
     </div>
   );
 }

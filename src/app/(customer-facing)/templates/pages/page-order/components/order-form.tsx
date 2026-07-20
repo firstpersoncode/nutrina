@@ -2,7 +2,7 @@
 
 import { memo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useMutateCreateOrder } from '@/app/(customer-facing)/api/services/client.orders';
+import { useCreateOrder } from '@/app/(customer-facing)/api/services/client.orders';
 
 const DURATIONS = [
   { value: 'week', label: '1 week' },
@@ -20,7 +20,7 @@ export const OrderForm = memo(function OrderForm({
   ctaLabel?: string;
 }) {
   const router = useRouter();
-  const createOrder = useMutateCreateOrder();
+  const createOrder = useCreateOrder();
   const [durationKind, setDurationKind] = useState<string>('week');
   const [durationN, setDurationN] = useState('3');
   const [startsAt, setStartsAt] = useState('');
