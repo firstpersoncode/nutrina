@@ -1,6 +1,6 @@
 import "server-only";
 import { and, count, eq, ilike, notInArray, or, type SQL } from "drizzle-orm";
-import { db } from "@/db";
+import { db, withTransaction } from "@/db";
 import { customers, fulfillments, orders, paymentProofs, payments } from "@/db/schema";
 import { paginated, type Paginated } from "@/app/(operational-dashboard)/lib/http";
 import { orderClause, pickSort } from "@/app/(operational-dashboard)/api/repositories/query";
@@ -134,7 +134,7 @@ export async function markPaymentPaid(
   proof: { objectKey: string; fileName?: string; contentType?: string },
   uploadedBy: string,
 ) {
-  return db.transaction(async (tx) => {
+  return withTransaction(async (tx) => {
     const [paid] = await tx
       .update(payments)
       .set({ status: "paid", paidAt: new Date() })

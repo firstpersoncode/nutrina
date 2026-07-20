@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "@/app/(customer-facing)/lib/cache";
 import { cacheKeys, cacheTags, cacheTtl } from "@/app/(customer-facing)/lib/cacheKeys";
 import { and, eq } from "drizzle-orm";
-import { db } from "@/db";
+import { db, withTransaction } from "@/db";
 import { orderItems, orders, payments, products, promos } from "@/db/schema";
 
 export type OrderRow = typeof orders.$inferSelect;
@@ -34,7 +34,7 @@ export async function createOrderWithInvoice(input: {
   invoiceTotal: number;
   invoiceExpiredAt: Date;
 }) {
-  return db.transaction(async (tx) => {
+  return withTransaction(async (tx) => {
     const [o] = await tx
       .insert(orders)
       .values({

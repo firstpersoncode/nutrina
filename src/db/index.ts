@@ -1,7 +1,8 @@
 import { Pool as PgPool } from "pg";
 import { drizzle as drizzleNodePg } from "drizzle-orm/node-postgres";
-import { Pool as NeonPool, neonConfig } from "@neondatabase/serverless";
-import { drizzle as drizzleNeon } from "drizzle-orm/neon-serverless";
+import { neon, Pool as NeonPool } from "@neondatabase/serverless";
+import { drizzle as drizzleNeonHttp } from "drizzle-orm/neon-http";
+import { drizzle as drizzleNeonWs } from "drizzle-orm/neon-serverless";
 import * as schema from "./schema";
 
 const connectionString = process.env.DATABASE_URL;
@@ -22,30 +23,29 @@ function parseHost(cs: string): string | null {
 }
 
 /**
- * Two-driver strategy:
+ * Three-driver strategy:
  *
- *  - LOCAL DEV (host is localhost): keep `pg` (node-postgres) over raw TCP.
- *    Vanilla local Postgres doesn't speak Neon's WebSocket protocol, so the
- *    neon driver cannot connect to it. Node.js handles long-lived TCP sockets
- *    fine, so this branch is safe — and it NEVER runs on Cloudflare Workers
- *    (Workers can't reach `localhost`).
+ *  - LOCAL DEV (host is localhost): `pg` over TCP. Vanilla local Postgres
+ *    doesn't speak Neon's protocol, so the neon drivers can't connect.
+ *    Node.js handles TCP sockets fine; this branch never runs on Workers.
  *
- *  - PRODUCTION on Cloudflare Workers (managed Neon): use
- *    `@neondatabase/serverless` over WebSocket. The previous `pg` Pool was
- *    cached on `globalThis` and its `node:net` Sockets leaked reads across
- *    Worker requests, triggering Cloudflare's "cross-request promise
- *    resolution" cancellation. The neon driver's WebSocket lifecycle is
- *    bounded per request, so it's Workers-safe AND still supports
- *    `db.transaction()` (unlike the HTTP-only `neon()` client).
+ *  - PRODUCTION on Workers — READS/WRITES: `neon()` HTTP client via
+ *    `drizzle-orm/neon-http`. Each query is a stateless `fetch()` call —
+ *    zero persistent connections, zero idle WebSockets, fully Workers-safe.
+ *    This replaced a cached neon WebSocket Pool whose idle connections
+ *    leaked Promise rejections across Worker request boundaries (pg's
+ *    Query.handleError → callback firing in a different request context).
+ *
+ *  - PRODUCTION on Workers — TRANSACTIONS: `withTransaction()` creates a
+ *    TEMPORARY neon WebSocket Pool, runs the transaction, then immediately
+ *    calls `pool.end()` to close all WebSockets before returning. No idle
+ *    connections survive past the request, so no cross-request leaks.
+ *    Used by the 3 interactive `db.transaction()` call sites that need
+ *    results from prior queries within the same atomic block.
  */
 const host = parseHost(connectionString);
 const isLocal = host !== null && isLocalHost(host);
 
-/**
- * Local Postgres has no SSL. `pg` reads `sslmode` straight from the
- * connection string and it wins over an explicit `ssl` option, so we
- * strip the param for local hosts.
- */
 function buildLocalPgConfig(cs: string) {
   let url: URL | null = null;
   try {
@@ -59,42 +59,59 @@ function buildLocalPgConfig(cs: string) {
 }
 
 // --- DB instance construction ---------------------------------------------
-// Branches at module load; `connectionString` is narrowed to `string` here
-// by the early throw above, so no non-null assertions are needed at the
-// call sites below.
-//
 // Both drizzle adapters share the same query-builder surface
-// (`select`/`insert`/`update`/`delete`/`transaction`), so typing `db` as
-// the node-postgres variant and casting the neon variant keeps consumer
+// (`select`/`insert`/`update`/`delete`), so typing `db` as the
+// node-postgres variant and casting the neon variant keeps consumer
 // types stable while the runtime uses the correct Workers-safe driver.
 type DbInstance = ReturnType<typeof drizzleNodePg<typeof schema>>;
 let db: DbInstance;
 
 if (isLocal) {
-  // LOCAL DEV: `pg` over TCP. Node.js owns the sockets — no cross-request
-  // hazard because each Node process serves one request pool natively.
   const globalForDb = globalThis as unknown as { _pgPool?: PgPool };
   const pool =
     globalForDb._pgPool ?? new PgPool(buildLocalPgConfig(connectionString));
   if (process.env.NODE_ENV !== "production") globalForDb._pgPool = pool;
   db = drizzleNodePg(pool, { schema });
 } else {
-  // PRODUCTION on Cloudflare Workers: Neon over WebSocket. Modern Workers
-  // expose a global `WebSocket`; wire it through explicitly so the neon
-  // driver doesn't try to lazy-require the `ws` npm package (which isn't
-  // bundled). This is the official Neon-on-Workers setup.
-  if (typeof WebSocket !== "undefined") {
-    neonConfig.webSocketConstructor = WebSocket;
-  }
-  // Safe to cache: the neon Pool's underlying WebSockets are bounded to
-  // the request that issued each query, so reusing the Pool across Worker
-  // invocations does NOT leak Promises across requests.
-  const globalForNeon = globalThis as unknown as { _neonPool?: NeonPool };
-  const pool =
-    globalForNeon._neonPool ?? new NeonPool({ connectionString });
-  if (process.env.NODE_ENV !== "production") globalForNeon._neonPool = pool;
-  db = drizzleNeon(pool, { schema }) as unknown as DbInstance;
+  // Workers: neon HTTP client. Stateless fetch() per query — no
+  // persistent connections to leak across request boundaries.
+  const sql = neon(connectionString);
+  db = drizzleNeonHttp(sql, { schema }) as unknown as DbInstance;
 }
 
 export { db, schema };
 export type DB = typeof db;
+
+// --- Transaction helper ---------------------------------------------------
+// The neon-http driver does not support interactive transactions
+// (`db.transaction()` throws). This helper bridges that gap by creating a
+// short-lived WebSocket Pool for the duration of the transaction only.
+//
+// The Pool is created with `max: 1` and destroyed in `finally` via
+// `pool.end()`, which closes all WebSocket connections before the
+// function returns. No idle connections survive past the call, so there
+// are no stale WebSockets to fire error callbacks across the next
+// request's context.
+
+type TransactionClient = Parameters<Parameters<DbInstance["transaction"]>[0]>[0];
+
+export async function withTransaction<T>(
+  fn: (tx: TransactionClient) => Promise<T>,
+): Promise<T> {
+  if (isLocal) {
+    // Local dev: the pg-backed db supports transactions natively.
+    return db.transaction(fn);
+  }
+
+  // Workers: create a temporary WebSocket Pool, run the transaction,
+  // then immediately close all connections.
+  const pool = new NeonPool({ connectionString, max: 1 });
+  try {
+    const wsDb = drizzleNeonWs(pool, { schema });
+    return (await wsDb.transaction(
+      fn as Parameters<typeof wsDb.transaction>[0],
+    )) as T;
+  } finally {
+    await pool.end();
+  }
+}

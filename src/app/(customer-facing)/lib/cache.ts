@@ -8,47 +8,35 @@ import 'server-only';
 // gracefully: when Redis is unavailable the wrapped function runs directly
 // against the database (see the catch-all in `cache`), so the cache layer is
 // never a hard dependency.
+//
+// Uses @upstash/redis exclusively (HTTP-based, Workers-safe) for both local
+// dev and production. No ioredis / TCP sockets — those leak Promise
+// rejections across Worker request boundaries just like node-postgres did.
 import { Redis } from '@upstash/redis';
-import IORedis from 'ioredis';
 import { stableHash } from '@/app/(customer-facing)/lib/cacheKeys';
 
 const NAMESPACE = 'nutrina:cache';
 const TAG_NAMESPACE = 'nutrina:tag';
 
-type RedisLike = Redis | IORedis;
-type CacheState = { redis?: RedisLike };
+type CacheState = { redis?: Redis };
 const g = globalThis as unknown as { __customerCache?: CacheState };
 const state: CacheState = (g.__customerCache ??= {});
 
-const isLocalhost =
-  !process.env.REDIS_URL || process.env.REDIS_URL.includes('localhost');
-
-function getRedis(): RedisLike {
+function getRedis(): Redis {
   if (!state.redis) {
-    if (isLocalhost) {
-      const client = new IORedis(
-        process.env.REDIS_URL || 'redis://localhost:6379',
-      );
-      // Swallow connection errors so a missing Redis doesn't crash the
-      // process — `cache` already falls back to the DB on any thrown error.
-      client.on('error', () => {});
-      state.redis = client;
-    } else {
-      state.redis = new Redis({
-        url: process.env.REDIS_URL,
-        token: process.env.REDIS_TOKEN,
-        enableTelemetry: false,
-      });
-    }
+    state.redis = new Redis({
+      url: process.env.REDIS_URL,
+      token: process.env.REDIS_TOKEN,
+      enableTelemetry: false,
+    });
   }
   return state.redis;
 }
 
-// --- upstash / ioredis adapter -------------------------------------------
+// --- Upstash adapter ------------------------------------------------------
 
 async function adapterGet(key: string): Promise<string | null> {
-  const r = getRedis();
-  return (await r.get(key)) as string | null;
+  return (await getRedis().get(key)) as string | null;
 }
 
 async function adapterSet(
@@ -56,12 +44,7 @@ async function adapterSet(
   value: string,
   ttlSeconds: number,
 ): Promise<void> {
-  const r = getRedis();
-  if (isLocalhost) {
-    await (r as IORedis).set(key, value, 'EX', ttlSeconds);
-  } else {
-    await (r as Redis).set(key, value, { ex: ttlSeconds });
-  }
+  await getRedis().set(key, value, { ex: ttlSeconds });
 }
 
 async function adapterSadd(
@@ -69,28 +52,19 @@ async function adapterSadd(
   member: string,
   ttlSeconds: number,
 ): Promise<void> {
-  const r = getRedis() as unknown as {
-    sadd: (k: string, m: string) => Promise<number>;
-    expire: (k: string, s: number) => Promise<number>;
-  };
+  const r = getRedis();
   await r.sadd(setKey, member);
   // Refresh the index TTL so it always outlives its newest member.
   await r.expire(setKey, Math.max(ttlSeconds + 3600, 86400));
 }
 
 async function adapterSmembers(setKey: string): Promise<string[]> {
-  const r = getRedis() as unknown as {
-    smembers: (k: string) => Promise<string[] | null>;
-  };
-  return (await r.smembers(setKey)) ?? [];
+  return (await getRedis().smembers(setKey)) ?? [];
 }
 
 async function adapterDel(keys: string[]): Promise<void> {
   if (!keys.length) return;
-  const r = getRedis() as unknown as {
-    del: (...k: string[]) => Promise<number>;
-  };
-  await r.del(...keys);
+  await getRedis().del(...keys);
 }
 
 // --- public API -----------------------------------------------------------
