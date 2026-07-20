@@ -1,13 +1,26 @@
-import { Suspense } from "react";
-import { redirect } from "next/navigation";
-import { getCurrentCourier } from "@/app/(delivery-dashboard)/api/services/server.auth";
+"use client";
+
+import { Suspense, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useCurrentCourier } from "@/app/(delivery-dashboard)/api/services/client.auth";
 import { CourierSignInForm } from "./components/courier-sign-in-form";
 
-export const metadata = { title: "Sign in" };
+export default function CourierSignInPage() {
+  const { data: courier, isLoading } = useCurrentCourier();
+  const router = useRouter();
 
-export default async function CourierSignInPage() {
-  const courier = await getCurrentCourier();
-  if (courier) redirect("/courier/delivery");
+  useEffect(() => {
+    if (isLoading) return;
+    if (courier) router.replace("/courier/delivery");
+  }, [courier, isLoading, router]);
+
+  if (isLoading || courier) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gray-50 text-sm text-gray-500">
+        Loading…
+      </div>
+    );
+  }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-50 p-4">

@@ -1,7 +1,7 @@
+"use client";
+
 import { Suspense } from "react";
 import { LocationActivation } from "./components/location-activation";
-
-export const metadata = { title: "Enable location" };
 
 export default function CourierLocationPage() {
   return (

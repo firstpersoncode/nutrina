@@ -1,10 +1,12 @@
-import { requireCourierPage } from "@/app/(delivery-dashboard)/api/services/server.auth";
+"use client";
+
+import { useRequireCourierPage } from "@/app/(delivery-dashboard)/api/services/client.auth";
 import { DeliveryBoard } from "./components/delivery-board";
 
-export const metadata = { title: "Delivery" };
+export default function DeliveryPage() {
+  const { courier, isLoading } = useRequireCourierPage("/courier/delivery");
 
-export default async function DeliveryPage() {
-  await requireCourierPage("/courier/delivery");
+  if (isLoading || !courier) return null;
 
   return (
     <div className="mx-auto max-w-lg">
