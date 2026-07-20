@@ -33,7 +33,13 @@ export const getPublicPageBySlug = cache(
     const [row] = await db
       .select()
       .from(pages)
-      .where(and(eq(pages.slug, slug), eq(pages.status, 'published')))
+      .where(
+        and(
+          eq(pages.slug, slug),
+          eq(pages.status, 'published'),
+          eq(pages.isPrivate, false),
+        ),
+      )
       .limit(1);
     if (!row) return null;
     const content = (await resolveEntityRefs(
