@@ -1,19 +1,24 @@
+// import { apiServer } from '@/app/(customer-facing)/lib/api-server';
 import { redirect } from 'next/navigation';
-import { cache } from 'react';
+import { BASE_URL } from '../../lib/api-server';
+// import { findCustomerByToken } from '../repositories/customers';
+// import { setCustomerCookie } from '../../lib/customer-session';
+const basePath = '/v1/auth/token';
 
-const basePath = '/api/customer/server/v1/auth/token';
-
-/**
- * Token-based auth: redirects the BROWSER to the Route Handler at
- * `/api/customer/server/v1/auth/token`, which validates the lead token,
- * sets the `nutrina_customer` cookie on the browser response (Route Handlers
- * can set cookies — server components and server-side fetch cannot), then
- * 302-redirects back to `next` without the token in the URL.
- */
-export const authenticateWithToken = cache(async function authenticateWithToken(
+export const authenticateWithToken = async function authenticateWithToken(
   token: string,
   next: string,
 ): Promise<void> {
-  const params = new URLSearchParams({ token, next });
-  redirect(`${basePath}?${params.toString()}`);
-});
+  // await apiServer.get(basePath, {
+  //   params: { token, next },
+  // });
+
+  // if (token) {
+  //   const customer = await findCustomerByToken(token);
+  //   if (customer) {
+  //     setCustomerCookie(customer.id);
+  //   }
+  // }
+
+  redirect(`${BASE_URL}${basePath}?token=${token}&next=${next}`);
+};

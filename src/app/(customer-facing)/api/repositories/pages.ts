@@ -26,7 +26,7 @@ export const getAllPublicPages = cache(
   [cacheTags.pages],
 );
 
-export const getPublicPageBySlug = cache(
+export const getPublishedPageBySlug = cache(
   cacheKeys.page.bySlug,
   cacheTtl.page,
   async (slug: string): Promise<PublicPage | null> => {
@@ -37,7 +37,6 @@ export const getPublicPageBySlug = cache(
         and(
           eq(pages.slug, slug),
           eq(pages.status, 'published'),
-          eq(pages.isPrivate, false),
         ),
       )
       .limit(1);

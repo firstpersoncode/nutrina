@@ -65,5 +65,3 @@ export default async function Pages({
     </Suspense>
   );
 }
-
-Pages.displayName = 'Pages';

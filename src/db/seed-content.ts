@@ -2,7 +2,7 @@ import "dotenv/config";
 import { randomInt } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { db } from "./index";
-import { admins, blogs, pages, products, promos, siteConfig } from "./schema";
+import { admins, blogs, features, pages, products, promos, siteConfig } from "./schema";
 
 /**
  * Seed demo CONTENT: products, promos, site config, blogs, and CMS pages.
@@ -297,34 +297,6 @@ async function main() {
         featured: { __entity: "blogs", codes: blogRow?.code ? [blogRow.code] : [] },
       },
     },
-    {
-      slug: "order",
-      title: "Order",
-      template: "page-order",
-      content: {
-        title: "Place Your Order",
-        tagline: "Choose your plan duration and preferred delivery time. Promos are applied automatically when eligible.",
-        ctaLabel: "Place Order",
-      },
-    },
-    {
-      slug: "invoice",
-      title: "Invoice",
-      template: "page-invoice",
-      content: {
-        featuredTitle: "Your Invoice",
-      },
-    },
-    {
-      slug: "customer",
-      title: "Customer",
-      template: "page-customer",
-      content: {
-        tagLineExistingUser: "Tell us who you are and where to deliver. We use your WhatsApp number for order updates and verification. Your info is saved to this device so you can check out faster.",
-        tagLineNewUser: "Please enter your details below to complete your profile.",
-        ctaLabel: "Save Info",
-      },
-    },
   ];
   for (const p of seedPages) {
     await db
@@ -342,6 +314,55 @@ async function main() {
       .onConflictDoNothing({ target: pages.slug });
   }
   console.log("pages:", seedPages.map((p) => p.slug).join(", "));
+
+  /* ---------------------------------------------------------- CMS features */
+  const seedFeatures = [
+    {
+      slug: "order",
+      title: "Order",
+      template: "feature-order",
+      content: {
+        title: "Place Your Order",
+        tagline: "Choose your plan duration and preferred delivery time. Promos are applied automatically when eligible.",
+        ctaLabel: "Place Order",
+        productsPath: "/products",
+      },
+    },
+    {
+      slug: "invoice",
+      title: "Invoice",
+      template: "feature-invoice",
+      content: {
+        featuredTitle: "Your Invoice",
+      },
+    },
+    {
+      slug: "customer",
+      title: "Customer",
+      template: "feature-customer",
+      content: {
+        tagLineExistingUser: "Tell us who you are and where to deliver. We use your WhatsApp number for order updates and verification. Your info is saved to this device so you can check out faster.",
+        tagLineNewUser: "Please enter your details below to complete your profile.",
+        ctaLabel: "Save Info",
+      },
+    },
+  ];
+  for (const f of seedFeatures) {
+    await db
+      .insert(features)
+      .values({
+        code: genCode("FT"),
+        slug: f.slug,
+        title: f.title,
+        template: f.template,
+        status: "published",
+        publishedAt: now,
+        content: f.content,
+        createdBy: adminId,
+      })
+      .onConflictDoNothing({ target: features.slug });
+  }
+  console.log("features:", seedFeatures.map((f) => f.slug).join(", "));
 
   console.log("Done.");
   process.exit(0);

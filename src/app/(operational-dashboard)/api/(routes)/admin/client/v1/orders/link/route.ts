@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
 
     const orderLink = await signOrderLink(customerId, product.code);
 
-    const url = `${env.appUrl()}/order?token=${token}&order=${orderLink}`
+    const url = `${env.appUrl()}/f/order?token=${token}&order=${orderLink}`
 
     return ok({ order: orderLink, token, url });
   });

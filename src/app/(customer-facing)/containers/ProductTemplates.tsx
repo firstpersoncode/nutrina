@@ -45,7 +45,7 @@ const Template = memo(function ProductTemplate({
   return <Comp product={product} content={content} />;
 });
 
-export default async function ProductDetails({
+export default async function ProductTemplates({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -64,5 +64,3 @@ export default async function ProductDetails({
     </Suspense>
   );
 }
-
-ProductDetails.displayName = 'ProductDetails';

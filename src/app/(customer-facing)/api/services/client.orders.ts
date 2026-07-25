@@ -48,7 +48,7 @@ export interface OrderVerifyData {
 export function useQueryOrderVerify(orderCode: string | null) {
   return useApiQuery<OrderVerifyData>(
     queryKeys.orders.verify(orderCode ?? ""),
-    `/v1/orders/verify?order=${encodeURIComponent(orderCode ?? "")}`,
+    `${basePath}/verify?order=${encodeURIComponent(orderCode ?? "")}`,
     { enabled: !!orderCode, staleTime: 60_000 },
   );
 }
@@ -69,7 +69,7 @@ export interface InvoiceData {
 export function useQueryInvoice(invoiceCode: string | null) {
   return useApiQuery<InvoiceData>(
     queryKeys.orders.invoice(invoiceCode ?? ""),
-    `/v1/orders/invoice?code=${encodeURIComponent(invoiceCode ?? "")}`,
+    `${basePath}/invoice?code=${encodeURIComponent(invoiceCode ?? "")}`,
     { enabled: !!invoiceCode, staleTime: 30_000 },
   );
 }

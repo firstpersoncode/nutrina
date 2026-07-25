@@ -47,7 +47,7 @@ const Template = memo(function BlogTemplate({
   return <Comp blog={blog} content={content} />;
 });
 
-export default async function BlogDetails({
+export default async function BlogTemplates({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -66,5 +66,3 @@ export default async function BlogDetails({
     </Suspense>
   );
 }
-
-BlogDetails.displayName = 'BlogDetails';

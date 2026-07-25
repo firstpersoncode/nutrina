@@ -1,7 +1,9 @@
-import type { Paginated } from '@/app/(customer-facing)/lib/http';
 import { cache } from 'react';
 import { withNextCache } from '@/app/(customer-facing)/lib/next-cache';
-import { cacheTags, nextCacheKeyParts } from '@/app/(customer-facing)/lib/cacheKeys';
+import {
+  cacheTags,
+  nextCacheKeyParts,
+} from '@/app/(customer-facing)/lib/cacheKeys';
 import {
   listActivePromos as listActivePromosRepo,
   getPublicPromo,
@@ -34,27 +36,21 @@ async function _getProductsForPromo(promoId: string) {
 }
 
 export const getPromoByCode = cache(
-  withNextCache(
-    _getPromoByCode,
-    nextCacheKeyParts.promo.byCode,
-    { tags: [cacheTags.promos] },
-  ),
+  withNextCache(_getPromoByCode, nextCacheKeyParts.promo.byCode, {
+    tags: [cacheTags.promos],
+  }),
 );
 
 export const listActivePromos = cache(
-  withNextCache(
-    _listActivePromos,
-    nextCacheKeyParts.promo.list,
-    { tags: [cacheTags.promos] },
-  ),
+  withNextCache(_listActivePromos, nextCacheKeyParts.promo.list, {
+    tags: [cacheTags.promos],
+  }),
 );
 
 export const getActivePromoLabels = cache(
-  withNextCache(
-    _getActivePromoLabels,
-    nextCacheKeyParts.promo.labels,
-    { tags: [cacheTags.promos] },
-  ),
+  withNextCache(_getActivePromoLabels, nextCacheKeyParts.promo.labels, {
+    tags: [cacheTags.promos],
+  }),
 );
 
 export const getProductsForPromo = cache(

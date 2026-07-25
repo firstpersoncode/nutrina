@@ -64,5 +64,3 @@ export default async function PromoTemplates({
     </Suspense>
   );
 }
-
-PromoTemplates.displayName = 'PromoTemplates';

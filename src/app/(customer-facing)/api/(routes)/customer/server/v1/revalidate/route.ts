@@ -14,6 +14,7 @@ const TAG_ALIASES: Record<string, string[]> = {
   promos: [cacheTags.promos],
   blogs: [cacheTags.blogs],
   pages: [cacheTags.pages],
+  features: [cacheTags.features],
   'site-config': [cacheTags.siteConfig],
   'payment-methods': [cacheTags.paymentMethods],
   search: [cacheTags.search],

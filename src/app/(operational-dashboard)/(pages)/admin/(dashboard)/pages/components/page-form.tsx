@@ -102,6 +102,16 @@ export function PageForm({
         </F>
       </div>
 
+      {!isPrivate && <details className="rounded border p-3">
+        <summary className="cursor-pointer text-sm font-medium">SEO / meta</summary>
+        <div className="mt-3 space-y-3">
+          <F label="Description"><textarea className="input" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} /></F>
+          <F label="Meta title"><input className="input" value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} /></F>
+          <F label="Meta description"><input className="input" value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} /></F>
+          <F label="Meta tags (comma)"><input className="input" value={metaTags} onChange={(e) => setMetaTags(e.target.value)} /></F>
+        </div>
+      </details>}
+
       <div>
         <div className="mb-2 text-sm font-semibold uppercase text-gray-400">
           Content — {template}
@@ -112,16 +122,6 @@ export function PageForm({
           <p className="text-sm text-red-600">Unknown template &quot;{template}&quot;.</p>
         )}
       </div>
-
-      <details className="rounded border p-3">
-        <summary className="cursor-pointer text-sm font-medium">SEO / meta</summary>
-        <div className="mt-3 space-y-3">
-          <F label="Description"><textarea className="input" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} /></F>
-          <F label="Meta title"><input className="input" value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} /></F>
-          <F label="Meta description"><input className="input" value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} /></F>
-          <F label="Meta tags (comma)"><input className="input" value={metaTags} onChange={(e) => setMetaTags(e.target.value)} /></F>
-        </div>
-      </details>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="flex gap-2">

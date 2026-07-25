@@ -31,6 +31,7 @@ export const cacheTtl = {
   promo: 60 * 60,
   blog: 60 * 60,
   page: 60 * 60,
+  feature: 60 * 60,
   siteConfig: 30 * 60, // 30m
   paymentMethod: 60 * 60,
   search: 60, // 1m — derived from catalog, short
@@ -60,6 +61,9 @@ export const cacheKeys = {
   page: {
     all: 'pages:all',
     bySlug: 'page:by-slug',
+  },
+  feature: {
+    bySlug: 'feature:by-slug',
   },
   siteConfig: {
     get: 'site-config:global',
@@ -99,6 +103,8 @@ export const cacheTags = {
   blog: (slug: string) => `blog:${slug}`,
   pages: 'pages',
   page: (slug: string) => `page:${slug}`,
+  features: 'features',
+  feature: (slug: string) => `feature:${slug}`,
   siteConfig: 'site-config',
   paymentMethods: 'payment-methods',
   search: 'search',
@@ -131,6 +137,9 @@ export const nextCacheKeyParts = {
   page: {
     all: ['customer', 'page', 'all'],
     bySlug: ['customer', 'page', 'by-slug'],
+  },
+  feature: {
+    bySlug: ['customer', 'feature', 'by-slug'],
   },
   siteConfig: ['customer', 'site-config'],
   paymentMethod: ['customer', 'payment-methods'],
