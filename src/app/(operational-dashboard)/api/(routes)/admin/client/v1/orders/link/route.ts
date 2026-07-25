@@ -7,7 +7,7 @@ import {
   ok,
 } from '@/app/(operational-dashboard)/lib/http';
 import { signOrderLink } from './lib/order-link';
-import { env } from '@/app/(operational-dashboard)/lib/env';
+import { resolveAppUrl } from '@/app/(operational-dashboard)/lib/env';
 import { findActiveProductForLink } from '@/app/(operational-dashboard)/api/repositories/orders';
 
 const schema = z.object({
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
 
     const orderLink = await signOrderLink(product.code);
 
-    const url = `${env.appUrl()}/f/order?order=${orderLink}`;
+    const url = `${resolveAppUrl(req)}/f/order?order=${orderLink}`;
 
     return ok({ order: orderLink, url });
   });

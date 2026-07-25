@@ -1,4 +1,6 @@
 // Operational-dashboard env access (module-owned).
+import type { NextRequest } from "next/server";
+
 function required(key: string): string {
   const v = process.env[key];
   if (!v) throw new Error(`Missing required env var: ${key}`);
@@ -6,6 +8,31 @@ function required(key: string): string {
 }
 function optional(key: string, fallback = ""): string {
   return process.env[key] ?? fallback;
+}
+
+/**
+ * Resolve the public base URL for link generation.
+ *
+ * Prefers the explicitly configured NEXT_PUBLIC_APP_URL so it stays stable
+ * across redirects/edge hops. When unset (e.g. missing prod config), derives
+ * the base URL from the incoming request headers (x-forwarded-host/proto) so
+ * generated links never fall back to http://localhost:3000 in production.
+ */
+export function resolveAppUrl(req?: NextRequest): string {
+  const configured = optional("NEXT_PUBLIC_APP_URL", "").replace(/\/+$/, "");
+  if (configured) return configured;
+
+  if (req) {
+    const xfProto = req.headers.get("x-forwarded-proto");
+    const xfHost = req.headers.get("x-forwarded-host");
+    const host = xfHost ?? req.headers.get("host");
+    if (host) {
+      const proto = xfProto ?? (host.startsWith("localhost") ? "http" : "https");
+      return `${proto}://${host}`;
+    }
+  }
+
+  return "http://localhost:3000";
 }
 
 export const env = {
