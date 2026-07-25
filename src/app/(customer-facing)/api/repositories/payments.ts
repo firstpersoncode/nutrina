@@ -30,16 +30,6 @@ export async function setPaymentMethod(paymentId: string, method: string) {
   await db.update(payments).set({ method }).where(eq(payments.id, paymentId));
 }
 
-export async function setPaymentGatewayRef(
-  paymentId: string,
-  gatewayOrderId: string,
-) {
-  await db
-    .update(payments)
-    .set({ method: "midtrans", gatewayRef: gatewayOrderId })
-    .where(eq(payments.id, paymentId));
-}
-
 export async function updatePaymentFromWebhook(
   gatewayRef: string,
   data: { status: "pending" | "paid" | "expired"; gatewayPayload: unknown; paidAt?: Date },

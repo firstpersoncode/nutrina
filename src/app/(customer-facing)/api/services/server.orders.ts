@@ -23,11 +23,3 @@ export const getOrderByCode = cache(async function getOrderByCode(
   if (!order) throw new Error('Order not found');
   return order;
 });
-
-export const getOrderById = cache(async function getOrderById(
-  orderId: string,
-): Promise<OrderAggregate> {
-  const order = await fetchOrderByCode(orderId);
-  if (!order) throw new Error('Order not found');
-  return order;
-});

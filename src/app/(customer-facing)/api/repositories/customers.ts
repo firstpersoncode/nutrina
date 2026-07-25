@@ -129,12 +129,3 @@ export async function updateAddress(
     .returning();
   return row;
 }
-
-export async function deleteAddress(id: string) {
-  await db.delete(addresses).where(eq(addresses.id, id));
-}
-
-export async function setPrimaryAddress(ownerId: string, id: string) {
-  await db.update(addresses).set({ isPrimary: false }).where(eq(addresses.ownerId, ownerId));
-  await db.update(addresses).set({ isPrimary: true }).where(eq(addresses.id, id));
-}

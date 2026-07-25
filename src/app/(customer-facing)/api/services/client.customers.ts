@@ -1,7 +1,7 @@
 import { apiClient } from '@/app/(customer-facing)/lib/api-client';
 import { QueryObserverOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useApiQuery } from '@/app/(customer-facing)/lib/query';
-import { queryCustomerKeys, queryKeys } from '@/app/(customer-facing)/lib/query-keys';
+import { queryKeys } from '@/app/(customer-facing)/lib/query-keys';
 
 const basePath = "/v1/customers"
 
@@ -22,8 +22,6 @@ export interface Customer {
   phone: string;
   addresses: Address[];
 }
-
-export { queryCustomerKeys };
 
 export const useQueryCustomer = (
   params?: Omit<QueryObserverOptions<{ customer: Customer | null }>, 'queryKey' | 'queryFn'>,
@@ -94,30 +92,6 @@ export const useMutateUpdateAddress = () => {
     mutationFn: async (params: { id: string; data: Partial<AddressPayload> }): Promise<AddressRow> => {
       const { data: row } = await apiClient.patch<AddressRow>(`${basePath}/address/${params.id}`, params.data);
       return row;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.customer.me() });
-    },
-  });
-};
-
-export const useMutateSetPrimaryAddress = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (id: string): Promise<void> => {
-      await apiClient.post(`${basePath}/address/${id}/primary`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.customer.me() });
-    },
-  });
-};
-
-export const useMutateDeleteAddress = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (id: string): Promise<void> => {
-      await apiClient.delete(`${basePath}/address/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.customer.me() });

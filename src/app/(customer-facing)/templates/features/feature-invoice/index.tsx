@@ -36,9 +36,10 @@ async function FeatureInvoiceTemplate({
   searchParams?: Promise<Record<string, string | undefined>>;
 }) {
   const c = content as InvoiceContent;
-  // The [code] segment now carries the invoice (payment) code.
   const sp = await searchParams;
   const invoiceCode = sp?.code;
+  if (!invoiceCode) notFound();
+
   const customer = await getCustomer();
   if (!customer) notFound();
 
