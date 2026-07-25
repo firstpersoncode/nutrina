@@ -6,7 +6,8 @@ import { idr } from '@/app/(customer-facing)/lib/format';
 import { OrderForm } from './components/order-form';
 import { verifyOrderLink } from './lib/order-link';
 import { memo } from 'react';
-import { authenticateWithToken } from '@/app/(customer-facing)/api/services/server.auth';
+import { getCustomer } from '@/app/(customer-facing)/api/services/server.customers';
+import { redirect } from 'next/navigation';
 
 type OrderContent = {
   title: string;
@@ -45,17 +46,6 @@ async function FeatureOrderTemplate({
     );
   }
 
-  if (sp?.token) {
-    const search = new URLSearchParams({
-      order: encodeURIComponent(order),
-    });
-    await authenticateWithToken(
-      sp.token,
-      `/f/${paths.slug.join('/')}?${search.toString()}`,
-    );
-    return;
-  }
-
   const link = await verifyOrderLink(order!);
   if (!link) {
     return (
@@ -71,7 +61,18 @@ async function FeatureOrderTemplate({
     );
   }
 
-  const productCode = link?.productId;
+  const search = new URLSearchParams({
+    order: encodeURIComponent(order),
+  });
+
+  const orderPath = `/f/${paths.slug.join('/')}?${search.toString()}`;
+
+  const customer = await getCustomer();
+  if (!customer) {
+    redirect(`/f/customer?redirect=${encodeURI(orderPath)}`);
+  }
+
+  const productCode = link.productId;
 
   if (!productCode) {
     return (

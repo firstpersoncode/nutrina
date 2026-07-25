@@ -49,7 +49,7 @@ export function useOrder(code: string | null) {
 
 export function useGenerateOrderLink() {
   return useMutation({
-    mutationFn: async (input: { productId: string; customerId: string }): Promise<{ url: string }> => {
+    mutationFn: async (input: { productId: string; }): Promise<{ url: string }> => {
       const { data } = await apiClient.post(`${basePath}/link`, input);
       return data;
     },

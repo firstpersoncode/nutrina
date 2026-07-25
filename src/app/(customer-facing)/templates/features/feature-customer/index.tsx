@@ -2,6 +2,8 @@ import { getCustomer } from '@/app/(customer-facing)/api/services/server.custome
 import { CustomerInfoForm } from './components/customer-info-form';
 import { memo } from 'react';
 import { authenticateWithToken } from '@/app/(customer-facing)/api/services/server.auth';
+import { redirect } from 'next/navigation';
+import { verifyCustomerLink } from './lib/customer-link';
 
 type CustomerContent = {
   tagLineExistingUser: string;
@@ -24,9 +26,14 @@ async function FeatureCustomerTemplate({
   const c = content as CustomerContent;
   const sp = await searchParams;
 
-  if (sp?.token) {
-    await authenticateWithToken(sp.token, `/f/${paths.slug.join('/')}`);
-    return;
+  if (sp?.customer) {
+    const link = await verifyCustomerLink(sp.customer);
+    if (link?.leadToken) {
+      authenticateWithToken(
+        link.leadToken,
+        `/f/${paths.slug.join('/')}`,
+      );
+    }
   }
 
   const customer = await getCustomer();

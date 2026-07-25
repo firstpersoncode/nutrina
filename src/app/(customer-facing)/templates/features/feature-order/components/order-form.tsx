@@ -45,7 +45,7 @@ export const OrderForm = memo(function OrderForm({
         deliveryTime,
         notes: note ? { [productId]: note } : undefined,
       });
-      router.push(`/invoice?code=${invoiceCode}`);
+      router.push(`/f/invoice?code=${invoiceCode}`);
     } catch {
       // error surfaced via createOrder.error
     }

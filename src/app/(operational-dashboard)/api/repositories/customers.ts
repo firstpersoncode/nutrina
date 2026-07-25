@@ -82,7 +82,7 @@ export async function createLeadCustomer(input: {
   email: string;
   phone: string;
   createdBy: string;
-}): Promise<{ id: string; leadToken: string | null }> {
+}): Promise<{ id: string; leadToken: string }> {
   const [row] = await db
     .insert(customers)
     .values(input)

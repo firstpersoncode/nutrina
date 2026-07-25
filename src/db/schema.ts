@@ -159,7 +159,7 @@ export const customers = pgTable(
     phone: text("phone").notNull(), // whatsapp
     // lead capture: admin-generated session token; identifies the customer when
     // they open the info-capture link and submit the form.
-    leadToken: uuid("lead_token").defaultRandom(),
+    leadToken: uuid("lead_token").defaultRandom().notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

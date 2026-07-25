@@ -3,16 +3,12 @@
 import { useState } from "react";
 import { useGenerateOrderLink } from "@/app/(operational-dashboard)/api/services/client.orders";
 import { useProduct } from "@/app/(operational-dashboard)/api/services/client.products";
-import { useCustomers } from "@/app/(operational-dashboard)/api/services/client.customers";
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { idr } from "@/app/(operational-dashboard)/lib/format";
 import type { ProductRow } from "@/app/(operational-dashboard)/api/services/client.products";
-import type { CustomerRow } from "@/app/(operational-dashboard)/api/services/client.customers";
 
 export function OrderLinkGenerator() {
   const [open, setOpen] = useState(false);
-  const [customerId, setCustomerId] = useState("");
-  const [custSearch, setCustSearch] = useState("");
   const [url, setUrl] = useState<string | null>(null);
 
   // Product is entered by code, verified, then selected.
@@ -24,16 +20,10 @@ export function OrderLinkGenerator() {
 
   const lookup = useProduct(lookupCode);
 
-  const customers = useCustomers({
-    page: 1,
-    pageSize: 20,
-    q: custSearch || undefined,
-  });
-
   async function generate() {
     if (!product) return;
     setUrl(null);
-    const res = await gen.mutateAsync({ productId: product.id, customerId });
+    const res = await gen.mutateAsync({ productId: product.id });
     setUrl(res.url);
   }
 
@@ -100,26 +90,9 @@ export function OrderLinkGenerator() {
         )}
       </div>
 
-      {/* Customer */}
-      <label className="block space-y-1">
-        <span className="text-sm font-medium">Customer</span>
-        <input
-          className="input mb-1"
-          placeholder="Search customer name/email/phone…"
-          value={custSearch}
-          onChange={(e) => setCustSearch(e.target.value)}
-        />
-        <select className="input" value={customerId} onChange={(e) => setCustomerId(e.target.value)}>
-          <option value="">Select customer…</option>
-          {customers.data?.data.map((c: CustomerRow) => (
-            <option key={c.id} value={c.id}>{c.name} — {c.email}</option>
-          ))}
-        </select>
-      </label>
-
       <button
         onClick={generate}
-        disabled={!product || !customerId || gen.isPending}
+        disabled={!product || gen.isPending}
         className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-60"
       >
         {gen.isPending ? "Generating…" : "Generate link"}
