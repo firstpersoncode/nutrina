@@ -175,7 +175,7 @@ function OrderDetail({ code }: { code: string }) {
               <>
                 {it.product?.code ? (
                   <a
-                    href={`/admin/products?code=${it.product.code}`}
+                    href={`/admin/store/products?code=${it.product.code}`}
                     target='_blank'
                     rel='noopener noreferrer'
                     className='font-mono text-brand-dark hover:underline mr-2'
@@ -200,7 +200,7 @@ function OrderDetail({ code }: { code: string }) {
             l={
               p.code ? (
                 <a
-                  href={`/admin/payments/${p.code}`}
+                  href={`/admin/finance/payments/${p.code}`}
                   target='_blank'
                   rel='noopener noreferrer'
                   className='font-mono text-brand-dark hover:underline'
@@ -229,7 +229,7 @@ function OrderDetail({ code }: { code: string }) {
               l={
                 r.code ? (
                   <a
-                    href={`/admin/refunds/${r.code}`}
+                    href={`/admin/finance/refunds/${r.code}`}
                     target='_blank'
                     rel='noopener noreferrer'
                     className='font-mono text-brand-dark hover:underline'

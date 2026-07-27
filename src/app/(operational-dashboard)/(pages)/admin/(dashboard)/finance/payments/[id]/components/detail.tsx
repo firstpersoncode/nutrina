@@ -34,7 +34,7 @@ export default function Detail({ id }: { id: string }) {
             k="Order"
             v={
               (payment.order as any)?.code ? (
-                <Link target="_blank" href={`/admin/orders/${(payment.order as any).code}`} className="font-mono text-brand-dark hover:underline">
+                <Link target="_blank" href={`/admin/store/orders/${(payment.order as any).code}`} className="font-mono text-brand-dark hover:underline">
                   {(payment.order as any).code}
                 </Link>
               ) : "—"

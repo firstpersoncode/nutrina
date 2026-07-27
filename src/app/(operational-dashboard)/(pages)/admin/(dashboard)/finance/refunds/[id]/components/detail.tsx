@@ -54,7 +54,7 @@ export default function Detail({ id }: { id: string }) {
             k="Order"
             v={
               any.order?.code ? (
-                <Link href={`/admin/orders/${any.order.code}`} className="font-mono text-brand-dark hover:underline">
+                <Link href={`/admin/store/orders/${any.order.code}`} className="font-mono text-brand-dark hover:underline">
                   {any.order.code}
                 </Link>
               ) : "—"

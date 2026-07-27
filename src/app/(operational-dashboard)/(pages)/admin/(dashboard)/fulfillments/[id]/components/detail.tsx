@@ -33,7 +33,7 @@ export default function FulfillmentDetail({ id }: { id: string }) {
             k="Order"
             v={
               fulfillment.order?.code ? (
-                <Link target="_blank" href={`/admin/orders/${fulfillment.order.code}`} className="font-mono text-brand-dark hover:underline">
+                <Link target="_blank" href={`/admin/store/orders/${fulfillment.order.code}`} className="font-mono text-brand-dark hover:underline">
                   {fulfillment.order.code}
                 </Link>
               ) : "—"

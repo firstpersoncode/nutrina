@@ -135,7 +135,7 @@ export default function Detail({ id }: { id: string }) {
                 <li key={p.id} className="flex items-center justify-between px-4 py-2 text-sm">
                   <span className="flex items-center gap-2">
                     {p.code ? (
-                      <a href={`/admin/payments/${p.code}`} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-brand-dark hover:underline">
+                      <a href={`/admin/finance/payments/${p.code}`} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-brand-dark hover:underline">
                         {p.code}
                       </a>
                     ) : null}
@@ -157,7 +157,7 @@ export default function Detail({ id }: { id: string }) {
                 <li key={r.id} className="flex items-center justify-between px-4 py-2 text-sm">
                   <span>
                     {r.code ? (
-                      <a href={`/admin/refunds/${r.code}`} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-brand-dark hover:underline">
+                      <a href={`/admin/finance/refunds/${r.code}`} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-brand-dark hover:underline">
                         {r.code}
                       </a>
                     ) : null}{" "}

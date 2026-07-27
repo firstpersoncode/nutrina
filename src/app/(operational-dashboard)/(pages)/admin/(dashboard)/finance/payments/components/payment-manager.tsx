@@ -35,7 +35,7 @@ export function PaymentManager() {
       key: "orderId",
       header: "Order",
       render: (p) => (
-        <Link target="_blank" href={`/admin/orders/${p.orderCode ?? p.orderId}`} className="font-mono text-xs text-brand-dark hover:underline">
+        <Link target="_blank" href={`/admin/store/orders/${p.orderCode ?? p.orderId}`} className="font-mono text-xs text-brand-dark hover:underline">
           {p.orderCode ?? p.orderId.slice(0, 8)}
         </Link>
       ),
