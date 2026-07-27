@@ -27,5 +27,8 @@ export const STRUCTURE: TemplateStructure = {
       ],
     },
     { type: "text", key: "note", label: "Serving note (one line, optional)" },
+    { type: "text", key: "productsPath", label: "Products path", default: '/products' },
+    { type: "text", key: "orderPath", label: "Order path", default: '/f/order' },
+    { type: "text", key: "promoPath", label: "Promo path", default: '/promo' },
   ],
 };

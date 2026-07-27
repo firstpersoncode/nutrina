@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { ImageUploader } from "@/app/(operational-dashboard)/components/image-uploader";
-import type { FieldSpec } from "@/app/(operational-dashboard)/templates/page-templates";
+import { useEffect, useState } from 'react';
+import { ImageUploader } from '@/app/(operational-dashboard)/components/image-uploader';
+import type { FieldSpec } from '@/app/(operational-dashboard)/templates/page-templates';
 
 type Values = Record<string, unknown>;
 
@@ -18,9 +18,14 @@ export function FormBuilder({
 }) {
   const set = (key: string, v: unknown) => onChange({ ...value, [key]: v });
   return (
-    <div className="space-y-4">
+    <div className='space-y-4'>
       {fields.map((f) => (
-        <Field key={f.key} spec={f} value={value?.[f.key]} onChange={(v) => set(f.key, v)} />
+        <Field
+          key={f.key}
+          spec={f}
+          value={value?.[f.key]}
+          onChange={(v) => set(f.key, v)}
+        />
       ))}
     </div>
   );
@@ -35,33 +40,50 @@ function Field({
   value: unknown;
   onChange: (v: unknown) => void;
 }) {
-  if (spec.type === "text") {
-    return (
-      <Label label={spec.label}>
-        <input className="input" value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} />
-      </Label>
-    );
-  }
-  if (spec.type === "textarea") {
-    return (
-      <Label label={spec.label}>
-        <textarea className="input" rows={3} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} />
-      </Label>
-    );
-  }
-  if (spec.type === "number") {
+  useEffect(() => {
+    if (!value && !!spec.default) {
+      onChange(spec.default);
+    }
+  }, [value, onChange, spec.default]);
+
+  if (spec.type === 'text') {
     return (
       <Label label={spec.label}>
         <input
-          className="input"
-          type="number"
-          value={value === undefined || value === null ? "" : String(value)}
-          onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}
+          className='input'
+          value={(value as string) ?? ''}
+          onChange={(e) => onChange(e.target.value)}
         />
       </Label>
     );
   }
-  if (spec.type === "entity") {
+  if (spec.type === 'textarea') {
+    return (
+      <Label label={spec.label}>
+        <textarea
+          className='input'
+          rows={3}
+          value={(value as string) ?? ''}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      </Label>
+    );
+  }
+  if (spec.type === 'number') {
+    return (
+      <Label label={spec.label}>
+        <input
+          className='input'
+          type='number'
+          value={value === undefined || value === null ? '' : String(value)}
+          onChange={(e) =>
+            onChange(e.target.value === '' ? null : Number(e.target.value))
+          }
+        />
+      </Label>
+    );
+  }
+  if (spec.type === 'entity') {
     return (
       <EntityCodesInput
         label={`${spec.label} — ${spec.entity} codes (comma separated)`}
@@ -71,24 +93,24 @@ function Field({
       />
     );
   }
-  if (spec.type === "image") {
-    const v = (value as string) ?? "";
+  if (spec.type === 'image') {
+    const v = (value as string) ?? '';
     return (
       <Label label={spec.label}>
         <ImageUploader
           value={v ? [v] : []}
-          onChange={(urls) => onChange(urls[0] ?? "")}
+          onChange={(urls) => onChange(urls[0] ?? '')}
           multiple={false}
-          folder="pages"
-          label=""
+          folder='pages'
+          label=''
         />
       </Label>
     );
   }
-  if (spec.type === "group") {
+  if (spec.type === 'group') {
     return (
-      <fieldset className="rounded-md border p-3">
-        <legend className="px-1 text-sm font-medium">{spec.label}</legend>
+      <fieldset className='rounded-md border p-3'>
+        <legend className='px-1 text-sm font-medium'>{spec.label}</legend>
         <FormBuilder
           fields={spec.fields}
           value={(value as Values) ?? {}}
@@ -100,21 +122,22 @@ function Field({
   // array
   const items = Array.isArray(value) ? (value as Values[]) : [];
   const update = (next: Values[]) => onChange(next);
-  const emptyItem = () => Object.fromEntries(spec.fields.map((f) => [f.key, undefined]));
+  const emptyItem = () =>
+    Object.fromEntries(spec.fields.map((f) => [f.key, undefined]));
   return (
-    <fieldset className="rounded-md border p-3">
-      <legend className="px-1 text-sm font-medium">{spec.label}</legend>
-      <div className="space-y-3">
+    <fieldset className='rounded-md border p-3'>
+      <legend className='px-1 text-sm font-medium'>{spec.label}</legend>
+      <div className='space-y-3'>
         {items.map((item, i) => (
-          <div key={i} className="rounded border bg-gray-50 p-3">
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-medium text-gray-500">
-                {spec.itemLabel ?? "Item"} {i + 1}
+          <div key={i} className='rounded border bg-gray-50 p-3'>
+            <div className='mb-2 flex items-center justify-between'>
+              <span className='text-xs font-medium text-gray-500'>
+                {spec.itemLabel ?? 'Item'} {i + 1}
               </span>
               <button
-                type="button"
+                type='button'
                 onClick={() => update(items.filter((_, j) => j !== i))}
-                className="text-xs text-red-600 hover:underline"
+                className='text-xs text-red-600 hover:underline'
               >
                 Remove
               </button>
@@ -127,11 +150,11 @@ function Field({
           </div>
         ))}
         <button
-          type="button"
+          type='button'
           onClick={() => update([...items, emptyItem()])}
-          className="rounded-md border px-3 py-1.5 text-sm hover:bg-gray-50"
+          className='rounded-md border px-3 py-1.5 text-sm hover:bg-gray-50'
         >
-          + Add {spec.itemLabel ?? "item"}
+          + Add {spec.itemLabel ?? 'item'}
         </button>
       </div>
     </fieldset>
@@ -151,18 +174,27 @@ function EntityCodesInput({
   value: { codes?: string[] } | undefined;
   onChange: (v: unknown) => void;
 }) {
-  const [text, setText] = useState((value?.codes ?? []).join(", "));
+  const [text, setText] = useState((value?.codes ?? []).join(', '));
   return (
     <Label label={label}>
       <input
-        className="input font-mono"
+        className='input font-mono'
         value={text}
-        placeholder={entity === "products" ? "PD_…, PD_…" : entity === "blogs" ? "BL_…, BL_…" : "CODE1, CODE2"}
+        placeholder={
+          entity === 'products'
+            ? 'PD_…, PD_…'
+            : entity === 'blogs'
+              ? 'BL_…, BL_…'
+              : 'CODE1, CODE2'
+        }
         onChange={(e) => {
           setText(e.target.value);
           onChange({
             __entity: entity,
-            codes: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
+            codes: e.target.value
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean),
           });
         }}
       />
@@ -170,10 +202,16 @@ function EntityCodesInput({
   );
 }
 
-function Label({ label, children }: { label: string; children: React.ReactNode }) {
+function Label({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
-    <label className="block space-y-1">
-      {label && <span className="block text-sm font-medium">{label}</span>}
+    <label className='block space-y-1'>
+      {label && <span className='block text-sm font-medium'>{label}</span>}
       {children}
     </label>
   );

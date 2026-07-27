@@ -12,13 +12,12 @@ import { findActiveProductForLink } from '@/app/(operational-dashboard)/api/repo
 
 const schema = z.object({
   productId: z.string().uuid(),
-  customerId: z.string().optional(),
 });
 
 export async function POST(req: NextRequest) {
   return handle(async () => {
     await requireAdmin(2);
-    const { productId, customerId } = schema.parse(await req.json());
+    const { productId } = schema.parse(await req.json());
 
     const product = await findActiveProductForLink(productId);
     if (!product) return errorResponse('Active product not found', 404);

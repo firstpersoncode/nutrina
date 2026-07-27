@@ -4,7 +4,7 @@ import { activePromoOf } from '@/app/(customer-facing)/lib/promo';
 import { applyDiscount } from '@/app/(customer-facing)/lib/order-pricing';
 import { idr } from '@/app/(customer-facing)/lib/format';
 import { OrderForm } from './components/order-form';
-import { verifyOrderLink } from './lib/order-link';
+import { signOrderLink, verifyOrderLink } from './lib/order-link';
 import { memo } from 'react';
 import { getCustomer } from '@/app/(customer-facing)/api/services/server.customers';
 import { redirect } from 'next/navigation';
@@ -14,6 +14,8 @@ type OrderContent = {
   tagline: string;
   ctaLabel: string;
   productsPath: string;
+  authPath: string;
+  invoicePath: string;
 };
 
 async function FeatureOrderTemplate({
@@ -29,7 +31,48 @@ async function FeatureOrderTemplate({
   if (!paths.slug.length) return null;
 
   const c = content as OrderContent;
+  const { authPath, invoicePath, productsPath } = c;
+  if (!authPath || !invoicePath || !productsPath) {
+    return (
+      <div className='mx-auto max-w-2xl px-4 py-12 text-center'>
+        <p className='text-gray-600'>Required parameters not found.</p>
+        <Link
+          href='/'
+          className='mt-4 inline-block text-brand-dark hover:underline'
+        >
+          Back to home
+        </Link>
+      </div>
+    );
+  }
   const sp = await searchParams;
+
+  if (sp?.code) {
+    const productCode = sp.code;
+
+    const product = await getProductByCode(productCode);
+    if (!product)
+      return (
+        <div className='mx-auto max-w-2xl px-4 py-12 text-center'>
+          <p className='text-gray-600'>Invalid or expired order link.</p>
+          <Link
+            href={productsPath}
+            className='mt-4 inline-block text-brand-dark hover:underline'
+          >
+            Browse products
+          </Link>
+        </div>
+      );
+
+    const orderLink = await signOrderLink(product.code!);
+    const search = new URLSearchParams({
+      order: encodeURIComponent(orderLink),
+    });
+
+    const orderPath = `/f/${paths.slug.join('/')}?${search.toString()}`;
+    redirect(orderPath);
+  }
+
   const order = sp?.order;
 
   if (!order) {
@@ -37,7 +80,7 @@ async function FeatureOrderTemplate({
       <div className='mx-auto max-w-2xl px-4 py-12 text-center'>
         <p className='text-gray-600'>No order specified.</p>
         <Link
-          href='/products'
+          href={productsPath}
           className='mt-4 inline-block text-brand-dark hover:underline'
         >
           Browse products
@@ -52,7 +95,7 @@ async function FeatureOrderTemplate({
       <div className='mx-auto max-w-2xl px-4 py-12 text-center'>
         <p className='text-gray-600'>Invalid or expired order link.</p>
         <Link
-          href='/products'
+          href={productsPath}
           className='mt-4 inline-block text-brand-dark hover:underline'
         >
           Browse products
@@ -69,7 +112,7 @@ async function FeatureOrderTemplate({
 
   const customer = await getCustomer();
   if (!customer) {
-    redirect(`/f/customer?redirect=${encodeURI(orderPath)}`);
+    redirect(`${authPath}?redirect=${encodeURI(orderPath)}`);
   }
 
   const productCode = link.productId;
@@ -79,7 +122,7 @@ async function FeatureOrderTemplate({
       <div className='mx-auto max-w-2xl px-4 py-12 text-center'>
         <p className='text-gray-600'>No product selected.</p>
         <Link
-          href={c.productsPath}
+          href={productsPath}
           className='mt-4 inline-block text-brand-dark hover:underline'
         >
           Browse products
@@ -94,7 +137,7 @@ async function FeatureOrderTemplate({
       <div className='mx-auto max-w-2xl px-4 py-12 text-center'>
         <p className='text-gray-600'>Product not found.</p>
         <Link
-          href={c.productsPath}
+          href={productsPath}
           className='mt-4 inline-block text-brand-dark hover:underline'
         >
           Browse products
@@ -145,7 +188,11 @@ async function FeatureOrderTemplate({
       </div>
 
       <div className='mt-6'>
-        <OrderForm productId={product.id} ctaLabel={c.ctaLabel} />
+        <OrderForm
+          productId={product.id}
+          ctaLabel={c.ctaLabel}
+          invoicePath={invoicePath}
+        />
       </div>
     </div>
   );

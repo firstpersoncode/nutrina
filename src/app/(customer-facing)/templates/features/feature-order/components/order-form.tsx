@@ -15,9 +15,11 @@ const DURATIONS = [
 export const OrderForm = memo(function OrderForm({
   productId,
   ctaLabel = "Place order",
+  invoicePath,
 }: {
   productId: string;
   ctaLabel?: string;
+  invoicePath: string;
 }) {
   const router = useRouter();
   const createOrder = useCreateOrder();
@@ -45,7 +47,7 @@ export const OrderForm = memo(function OrderForm({
         deliveryTime,
         notes: note ? { [productId]: note } : undefined,
       });
-      router.push(`/f/invoice?code=${invoiceCode}`);
+      router.push(`${invoicePath}?code=${invoiceCode}`);
     } catch {
       // error surfaced via createOrder.error
     }

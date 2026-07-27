@@ -5,6 +5,7 @@ import { NAME as PAGE_CONTACT, STRUCTURE as PAGE_CONTACT_T } from "./page-contac
 import { NAME as PAGE_PRODUCTS, STRUCTURE as PAGE_PRODUCTS_T } from "./page-products";
 import { NAME as PAGE_PROMO, STRUCTURE as PAGE_PROMO_T } from "./page-promo";
 import { NAME as PAGE_BLOG, STRUCTURE as PAGE_BLOG_T } from "./page-blog";
+import { NAME as PAGE_SEARCH, STRUCTURE as PAGE_SEARCH_T } from "./page-search";
 
 // Developer registry: to add a template, create its file and register it here.
 export const TEMPLATES: Record<string, TemplateStructure> = {
@@ -14,6 +15,7 @@ export const TEMPLATES: Record<string, TemplateStructure> = {
   [PAGE_PRODUCTS]: PAGE_PRODUCTS_T,
   [PAGE_PROMO]: PAGE_PROMO_T,
   [PAGE_BLOG]: PAGE_BLOG_T,
+  [PAGE_SEARCH]: PAGE_SEARCH_T,
 };
 
 export const TEMPLATE_NAMES: string[] = Object.keys(TEMPLATES);

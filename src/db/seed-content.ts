@@ -297,6 +297,14 @@ async function main() {
         featured: { __entity: "blogs", codes: blogRow?.code ? [blogRow.code] : [] },
       },
     },
+    {
+      slug: "search",
+      title: "Search",
+      template: "page-search",
+      content: {
+        tagline: "Search result for {q}.",
+      },
+    },
   ];
   for (const p of seedPages) {
     await db
@@ -326,6 +334,8 @@ async function main() {
         tagline: "Choose your plan duration and preferred delivery time. Promos are applied automatically when eligible.",
         ctaLabel: "Place Order",
         productsPath: "/products",
+        authPath: "/f/customer",
+        invoicePath: "/f/invoice",
       },
     },
     {

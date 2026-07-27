@@ -17,6 +17,9 @@ type ProductDetailContent = {
   ingredients?: string;
   nutrition?: { label?: string; value?: string }[];
   note?: string;
+  promoPath: string;
+  orderPath: string;
+  productsPath: string;
 };
 
 export default async function ProductDetailTemplate({
@@ -27,6 +30,22 @@ export default async function ProductDetailTemplate({
   content: Record<string, unknown>;
 }) {
   const c = (content ?? {}) as ProductDetailContent;
+  const {promoPath, orderPath, productsPath} = c;
+
+  if (!promoPath || !orderPath || !productsPath) {
+    return (
+      <div className='mx-auto max-w-2xl px-4 py-12 text-center'>
+        <p className='text-gray-600'>Required parameters not found.</p>
+        <Link
+          href='/'
+          className='mt-4 inline-block text-brand-dark hover:underline'
+        >
+          Back to home
+        </Link>
+      </div>
+    );
+  }
+
   const highlights = Array.isArray(c.highlights) ? c.highlights : [];
   const nutrition = Array.isArray(c.nutrition) ? c.nutrition : [];
   const promo = activePromoOf(product);
@@ -37,7 +56,7 @@ export default async function ProductDetailTemplate({
   const ids = product.relatedProducts ?? [];
   const related = await getRelatedProducts(ids);
 
-  const productUrl = `${env.appUrl()}/products/${product.code ?? product.id}`;
+  const productUrl = `${env.appUrl()}${productsPath}/${product.code ?? product.id}`;
   const waHref = adminWaLink(
     env.adminWhatsapp(),
     orderInquiryMessage(product, productUrl),
@@ -121,7 +140,7 @@ export default async function ProductDetailTemplate({
             <div className='mt-6 rounded-lg border bg-brand/5 p-4 text-sm'>
               <div className='mb-1 font-semibold'>Promo applied</div>
               <Link
-                href={`/promo/${promo.code}`}
+                href={`${promoPath}/${promo.code}`}
                 className='text-brand-dark hover:underline'
               >
                 <span className='font-mono'>{promo.code}</span> — {promo.title}
@@ -142,9 +161,15 @@ export default async function ProductDetailTemplate({
                 rel='noopener noreferrer'
                 className='inline-block rounded-md bg-brand px-6 py-3 font-medium text-white hover:bg-brand-dark'
               >
-                Order via WhatsApp
+                Asks
               </a>
             )}
+            <Link
+                href={`${orderPath}?code=${product.code}`}
+                className='text-brand-dark hover:underline'
+              >
+                Order
+              </Link>
           </div>
         </div>
       </div>
