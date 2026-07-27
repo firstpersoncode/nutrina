@@ -33,14 +33,14 @@ const GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: 'Operational',
+    label: 'Orders',
     items: [
       { label: 'Orders', href: '/admin/orders', minLevel: 2 },
       { label: 'Deliveries', href: '/admin/deliveries', minLevel: 2 },
     ],
   },
   {
-    label: 'Finance',
+    label: 'Payments',
     items: [
       { label: 'Invoices', href: '/admin/payments', minLevel: 3 },
       // { label: 'Fulfillments', href: '/admin/fulfillments', minLevel: 2 },
