@@ -761,6 +761,7 @@ export const siteConfig = pgTable("site_config", {
     .notNull()
     .default([]),
   footerText: text("footer_text"),
+  contactWhatsapp: text("contact_whatsapp"),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

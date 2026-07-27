@@ -12,6 +12,7 @@ import { PaymentPanel } from './components/payment-panel';
 import { RefundFlow } from './components/refund-flow';
 import { getCustomer } from '@/app/(customer-facing)/api/services/server.customers';
 import { memo } from 'react';
+import { getSiteConfig } from '@/app/(customer-facing)/api/services/server.site-config';
 
 type InvoiceContent = {
   featuredTitle?: string;
@@ -40,22 +41,23 @@ async function FeatureInvoiceTemplate({
   const invoiceCode = sp?.code;
   if (!invoiceCode) notFound();
 
-  const customer = await getCustomer();
-  if (!customer) notFound();
+  const [customer, order] = await Promise.all([
+    getCustomer(),
+    getOrderByCode(invoiceCode),
+  ]);
 
-  let order: OrderAggregate;
-  try {
-    order = await getOrderByCode(invoiceCode!);
-  } catch {
+  if (!customer?.id || !order?.customerId || order.customerId !== customer.id)
     notFound();
-  }
 
   const payment =
     order.payments.find((p) => p.code === invoiceCode) ?? order.payments[0];
 
-  const [methods, openRequestRes] = await Promise.all([
+  if (!payment) notFound();
+
+  const [methods, openRequestRes, siteConfig] = await Promise.all([
     listActivePaymentMethods(),
     hasOpenRefundRequest(order.id),
+    getSiteConfig(),
   ]);
 
   const activeRefund = order.refunds.find((r) =>
@@ -67,7 +69,7 @@ async function FeatureInvoiceTemplate({
 
   const proofWaLink = payment?.code
     ? adminWaLink(
-        env.adminWhatsapp(),
+        siteConfig?.contactWhatsapp ?? env.adminWhatsapp(),
         paymentProofMessage(payment.code, payment.total),
       )
     : undefined;

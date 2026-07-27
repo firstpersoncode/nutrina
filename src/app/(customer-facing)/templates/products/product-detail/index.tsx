@@ -7,10 +7,9 @@ import { applyDiscount } from '@/app/(customer-facing)/lib/order-pricing';
 import { ProductCard } from '@/app/(customer-facing)/components/product-card';
 import { idr } from '@/app/(customer-facing)/lib/format';
 import { env } from '@/app/(customer-facing)/lib/env';
-import {
-  adminWaLink,
-} from '@/app/(customer-facing)/lib/whatsapp';
+import { adminWaLink } from '@/app/(customer-facing)/lib/whatsapp';
 import { orderInquiryMessage } from './lib/whatsapp';
+import { getSiteConfig } from '@/app/(customer-facing)/api/services/server.site-config';
 
 type ProductDetailContent = {
   highlights?: { text?: string }[];
@@ -30,7 +29,7 @@ export default async function ProductDetailTemplate({
   content: Record<string, unknown>;
 }) {
   const c = (content ?? {}) as ProductDetailContent;
-  const {promoPath, orderPath, productsPath} = c;
+  const { promoPath, orderPath, productsPath } = c;
 
   if (!promoPath || !orderPath || !productsPath) {
     return (
@@ -57,8 +56,11 @@ export default async function ProductDetailTemplate({
   const related = await getRelatedProducts(ids);
 
   const productUrl = `${env.appUrl()}${productsPath}/${product.code ?? product.id}`;
+
+  const siteConfig = await getSiteConfig();
+
   const waHref = adminWaLink(
-    env.adminWhatsapp(),
+    siteConfig?.contactWhatsapp ?? env.adminWhatsapp(),
     orderInquiryMessage(product, productUrl),
   );
 
@@ -165,11 +167,11 @@ export default async function ProductDetailTemplate({
               </a>
             )}
             <Link
-                href={`${orderPath}?code=${product.code}`}
-                className='text-brand-dark hover:underline'
-              >
-                Order
-              </Link>
+              href={`${orderPath}?code=${product.code}`}
+              className='text-brand-dark hover:underline'
+            >
+              Order
+            </Link>
           </div>
         </div>
       </div>

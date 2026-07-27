@@ -26,6 +26,7 @@ const updateSchema = z.object({
   navigations: z.array(navSchema).optional(),
   footerLinks: z.array(footerColSchema).optional(),
   footerText: z.string().nullable().optional(),
+  contactWhastapp: z.string().nullable().optional()
 });
 
 // GET /api/admin/client/v1/content — site config (level 0)

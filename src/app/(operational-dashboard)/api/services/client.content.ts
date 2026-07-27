@@ -11,7 +11,7 @@ const basePath = "/v1/content";
 export type SiteConfigInput = Partial<
   Pick<
     SiteConfigRow,
-    "companyName" | "logo" | "navigations" | "footerLinks" | "footerText"
+    "companyName" | "logo" | "navigations" | "footerLinks" | "footerText" | "contactWhatsapp"
   >
 >;
 
