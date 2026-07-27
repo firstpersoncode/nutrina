@@ -155,36 +155,44 @@ export function Sidebar({
       </div>
 
       <nav className='flex-1 space-y-2 overflow-y-auto p-2'>
-        {groups.map((g) => {
-          const isOpen = open[g.label] ?? false;
-          return (
-            <div key={g.label}>
-              <button
-                type='button'
-                onClick={() => setOpen((o) => ({ ...o, [g.label]: !isOpen }))}
-                className='flex w-full items-center justify-between rounded-md px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500 hover:bg-gray-100'
-              >
-                {g.label}
-                <span
-                  className={`text-[10px] transition-transform ${isOpen ? 'rotate-180' : ''}`}
-                >
-                  ▾
-                </span>
-              </button>
-              {isOpen && (
-                <div className='mt-1 space-y-1 pl-2'>
-                  {g.items.map((item) => (
-                    <ItemLink
-                      key={item.href}
-                      item={item}
-                      active={isActive(pathname, item.href)}
-                    />
-                  ))}
+        {groups.length === 1
+          ? groups[0].items.map((item) => (
+              <ItemLink
+                key={item.href}
+                item={item}
+                active={isActive(pathname, item.href)}
+              />
+            ))
+          : groups.map((g) => {
+              const isOpen = open[g.label] ?? false;
+              return (
+                <div key={g.label}>
+                  <button
+                    type='button'
+                    onClick={() => setOpen((o) => ({ ...o, [g.label]: !isOpen }))}
+                    className='flex w-full items-center justify-between rounded-md px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500 hover:bg-gray-100'
+                  >
+                    {g.label}
+                    <span
+                      className={`text-[10px] transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                    >
+                      ▾
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div className='mt-1 space-y-1 pl-2'>
+                      {g.items.map((item) => (
+                        <ItemLink
+                          key={item.href}
+                          item={item}
+                          active={isActive(pathname, item.href)}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          );
-        })}
+              );
+            })}
       </nav>
 
       <div className='border-t p-4'>
