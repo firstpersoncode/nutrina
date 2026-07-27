@@ -21,7 +21,6 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const config = await getSiteConfig();
-  console.log("config", config)
 
   return (
     <html lang='en'>
