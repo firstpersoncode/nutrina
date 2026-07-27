@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useSignOut } from '@/app/(operational-dashboard)/api/services/client.auth';
 
+export type Screen = 'store' | 'finance' | 'cms';
+
 interface NavItem {
   label: string;
   href: string;
@@ -16,68 +18,92 @@ interface NavGroup {
   items: NavItem[];
 }
 
-// Access levels mirror OPERATIONAL_DASHBOARD.md.
-const DASHBOARD: NavItem = { label: 'Dashboard', href: '/admin', minLevel: 0 };
+const SCREENS: Record<Screen, { label: string; href: string }> = {
+  store: { label: 'Store', href: '/admin/store' },
+  finance: { label: 'Finance', href: '/admin/finance' },
+  cms: { label: 'CMS', href: '/admin/cms' },
+};
 
-const GROUPS: NavGroup[] = [
-  {
-    label: 'Users',
-    items: [
-      { label: 'Customers', href: '/admin/customers', minLevel: 1 },
-      { label: 'Couriers', href: '/admin/couriers', minLevel: 1 },
-      {
-        label: 'Courier sign-in requests',
-        href: '/admin/courier-signin-requests',
-        minLevel: 1,
-      },
-    ],
-  },
-  {
-    label: 'Orders',
-    items: [
-      { label: 'Orders', href: '/admin/orders', minLevel: 2 },
-      { label: 'Deliveries', href: '/admin/deliveries', minLevel: 2 },
-    ],
-  },
-  {
-    label: 'Payments',
-    items: [
-      { label: 'Invoices', href: '/admin/payments', minLevel: 3 },
-      // { label: 'Fulfillments', href: '/admin/fulfillments', minLevel: 2 },
-      { label: 'Refunds', href: '/admin/refunds', minLevel: 3 },
-      { label: 'Refund requests', href: '/admin/refund-requests', minLevel: 3 },
-      // { label: 'Receipts', href: '/admin/receipts', minLevel: 3 },
-      { label: 'Payment methods', href: '/admin/payment-methods', minLevel: 3 },
-    ],
-  },
-  {
-    label: 'Catalog',
-    items: [
-      { label: 'Products', href: '/admin/products', minLevel: 0 },
-      { label: 'Promo', href: '/admin/promos', minLevel: 0 },
-    ],
-  },
-  {
-    label: 'CMS',
-    items: [
-      { label: 'Site config', href: '/admin/site-config', minLevel: 0 },
-      { label: 'Pages', href: '/admin/pages', minLevel: 0 },
-      { label: 'Blogs', href: '/admin/blogs', minLevel: 0 },
-      { label: 'Features', href: '/admin/features', minLevel: 0 },
-    ],
-  },
-];
+const SCREEN_GROUPS: Record<Screen, NavGroup[]> = {
+  store: [
+    {
+      label: 'Users',
+      items: [
+        { label: 'Customers', href: '/admin/store/customers', minLevel: 1 },
+        { label: 'Couriers', href: '/admin/store/couriers', minLevel: 1 },
+        {
+          label: 'Courier sign-in requests',
+          href: '/admin/store/courier-signin-requests',
+          minLevel: 1,
+        },
+      ],
+    },
+    {
+      label: 'Catalog',
+      items: [
+        { label: 'Products', href: '/admin/store/products', minLevel: 0 },
+        { label: 'Promo', href: '/admin/store/promos', minLevel: 0 },
+      ],
+    },
+    {
+      label: 'Orders',
+      items: [
+        { label: 'Orders', href: '/admin/store/orders', minLevel: 2 },
+        { label: 'Deliveries', href: '/admin/store/deliveries', minLevel: 2 },
+      ],
+    },
+  ],
+  finance: [
+    {
+      label: 'Finance',
+      items: [
+        { label: 'Invoices', href: '/admin/finance/payments', minLevel: 3 },
+        { label: 'Refunds', href: '/admin/finance/refunds', minLevel: 3 },
+        {
+          label: 'Refund requests',
+          href: '/admin/finance/refund-requests',
+          minLevel: 3,
+        },
+        {
+          label: 'Payment methods',
+          href: '/admin/finance/payment-methods',
+          minLevel: 3,
+        },
+      ],
+    },
+  ],
+  cms: [
+    {
+      label: 'CMS',
+      items: [
+        { label: 'Pages', href: '/admin/cms/pages', minLevel: 0 },
+        { label: 'Blogs', href: '/admin/cms/blogs', minLevel: 0 },
+        { label: 'Features', href: '/admin/cms/features', minLevel: 0 },
+        { label: 'Site config', href: '/admin/cms/site-config', minLevel: 0 },
+      ],
+    },
+  ],
+};
 
 function isActive(pathname: string, href: string): boolean {
   return href === '/admin' ? pathname === '/admin' : pathname.startsWith(href);
 }
 
+export function resolveScreen(pathname: string): Screen | null {
+  if (pathname.startsWith('/admin/store')) return 'store';
+  if (pathname.startsWith('/admin/finance')) return 'finance';
+  if (pathname.startsWith('/admin/cms')) return 'cms';
+  return null;
+}
+
 export function Sidebar({
+  screen,
   accessLevel,
   name,
   companyName = 'Nutrina',
   logo = null,
 }: {
+  screen: Screen;
   accessLevel: number;
   name?: string;
   companyName?: string;
@@ -87,16 +113,20 @@ export function Sidebar({
   const router = useRouter();
   const signOut = useSignOut();
 
+  const groupsDef = SCREEN_GROUPS[screen];
+
   // Only groups with at least one accessible item are shown.
-  const groups = GROUPS.map((g) => ({
-    ...g,
-    items: g.items.filter((i) => accessLevel >= i.minLevel),
-  })).filter((g) => g.items.length > 0);
+  const groups = groupsDef
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((i) => accessLevel >= i.minLevel),
+    }))
+    .filter((g) => g.items.length > 0);
 
   // A group is open by default if it contains the active page.
   const [open, setOpen] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(
-      GROUPS.map((g) => [
+      groupsDef.map((g) => [
         g.label,
         g.items.some((i) => isActive(pathname, i.href)),
       ]),
@@ -119,15 +149,12 @@ export function Sidebar({
           ) : null}
           {companyName}
         </div>
-        <div className='text-xs text-gray-500'>Operational dashboard</div>
+        <div className='text-xs text-gray-500'>
+          {SCREENS[screen].label} · Operational dashboard
+        </div>
       </div>
 
       <nav className='flex-1 space-y-2 overflow-y-auto p-2'>
-        <ItemLink
-          item={DASHBOARD}
-          active={isActive(pathname, DASHBOARD.href)}
-        />
-
         {groups.map((g) => {
           const isOpen = open[g.label] ?? false;
           return (
