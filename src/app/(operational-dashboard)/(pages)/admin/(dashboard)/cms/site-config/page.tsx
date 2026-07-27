@@ -1,0 +1,12 @@
+"use client";
+
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
+import SiteConfigDetail from "./components/detail";
+
+export default function SiteConfigPage() {
+  const { admin, isLoading } = useRequireAdminPage(0, "/admin/cms/site-config");
+
+  if (isLoading || !admin) return null;
+
+  return <SiteConfigDetail />;
+}
