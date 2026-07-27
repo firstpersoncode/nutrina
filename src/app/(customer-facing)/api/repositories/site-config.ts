@@ -20,6 +20,7 @@ export const getSiteConfig = cache(
       navigations: [],
       footerLinks: [],
       footerText: null,
+      contactWhatsapp: null,
       updatedAt: new Date(),
     } as SiteConfigRow;
   },
