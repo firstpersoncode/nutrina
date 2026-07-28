@@ -109,14 +109,13 @@ function Field({
   }
   if (spec.type === 'group') {
     return (
-      <fieldset className='rounded-md border p-3'>
-        <legend className='px-1 text-sm font-medium'>{spec.label}</legend>
+      <CollapsibleField label={spec.label}>
         <FormBuilder
           fields={spec.fields}
           value={(value as Values) ?? {}}
           onChange={onChange}
         />
-      </fieldset>
+      </CollapsibleField>
     );
   }
   // array
@@ -125,8 +124,7 @@ function Field({
   const emptyItem = () =>
     Object.fromEntries(spec.fields.map((f) => [f.key, undefined]));
   return (
-    <fieldset className='rounded-md border p-3'>
-      <legend className='px-1 text-sm font-medium'>{spec.label}</legend>
+    <CollapsibleField label={spec.label}>
       <div className='space-y-3'>
         {items.map((item, i) => (
           <div key={i} className='rounded border bg-gray-50 p-3'>
@@ -157,7 +155,7 @@ function Field({
           + Add {spec.itemLabel ?? 'item'}
         </button>
       </div>
-    </fieldset>
+    </CollapsibleField>
   );
 }
 
@@ -199,6 +197,30 @@ function EntityCodesInput({
         }}
       />
     </Label>
+  );
+}
+
+function CollapsibleField({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className='rounded-md border'>
+      <button
+        type='button'
+        onClick={() => setOpen((o) => !o)}
+        className='flex w-full items-center justify-between px-3 py-2 text-left text-sm font-medium hover:bg-gray-50'
+        aria-expanded={open}
+      >
+        <span>{label}</span>
+        <span className='text-gray-400'>{open ? '▾' : '▸'}</span>
+      </button>
+      {open && <div className='border-t p-3'>{children}</div>}
+    </div>
   );
 }
 
