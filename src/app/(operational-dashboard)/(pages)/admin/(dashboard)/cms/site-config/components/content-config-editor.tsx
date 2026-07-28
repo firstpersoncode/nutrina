@@ -6,13 +6,16 @@ import {
   useUpdateSiteConfig,
 } from '@/app/(operational-dashboard)/api/services/client.content';
 import { FormBuilder } from '@/app/(operational-dashboard)/components/form-builder';
+import { LanguagesEditor } from '@/app/(operational-dashboard)/components/languages-editor';
+import { LocaleTabs } from '@/app/(operational-dashboard)/components/locale-tabs';
 import type { FieldSpec } from '@/app/(operational-dashboard)/templates/page-templates';
 import type { SiteConfigRow } from '@/app/(operational-dashboard)/api/services/client.content';
+import type { SiteConfigTranslations } from '@/app/(operational-dashboard)/lib/i18n';
 
-// Branding + chrome only; page content lives in CMS > Pages.
-const FIELDS: FieldSpec[] = [
+// Translatable fields are rendered per-locale via LocaleTabs; non-translatable
+// fields (logo, contactWhatsapp) stay always-visible above the tabs.
+const TRANSLATABLE_FIELDS: FieldSpec[] = [
   { type: 'text', key: 'companyName', label: 'Company name' },
-  { type: 'image', key: 'logo', label: 'Logo' },
   {
     type: 'array',
     key: 'navigations',
@@ -53,6 +56,10 @@ const FIELDS: FieldSpec[] = [
     ],
   },
   { type: 'textarea', key: 'footerText', label: 'Footer text' },
+];
+
+const NON_TRANSLATABLE_FIELDS: FieldSpec[] = [
+  { type: 'image', key: 'logo', label: 'Logo' },
   { type: 'text', key: 'contactWhatsapp', label: 'Contact Whatsapp' },
 ];
 
@@ -61,57 +68,115 @@ export function ContentConfigEditor({ initial }: { initial?: SiteConfigRow }) {
   const config = data ?? initial;
   const updateMut = useUpdateSiteConfig();
 
-  const [value, setValue] = useState<Record<string, unknown>>({
+  const [languages, setLanguages] = useState<string[]>(config?.languages ?? ['en', 'id']);
+  const [defaultLanguage, setDefaultLanguage] = useState<string>(
+    config?.defaultLanguage ?? 'en',
+  );
+
+  // Non-translatable
+  const [logo, setLogo] = useState<string>(String(config?.logo ?? ''));
+  const [contactWhatsapp, setContactWhatsapp] = useState<string>(
+    String(config?.contactWhatsapp ?? ''),
+  );
+
+  // Base (default-language) translatable fields.
+  const [base, setBase] = useState<Record<string, unknown>>({
     companyName: config?.companyName,
-    logo: config?.logo ?? '',
     navigations: config?.navigations ?? [],
     footerLinks: config?.footerLinks ?? [],
     footerText: config?.footerText ?? '',
-    contactWhatsapp: config?.contactWhatsapp ?? '',
   });
+
+  // Per-non-default-locale overrides.
+  const [translations, setTranslations] = useState<SiteConfigTranslations>(
+    (config?.translations as SiteConfigTranslations) ?? {},
+  );
+
+  useEffect(() => {
+    if (!config) return;
+    setLanguages(config.languages ?? ['en', 'id']);
+    setDefaultLanguage(config.defaultLanguage ?? 'en');
+    setLogo(String(config.logo ?? ''));
+    setContactWhatsapp(String(config.contactWhatsapp ?? ''));
+    setBase({
+      companyName: config.companyName,
+      navigations: config.navigations ?? [],
+      footerLinks: config.footerLinks ?? [],
+      footerText: config.footerText ?? '',
+    });
+    setTranslations((config.translations as SiteConfigTranslations) ?? {});
+  }, [config]);
 
   async function save() {
     await updateMut.mutateAsync({
-      companyName: String(value.companyName ?? '').trim() || 'Nutrina',
-      logo: (value.logo as string) || null,
-      navigations: (value.navigations as SiteConfigRow['navigations']) ?? [],
-      footerLinks: (value.footerLinks as SiteConfigRow['footerLinks']) ?? [],
-      footerText: (value.footerText as string) || null,
-      contactWhatsapp: (value.contactWhatsapp as string) || null,
+      languages,
+      defaultLanguage,
+      logo: logo || null,
+      contactWhatsapp: contactWhatsapp || null,
+      companyName: String(base.companyName ?? '').trim() || 'Nutrina',
+      navigations: (base.navigations as SiteConfigRow['navigations']) ?? [],
+      footerLinks: (base.footerLinks as SiteConfigRow['footerLinks']) ?? [],
+      footerText: (base.footerText as string) || null,
+      translations,
     });
   }
 
-  useEffect(() => {
-    setValue({
-      companyName: config?.companyName,
-      logo: config?.logo ?? '',
-      navigations: config?.navigations ?? [],
-      footerLinks: config?.footerLinks ?? [],
-      footerText: config?.footerText ?? '',
-      contactWhatsapp: config?.contactWhatsapp ?? '',
-    });
-  }, [config]);
-
   return (
-    <div className='space-y-4 rounded-lg border bg-white p-4'>
-      <FormBuilder fields={FIELDS} value={value} onChange={setValue} />
+    <div className='space-y-4'>
+      <LanguagesEditor
+        languages={languages}
+        defaultLanguage={defaultLanguage}
+        onChange={({ languages, defaultLanguage }) => {
+          setLanguages(languages);
+          setDefaultLanguage(defaultLanguage);
+        }}
+      />
 
-      <div className='flex items-center gap-3'>
-        <button
-          onClick={save}
-          disabled={updateMut.isPending}
-          className='rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-60'
-        >
-          {updateMut.isPending ? 'Saving…' : 'Save configuration'}
-        </button>
-        {updateMut.isSuccess && (
-          <span className='text-sm text-green-600'>Saved</span>
-        )}
-        {updateMut.isError && (
-          <span className='text-sm text-red-600'>
-            {updateMut.error.message}
-          </span>
-        )}
+      <div className='rounded-lg border bg-white p-4 space-y-4'>
+        <FormBuilder
+          fields={NON_TRANSLATABLE_FIELDS}
+          value={{ logo, contactWhatsapp }}
+          onChange={(v) => {
+            setLogo((v.logo as string) ?? '');
+            setContactWhatsapp((v.contactWhatsapp as string) ?? '');
+          }}
+        />
+
+        <LocaleTabs
+          locales={languages}
+          defaultLanguage={defaultLanguage}
+          base={base}
+          translations={translations}
+          onChange={({ base, translations }) => {
+            setBase(base);
+            setTranslations(translations);
+          }}
+          renderFields={(value, setValue) => (
+            <FormBuilder
+              fields={TRANSLATABLE_FIELDS}
+              value={value}
+              onChange={setValue}
+            />
+          )}
+        />
+
+        <div className='flex items-center gap-3'>
+          <button
+            onClick={save}
+            disabled={updateMut.isPending}
+            className='rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-60'
+          >
+            {updateMut.isPending ? 'Saving…' : 'Save configuration'}
+          </button>
+          {updateMut.isSuccess && (
+            <span className='text-sm text-green-600'>Saved</span>
+          )}
+          {updateMut.isError && (
+            <span className='text-sm text-red-600'>
+              {updateMut.error.message}
+            </span>
+          )}
+        </div>
       </div>
 
       <style jsx>{`

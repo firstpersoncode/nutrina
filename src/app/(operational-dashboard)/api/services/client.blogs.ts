@@ -13,6 +13,7 @@ import {
   type ListParams,
 } from "@/app/(operational-dashboard)/stores/list-store";
 import type { BlogRow } from "@/app/(operational-dashboard)/api/repositories/blogs";
+import type { ContentTranslations } from "@/app/(operational-dashboard)/lib/i18n";
 export type {  BlogRow  };
 
 const basePath = "/v1/blogs";
@@ -29,6 +30,7 @@ export type BlogInput = {
   metaTitle?: string;
   metaDescription?: string;
   metaTags?: string[];
+  translations?: ContentTranslations;
 };
 
 export const blogKeys = {

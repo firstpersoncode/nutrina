@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/app/(customer-facing)/i18n/navigation";
 import Image from "next/image";
 import { idr } from "../lib/format";
 import { applyDiscount } from "../lib/order-pricing";

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/app/(customer-facing)/i18n/navigation';
 import { getProductByCode } from '@/app/(customer-facing)/api/services/server.products';
 import { activePromoOf } from '@/app/(customer-facing)/lib/promo';
 import { applyDiscount } from '@/app/(customer-facing)/lib/order-pricing';

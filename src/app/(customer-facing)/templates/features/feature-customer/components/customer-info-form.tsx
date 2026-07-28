@@ -1,7 +1,8 @@
 'use client';
 
 import { memo, useEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from '@/app/(customer-facing)/i18n/navigation';
+import { useSearchParams } from 'next/navigation';
 import { safeInternalPath } from '../lib/safe-redirect';
 import { PROVINCE_NAMES, citiesForProvince } from '../lib/id-regions';
 import { LocationPicker, type LatLng } from './location-picker';

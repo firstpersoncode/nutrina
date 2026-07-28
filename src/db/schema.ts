@@ -14,6 +14,33 @@ import {
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 
+/* -------------------------------------------------------- i18n column types */
+// The jsonb `translations` columns hold per-locale overrides for the
+// non-default language(s). The field shapes live with the schema (they
+// describe stored data); each app module owns its own read/resolve helpers.
+
+/** Per-locale override for a content entity (pages, blogs, products, …). */
+export interface ContentTranslationFields {
+  [k: string]: unknown;
+  title?: string | null;
+  description?: string | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  metaTags?: string[] | null;
+  content?: Record<string, unknown> | null;
+}
+export type ContentTranslations = Record<string, ContentTranslationFields>;
+
+/** Per-locale override for site config chrome. */
+export interface SiteConfigTranslationFields {
+  [k: string]: unknown;
+  companyName?: string;
+  footerText?: string | null;
+  navigations?: unknown;
+  footerLinks?: unknown;
+}
+export type SiteConfigTranslations = Record<string, SiteConfigTranslationFields>;
+
 /* ------------------------------------------------------------------ enums */
 
 export const productStatus = pgEnum("product_status", [
@@ -208,6 +235,11 @@ export const products = pgTable(
     description: text("description"),
     // Filled product-template structure (see dashboard lib/product-templates).
     content: jsonb("content").$type<Record<string, unknown>>().notNull().default({}),
+    // Per-locale overrides for non-default languages (see ContentTranslations).
+    translations: jsonb("translations")
+      .$type<ContentTranslations>()
+      .notNull()
+      .default({}),
     metaPicture: text("meta_picture"),
     metaDescription: text("meta_description"),
     metaTitle: text("meta_title"),
@@ -248,6 +280,11 @@ export const promos = pgTable(
     description: text("description"),
     // Filled promo-template structure (see dashboard lib/promo-templates).
     content: jsonb("content").$type<Record<string, unknown>>().notNull().default({}),
+    // Per-locale overrides for non-default languages (see ContentTranslations).
+    translations: jsonb("translations")
+      .$type<ContentTranslations>()
+      .notNull()
+      .default({}),
     metaPicture: text("meta_picture"),
     metaDescription: text("meta_description"),
     metaTitle: text("meta_title"),
@@ -292,6 +329,11 @@ export const blogs = pgTable(
     description: text("description"),
     // Filled blog-template structure (see dashboard lib/blog-templates).
     content: jsonb("content").$type<Record<string, unknown>>().notNull().default({}),
+    // Per-locale overrides for non-default languages (see ContentTranslations).
+    translations: jsonb("translations")
+      .$type<ContentTranslations>()
+      .notNull()
+      .default({}),
     metaPicture: text("meta_picture"),
     metaDescription: text("meta_description"),
     metaTitle: text("meta_title"),
@@ -324,6 +366,11 @@ export const pages = pgTable(
     slug: text("slug").notNull(), // public fetch key
     template: text("template").notNull(), // template name
     content: jsonb("content").$type<Record<string, unknown>>().notNull().default({}),
+    // Per-locale overrides for non-default languages (see ContentTranslations).
+    translations: jsonb("translations")
+      .$type<ContentTranslations>()
+      .notNull()
+      .default({}),
     description: text("description"),
     metaDescription: text("meta_description"),
     metaTitle: text("meta_title"),
@@ -353,6 +400,11 @@ export const features = pgTable(
     slug: text("slug").notNull(), // public fetch key
     template: text("template").notNull(), // template name
     content: jsonb("content").$type<Record<string, unknown>>().notNull().default({}),
+    // Per-locale overrides for non-default languages (see ContentTranslations).
+    translations: jsonb("translations")
+      .$type<ContentTranslations>()
+      .notNull()
+      .default({}),
     description: text("description"),
     metaDescription: text("meta_description"),
     metaTitle: text("meta_title"),
@@ -762,6 +814,16 @@ export const siteConfig = pgTable("site_config", {
     .default([]),
   footerText: text("footer_text"),
   contactWhatsapp: text("contact_whatsapp"),
+  // Configured languages (ISO 639-1 codes). First added is the default until
+  // the admin changes `defaultLanguage`. `defaultLanguage` must be one of
+  // `languages`; the base columns hold the default-language content.
+  languages: jsonb("languages").$type<string[]>().notNull().default(["en", "id"]),
+  defaultLanguage: text("default_language").notNull().default("en"),
+  // Per-locale overrides for non-default languages (see ContentTranslations).
+  translations: jsonb("translations")
+    .$type<SiteConfigTranslations>()
+    .notNull()
+    .default({}),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

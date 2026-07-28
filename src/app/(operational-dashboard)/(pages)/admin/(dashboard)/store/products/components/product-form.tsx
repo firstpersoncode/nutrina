@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { ImageUploader } from "@/app/(operational-dashboard)/components/image-uploader";
-import { FormBuilder } from "@/app/(operational-dashboard)/components/form-builder";
+import { LocaleTabs } from "@/app/(operational-dashboard)/components/locale-tabs";
+import { TranslatableContentFields } from "@/app/(operational-dashboard)/components/translatable-content-fields";
+import { useSiteConfig } from "@/app/(operational-dashboard)/api/services/client.content";
 import {
   PRODUCT_TEMPLATE_NAMES,
   getProductTemplate,
@@ -10,6 +12,7 @@ import {
 import { usePromos } from "@/app/(operational-dashboard)/api/services/client.promos";
 import type { ProductInput } from "@/app/(operational-dashboard)/api/services/client.products";
 import type { ProductRow } from "@/app/(operational-dashboard)/api/services/client.products";
+import type { ContentTranslations } from "@/app/(operational-dashboard)/lib/i18n";
 
 const csv = (s: string) =>
   s.split(",").map((x) => x.trim()).filter(Boolean);
@@ -27,28 +30,31 @@ export function ProductForm({
   onSubmit: (v: ProductInput) => void;
   onCancel: () => void;
 }) {
-  const [title, setTitle] = useState(initial?.title ?? "");
+  const { data: siteConfig } = useSiteConfig();
+  const languages = siteConfig?.languages ?? ["en", "id"];
+  const defaultLanguage = siteConfig?.defaultLanguage ?? "en";
+
   const [sku, setSku] = useState(initial?.sku ?? "");
-  const [status, setStatus] = useState<ProductInput["status"]>(
-    initial?.status ?? "draft",
-  );
+  const [status, setStatus] = useState<ProductInput["status"]>(initial?.status ?? "draft");
   const [price, setPrice] = useState(String(initial?.price ?? 0));
   const [labels, setLabels] = useState((initial?.labels ?? []).join(", "));
   const [pictures, setPictures] = useState<string[]>(initial?.pictures ?? []);
-  const [description, setDescription] = useState(initial?.description ?? "");
   const [template, setTemplate] = useState(initial?.template ?? PRODUCT_TEMPLATE_NAMES[0] ?? "product-detail");
-  const [content, setContent] = useState<Record<string, unknown>>(
-    (initial?.content as Record<string, unknown>) ?? {},
+  const [promoId, setPromoId] = useState(initial?.promoId ?? "");
+
+  const [base, setBase] = useState<Record<string, unknown>>({
+    title: initial?.title ?? "",
+    description: initial?.description ?? "",
+    metaTitle: initial?.metaTitle ?? "",
+    metaDescription: initial?.metaDescription ?? "",
+    metaTags: initial?.metaTags ?? [],
+    content: (initial?.content as Record<string, unknown>) ?? {},
+  });
+  const [translations, setTranslations] = useState<ContentTranslations>(
+    (initial?.translations as ContentTranslations) ?? {},
   );
 
   const structure = getProductTemplate(template);
-  const [metaTitle, setMetaTitle] = useState(initial?.metaTitle ?? "");
-  const [metaDescription, setMetaDescription] = useState(
-    initial?.metaDescription ?? "",
-  );
-  const [metaTags, setMetaTags] = useState((initial?.metaTags ?? []).join(", "));
-  const [promoId, setPromoId] = useState(initial?.promoId ?? "");
-
   const promosQuery = usePromos({ page: 1, pageSize: 100 });
   const promoOptions = promosQuery.data?.data ?? [];
 
@@ -57,27 +63,25 @@ export function ProductForm({
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit({
-          title,
+          title: String(base.title ?? ""),
           sku: sku || undefined,
           template,
           status,
           price: Number(price) || 0,
           labels: csv(labels),
           pictures,
-          description,
-          content,
-          metaTitle,
-          metaDescription,
-          metaTags: csv(metaTags),
+          description: (base.description as string) ?? "",
+          content: (base.content as Record<string, unknown>) ?? {},
+          metaTitle: (base.metaTitle as string) ?? "",
+          metaDescription: (base.metaDescription as string) ?? "",
+          metaTags: (base.metaTags as string[]) ?? [],
           promoId: promoId || null,
+          translations,
         });
       }}
       className="space-y-4 rounded-lg border bg-white p-4"
     >
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Field label="Title">
-          <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} required />
-        </Field>
         <Field label="SKU">
           <input className="input" value={sku} onChange={(e) => setSku(e.target.value)} placeholder="e.g. NUT-GDB-01" />
         </Field>
@@ -115,35 +119,24 @@ export function ProductForm({
 
       <ImageUploader value={pictures} onChange={setPictures} folder="products" />
 
-      <Field label="Description">
-        <textarea className="input" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
-      </Field>
-
-      <div>
-        <div className="mb-2 text-sm font-semibold uppercase text-gray-400">
-          Content — {template}
-        </div>
-        {structure ? (
-          <FormBuilder fields={structure.fields} value={content} onChange={setContent} />
-        ) : (
-          <p className="text-sm text-red-600">Unknown template &quot;{template}&quot;.</p>
+      <LocaleTabs
+        locales={languages}
+        defaultLanguage={defaultLanguage}
+        base={base}
+        translations={translations}
+        onChange={({ base, translations }) => {
+          setBase(base);
+          setTranslations(translations);
+        }}
+        renderFields={(value, setValue) => (
+          <TranslatableContentFields
+            value={value}
+            setValue={setValue}
+            templateFields={structure?.fields}
+            templateName={template}
+          />
         )}
-      </div>
-
-      <details className="rounded border p-3">
-        <summary className="cursor-pointer text-sm font-medium">SEO / meta</summary>
-        <div className="mt-3 space-y-3">
-          <Field label="Meta title">
-            <input className="input" value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} />
-          </Field>
-          <Field label="Meta description">
-            <input className="input" value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} />
-          </Field>
-          <Field label="Meta tags (comma separated)">
-            <input className="input" value={metaTags} onChange={(e) => setMetaTags(e.target.value)} />
-          </Field>
-        </div>
-      </details>
+      />
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 

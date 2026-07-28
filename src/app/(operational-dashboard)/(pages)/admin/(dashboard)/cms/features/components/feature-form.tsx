@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { TEMPLATE_NAMES, getTemplate } from "@/app/(operational-dashboard)/templates/feature-templates";
-import { FormBuilder } from "@/app/(operational-dashboard)/components/form-builder";
+import { LocaleTabs } from "@/app/(operational-dashboard)/components/locale-tabs";
+import { TranslatableContentFields } from "@/app/(operational-dashboard)/components/translatable-content-fields";
+import { useSiteConfig } from "@/app/(operational-dashboard)/api/services/client.content";
 import type { FeatureInput } from "@/app/(operational-dashboard)/api/services/client.features";
 import type { FeatureRow } from "@/app/(operational-dashboard)/api/services/client.features";
+import type { ContentTranslations } from "@/app/(operational-dashboard)/lib/i18n";
 
-const csv = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
-// Keeps "/" so admins can create nested paths (e.g. about/team). Lenient while
-// typing (keeps a trailing "/"); trailing separators are trimmed on submit.
 const slugify = (s: string) =>
   s
     .toLowerCase()
@@ -31,16 +31,24 @@ export function FeatureForm({
   onSubmit: (v: FeatureInput) => void;
   onCancel: () => void;
 }) {
-  const [title, setTitle] = useState(initial?.title ?? "");
+  const { data: siteConfig } = useSiteConfig();
+  const languages = siteConfig?.languages ?? ["en", "id"];
+  const defaultLanguage = siteConfig?.defaultLanguage ?? "en";
+
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [template, setTemplate] = useState(initial?.template ?? TEMPLATE_NAMES[0] ?? "");
   const [status, setStatus] = useState<FeatureInput["status"]>(initial?.status ?? "draft");
-  const [description, setDescription] = useState(initial?.description ?? "");
-  const [metaTitle, setMetaTitle] = useState(initial?.metaTitle ?? "");
-  const [metaDescription, setMetaDescription] = useState(initial?.metaDescription ?? "");
-  const [metaTags, setMetaTags] = useState((initial?.metaTags ?? []).join(", "));
-  const [content, setContent] = useState<Record<string, unknown>>(
-    (initial?.content as Record<string, unknown>) ?? {},
+
+  const [base, setBase] = useState<Record<string, unknown>>({
+    title: initial?.title ?? "",
+    description: initial?.description ?? "",
+    metaTitle: initial?.metaTitle ?? "",
+    metaDescription: initial?.metaDescription ?? "",
+    metaTags: initial?.metaTags ?? [],
+    content: (initial?.content as Record<string, unknown>) ?? {},
+  });
+  const [translations, setTranslations] = useState<ContentTranslations>(
+    (initial?.translations as ContentTranslations) ?? {},
   );
 
   const structure = getTemplate(template);
@@ -49,32 +57,23 @@ export function FeatureForm({
     <form
       onSubmit={(e) => {
         e.preventDefault();
+        const title = String(base.title ?? "");
         onSubmit({
           title,
           slug: cleanSlug(slug || slugify(title)),
           template,
           status,
-          content,
-          description,
-          metaTitle,
-          metaDescription,
-          metaTags: csv(metaTags),
+          content: (base.content as Record<string, unknown>) ?? {},
+          description: (base.description as string) ?? "",
+          metaTitle: (base.metaTitle as string) ?? "",
+          metaDescription: (base.metaDescription as string) ?? "",
+          metaTags: (base.metaTags as string[]) ?? [],
+          translations,
         });
       }}
       className="space-y-4 rounded-lg border bg-white p-4"
     >
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <F label="Title">
-          <input
-            className="input"
-            value={title}
-            onChange={(e) => {
-              setTitle(e.target.value);
-              if (!initial && !slug) setSlug(slugify(e.target.value));
-            }}
-            required
-          />
-        </F>
         <F label="Slug (URL path, e.g. about/team)">
           <input className="input" value={slug} onChange={(e) => setSlug(slugify(e.target.value))} required />
         </F>
@@ -94,16 +93,25 @@ export function FeatureForm({
         </F>
       </div>
 
-      <div>
-        <div className="mb-2 text-sm font-semibold uppercase text-gray-400">
-          Content — {template}
-        </div>
-        {structure ? (
-          <FormBuilder fields={structure.fields} value={content} onChange={setContent} />
-        ) : (
-          <p className="text-sm text-red-600">Unknown template &quot;{template}&quot;.</p>
+      <LocaleTabs
+        locales={languages}
+        defaultLanguage={defaultLanguage}
+        base={base}
+        translations={translations}
+        onChange={({ base, translations }) => {
+          setBase(base);
+          setTranslations(translations);
+          if (!initial && !slug && base.title) setSlug(slugify(String(base.title)));
+        }}
+        renderFields={(value, setValue) => (
+          <TranslatableContentFields
+            value={value}
+            setValue={setValue}
+            templateFields={structure?.fields}
+            templateName={template}
+          />
         )}
-      </div>
+      />
 
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="flex gap-2">

@@ -1,22 +1,32 @@
 import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, memo } from 'react';
+import { setRequestLocale } from 'next-intl/server';
 import { getFeatureBySlug } from '@/app/(customer-facing)/api/services/server.features';
+import { getSiteConfig } from '@/app/(customer-facing)/api/services/server.site-config';
+import { buildEntityMetadata } from '@/app/(customer-facing)/lib/seo';
 import { FEATURE_TEMPLATES } from '@/app/(customer-facing)/templates/features';
-import { memo } from 'react';
 import { Metadata } from 'next';
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string[] }>;
+  params: Promise<{ slug: string[]; locale: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug, locale } = await params;
+  setRequestLocale(locale);
   const page = await getFeatureBySlug(slug.join('/'));
   if (!page) return { title: 'Page' };
-  return {
+  const { languages, defaultLanguage, companyName } = await getSiteConfig();
+  return buildEntityMetadata({
+    path: `/f/${slug.join('/')}`,
+    locale,
+    defaultLocale: defaultLanguage,
+    languages,
     title: page.metaTitle || page.title,
-    description: page.metaDescription || page.description || undefined,
-  };
+    description: page.metaDescription || page.description,
+    keywords: page.metaTags,
+    siteName: companyName,
+  });
 }
 
 const Template = memo(function FeatureTemplate({
@@ -27,7 +37,7 @@ const Template = memo(function FeatureTemplate({
 }: {
   template: string;
   content: Record<string, unknown>;
-  params: Promise<{ slug: string[] }>;
+  params: Promise<{ slug: string[]; locale: string }>;
   searchParams?: Promise<Record<string, string | undefined>>;
 }) {
   const Comp = FEATURE_TEMPLATES[template];
@@ -39,10 +49,11 @@ export default async function FeatureTemplates({
   params,
   searchParams,
 }: {
-  params: Promise<{ slug: string[] }>;
+  params: Promise<{ slug: string[]; locale: string }>;
   searchParams?: Promise<Record<string, string | undefined>>;
 }) {
-  const { slug } = await params;
+  const { slug, locale } = await params;
+  setRequestLocale(locale);
   const feature = await getFeatureBySlug(slug.join('/'));
   if (!feature) notFound();
 

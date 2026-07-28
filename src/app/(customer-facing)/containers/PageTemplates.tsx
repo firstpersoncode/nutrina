@@ -1,25 +1,35 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
+import { Suspense, memo } from 'react';
+import { setRequestLocale } from 'next-intl/server';
 import {
   getAllPages,
   getPageBySlug,
 } from '@/app/(customer-facing)/api/services/server.pages';
+import { getSiteConfig } from '@/app/(customer-facing)/api/services/server.site-config';
+import { buildEntityMetadata } from '@/app/(customer-facing)/lib/seo';
 import { PAGE_TEMPLATES } from '@/app/(customer-facing)/templates/pages';
-import { memo } from 'react';
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug?: string[] }>;
+  params: Promise<{ slug?: string[]; locale: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug, locale } = await params;
+  setRequestLocale(locale);
   const page = await getPageBySlug(slug?.join('/') ?? 'home');
   if (!page) return { title: 'Page' };
-  return {
+  const { languages, defaultLanguage, companyName } = await getSiteConfig();
+  return buildEntityMetadata({
+    path: slug?.length ? `/${slug.join('/')}` : '/',
+    locale,
+    defaultLocale: defaultLanguage,
+    languages,
     title: page.metaTitle || page.title,
-    description: page.metaDescription || page.description || undefined,
-  };
+    description: page.metaDescription || page.description,
+    keywords: page.metaTags,
+    siteName: companyName,
+  });
 }
 
 export async function generateStaticParams() {
@@ -50,9 +60,10 @@ const Template = memo(function PageTemplate({
 export default async function Pages({
   params,
 }: {
-  params: Promise<{ slug?: string[] }>;
+  params: Promise<{ slug?: string[]; locale: string }>;
 }) {
-  const { slug } = await params;
+  const { slug, locale } = await params;
+  setRequestLocale(locale);
   const page = await getPageBySlug(slug?.join('/') ?? 'home');
   if (!page) notFound();
 

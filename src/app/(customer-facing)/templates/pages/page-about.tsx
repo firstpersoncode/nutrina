@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/app/(customer-facing)/i18n/navigation";
 
 type AboutContent = {
   title?: string;

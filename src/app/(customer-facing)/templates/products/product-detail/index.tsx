@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/app/(customer-facing)/i18n/navigation';
 import Image from 'next/image';
 import type { ProductWithPromo } from '@/app/(customer-facing)/api/repositories/types';
 import { activePromoOf } from '@/app/(customer-facing)/lib/promo';

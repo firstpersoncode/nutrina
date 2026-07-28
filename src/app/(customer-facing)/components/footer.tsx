@@ -1,5 +1,5 @@
-import Link from "next/link";
 import Image from "next/image";
+import { Link as I18nLink } from "@/app/(customer-facing)/i18n/navigation";
 
 export interface FooterColumn {
   title: string;
@@ -35,9 +35,9 @@ export function Footer({
             <ul className="space-y-1">
               {col.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-sm text-gray-500 hover:text-brand-dark">
+                  <I18nLink href={l.href} className="text-sm text-gray-500 hover:text-brand-dark">
                     {l.label}
-                  </Link>
+                  </I18nLink>
                 </li>
               ))}
             </ul>

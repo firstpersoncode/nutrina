@@ -36,6 +36,13 @@
       "when": 1785174894144,
       "tag": "0004_workable_the_renegades",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1785207464267,
+      "tag": "0005_lean_doctor_faustus",
+      "breakpoints": true
     }
   ]
 }

@@ -13,6 +13,7 @@ import {
   type ListParams,
 } from "@/app/(operational-dashboard)/stores/list-store";
 import type { PromoRow } from "@/app/(operational-dashboard)/api/repositories/promos";
+import type { ContentTranslations } from "@/app/(operational-dashboard)/lib/i18n";
 export type {  PromoRow  };
 
 const basePath = "/v1/promos";
@@ -26,8 +27,12 @@ export type PromoInput = {
   labels?: string[];
   description?: string;
   content?: Record<string, unknown>;
+  metaTitle?: string;
+  metaDescription?: string;
+  metaTags?: string[];
   discountPercent?: number;
   discountAmount?: number;
+  translations?: ContentTranslations;
 };
 
 export const promoKeys = {

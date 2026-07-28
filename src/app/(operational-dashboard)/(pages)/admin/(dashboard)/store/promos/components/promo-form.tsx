@@ -2,13 +2,16 @@
 
 import { useState } from "react";
 import { ImageUploader } from "@/app/(operational-dashboard)/components/image-uploader";
-import { FormBuilder } from "@/app/(operational-dashboard)/components/form-builder";
 import {
   PROMO_TEMPLATE_NAMES,
   getPromoTemplate,
 } from "@/app/(operational-dashboard)/templates/promo-templates";
+import { LocaleTabs } from "@/app/(operational-dashboard)/components/locale-tabs";
+import { TranslatableContentFields } from "@/app/(operational-dashboard)/components/translatable-content-fields";
+import { useSiteConfig } from "@/app/(operational-dashboard)/api/services/client.content";
 import type { PromoInput } from "@/app/(operational-dashboard)/api/services/client.promos";
 import type { PromoRow } from "@/app/(operational-dashboard)/api/services/client.promos";
+import type { ContentTranslations } from "@/app/(operational-dashboard)/lib/i18n";
 
 const csv = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
 
@@ -25,21 +28,28 @@ export function PromoForm({
   onSubmit: (v: PromoInput) => void;
   onCancel: () => void;
 }) {
+  const { data: siteConfig } = useSiteConfig();
+  const languages = siteConfig?.languages ?? ["en", "id"];
+  const defaultLanguage = siteConfig?.defaultLanguage ?? "en";
+
   const [code, setCode] = useState(initial?.code ?? "");
-  const [title, setTitle] = useState(initial?.title ?? "");
   const [status, setStatus] = useState<PromoInput["status"]>(initial?.status ?? "draft");
   const [labels, setLabels] = useState((initial?.labels ?? []).join(", "));
   const [pictures, setPictures] = useState<string[]>(initial?.pictures ?? []);
-  const [description, setDescription] = useState(initial?.description ?? "");
   const [template, setTemplate] = useState(initial?.template ?? PROMO_TEMPLATE_NAMES[0] ?? "promo-detail");
-  const [content, setContent] = useState<Record<string, unknown>>(
-    (initial?.content as Record<string, unknown>) ?? {},
-  );
-  const [discountPercent, setDiscountPercent] = useState(
-    String(initial?.discountPercent ?? ""),
-  );
-  const [discountAmount, setDiscountAmount] = useState(
-    String(initial?.discountAmount ?? ""),
+  const [discountPercent, setDiscountPercent] = useState(String(initial?.discountPercent ?? ""));
+  const [discountAmount, setDiscountAmount] = useState(String(initial?.discountAmount ?? ""));
+
+  const [base, setBase] = useState<Record<string, unknown>>({
+    title: initial?.title ?? "",
+    description: initial?.description ?? "",
+    metaTitle: initial?.metaTitle ?? "",
+    metaDescription: initial?.metaDescription ?? "",
+    metaTags: initial?.metaTags ?? [],
+    content: (initial?.content as Record<string, unknown>) ?? {},
+  });
+  const [translations, setTranslations] = useState<ContentTranslations>(
+    (initial?.translations as ContentTranslations) ?? {},
   );
 
   const num = (s: string) => (s.trim() === "" ? undefined : Number(s));
@@ -51,22 +61,25 @@ export function PromoForm({
         e.preventDefault();
         onSubmit({
           code,
-          title,
+          title: String(base.title ?? ""),
           template,
           status,
           labels: csv(labels),
           pictures,
-          description,
-          content,
+          description: (base.description as string) ?? "",
+          content: (base.content as Record<string, unknown>) ?? {},
+          metaTitle: (base.metaTitle as string) ?? "",
+          metaDescription: (base.metaDescription as string) ?? "",
+          metaTags: (base.metaTags as string[]) ?? [],
           discountPercent: num(discountPercent),
           discountAmount: num(discountAmount),
+          translations,
         });
       }}
       className="space-y-4 rounded-lg border bg-white p-4"
     >
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <F label="Code"><input className="input" value={code} onChange={(e) => setCode(e.target.value)} required /></F>
-        <F label="Title"><input className="input" value={title} onChange={(e) => setTitle(e.target.value)} required /></F>
         <F label="Status">
           <select className="input" value={status} onChange={(e) => setStatus(e.target.value as PromoInput["status"])}>
             <option value="draft">draft</option>
@@ -87,18 +100,24 @@ export function PromoForm({
 
       <ImageUploader value={pictures} onChange={setPictures} folder="promos" />
 
-      <F label="Description"><textarea className="input" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} /></F>
-
-      <div>
-        <div className="mb-2 text-sm font-semibold uppercase text-gray-400">
-          Content — {template}
-        </div>
-        {structure ? (
-          <FormBuilder fields={structure.fields} value={content} onChange={setContent} />
-        ) : (
-          <p className="text-sm text-red-600">Unknown template &quot;{template}&quot;.</p>
+      <LocaleTabs
+        locales={languages}
+        defaultLanguage={defaultLanguage}
+        base={base}
+        translations={translations}
+        onChange={({ base, translations }) => {
+          setBase(base);
+          setTranslations(translations);
+        }}
+        renderFields={(value, setValue) => (
+          <TranslatableContentFields
+            value={value}
+            setValue={setValue}
+            templateFields={structure?.fields}
+            templateName={template}
+          />
         )}
-      </div>
+      />
 
       <p className="text-xs text-gray-500">
         Assign this promo to products from the Product manager. A promo is just a
@@ -117,6 +136,20 @@ export function PromoForm({
         </button>
         <button type="button" onClick={onCancel} className="rounded-md border px-4 py-2 text-sm hover:bg-gray-50">Cancel</button>
       </div>
+
+      <style jsx>{`
+        :global(.input) {
+          width: 100%;
+          border: 1px solid #e5e7eb;
+          border-radius: 0.375rem;
+          padding: 0.5rem 0.75rem;
+          font-size: 0.875rem;
+          outline: none;
+        }
+        :global(.input:focus) {
+          border-color: #16a34a;
+        }
+      `}</style>
     </form>
   );
 }

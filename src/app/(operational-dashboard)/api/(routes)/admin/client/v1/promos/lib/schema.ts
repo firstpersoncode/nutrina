@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { contentTranslationsSchema } from "@/app/(operational-dashboard)/lib/i18n";
 
 export const promoWriteSchema = z.object({
   code: z.string().min(1, "code required"),
@@ -14,4 +15,5 @@ export const promoWriteSchema = z.object({
   metaTags: z.array(z.string()).default([]),
   discountPercent: z.number().int().min(0).max(100).optional(),
   discountAmount: z.number().int().nonnegative().optional(),
+  translations: contentTranslationsSchema,
 });

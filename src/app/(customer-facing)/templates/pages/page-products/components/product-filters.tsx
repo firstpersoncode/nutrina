@@ -1,6 +1,7 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "@/app/(customer-facing)/i18n/navigation";
+import { useSearchParams } from "next/navigation";
 
 export interface FilterChip {
   label: string;

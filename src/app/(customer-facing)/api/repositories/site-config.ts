@@ -21,6 +21,9 @@ export const getSiteConfig = cache(
       footerLinks: [],
       footerText: null,
       contactWhatsapp: null,
+      languages: ["en", "id"],
+      defaultLanguage: "en",
+      translations: {},
       updatedAt: new Date(),
     } as SiteConfigRow;
   },

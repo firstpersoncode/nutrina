@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { contentTranslationsSchema } from "@/app/(operational-dashboard)/lib/i18n";
 
 export const pageWriteSchema = z.object({
   title: z.string().min(1, "title required"),
@@ -17,4 +18,5 @@ export const pageWriteSchema = z.object({
   metaDescription: z.string().optional(),
   metaTags: z.array(z.string()).default([]),
   isPrivate: z.boolean().default(false),
+  translations: contentTranslationsSchema,
 });

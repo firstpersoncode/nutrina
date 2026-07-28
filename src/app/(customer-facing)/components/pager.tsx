@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/app/(customer-facing)/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 
 /** Client pagination: reads query params via useSearchParams(). */

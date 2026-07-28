@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from '@/app/(customer-facing)/lib/cache';
 import { cacheKeys, cacheTags, cacheTtl } from '@/app/(customer-facing)/lib/cacheKeys';
+import { resolveRowLocale } from '@/app/(customer-facing)/lib/translate';
 import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { pages } from '@/db/schema';
@@ -29,7 +30,7 @@ export const getAllPublicPages = cache(
 export const getPublishedPageBySlug = cache(
   cacheKeys.page.bySlug,
   cacheTtl.page,
-  async (slug: string): Promise<PublicPage | null> => {
+  async (slug: string, locale: string, defaultLocale: string): Promise<PublicPage | null> => {
     const [row] = await db
       .select()
       .from(pages)
@@ -41,10 +42,17 @@ export const getPublishedPageBySlug = cache(
       )
       .limit(1);
     if (!row) return null;
+    const resolved = resolveRowLocale(
+      row as unknown as Record<string, unknown>,
+      locale,
+      defaultLocale,
+    ) as typeof row;
     const content = (await resolveEntityRefs(
-      row.content,
+      resolved.content,
+      locale,
+      defaultLocale,
     )) as PublicPage['content'];
-    return { ...row, content };
+    return { ...resolved, content };
   },
   (args) => [cacheTags.pages, cacheTags.page(args[0])],
 );

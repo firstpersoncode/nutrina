@@ -13,6 +13,7 @@ import {
   type ListParams,
 } from "@/app/(operational-dashboard)/stores/list-store";
 import type { PageRow } from "@/app/(operational-dashboard)/api/repositories/pages";
+import type { ContentTranslations } from "@/app/(operational-dashboard)/lib/i18n";
 export type {  PageRow  };
 
 const basePath = "/v1/pages";
@@ -28,6 +29,7 @@ export type PageInput = {
   metaTitle?: string;
   metaDescription?: string;
   metaTags?: string[];
+  translations?: ContentTranslations;
 };
 
 export const pageKeys = {

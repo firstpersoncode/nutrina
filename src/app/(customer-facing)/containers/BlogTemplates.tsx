@@ -1,9 +1,12 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { setRequestLocale } from 'next-intl/server';
 import {
-  listPublishedBlogs,
   getBlogBySlug,
 } from '@/app/(customer-facing)/api/services/server.blogs';
+import { listPublishedBlogs as listPublishedBlogsRepo } from '@/app/(customer-facing)/api/repositories/blogs';
+import { getSiteConfig } from '@/app/(customer-facing)/api/services/server.site-config';
+import { buildEntityMetadata } from '@/app/(customer-facing)/lib/seo';
 import { BLOG_TEMPLATES } from '@/app/(customer-facing)/templates/blog';
 import { PublicBlog } from '../api/repositories/types';
 import { memo, Suspense } from 'react';
@@ -11,21 +14,33 @@ import { memo, Suspense } from 'react';
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; locale: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug, locale } = await params;
+  setRequestLocale(locale);
   const blog = await getBlogBySlug(slug);
   if (!blog) return { title: 'Blog Post' };
-  return {
+  const { languages, defaultLanguage, companyName } = await getSiteConfig();
+  return buildEntityMetadata({
+    path: `/blog/${slug}`,
+    locale,
+    defaultLocale: defaultLanguage,
+    languages,
     title: blog.metaTitle || blog.title,
-    description: blog.metaDescription || blog.description || undefined,
-  };
+    description: blog.metaDescription || blog.description,
+    keywords: blog.metaTags,
+    ogType: 'article',
+    siteName: companyName,
+  });
 }
 
 export async function generateStaticParams() {
-  const blogs = await listPublishedBlogs({ page: 1, pageSize: 1000 });
-  // `/blog/[slug]` is a single dynamic segment, so slug must be a string
-  // (NOT split into an array — that shape is for catch-all `[...slug]`).
+  const blogs = await listPublishedBlogsRepo({
+    page: 1,
+    pageSize: 1000,
+    locale: 'en',
+    defaultLocale: 'en',
+  });
   return (blogs?.data ?? [])
     .filter((blog) => blog.slug && !blog.slug.includes('/'))
     .map((blog) => ({
@@ -50,9 +65,10 @@ const Template = memo(function BlogTemplate({
 export default async function BlogTemplates({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; locale: string }>;
 }) {
-  const { slug } = await params;
+  const { slug, locale } = await params;
+  setRequestLocale(locale);
   const blog = await getBlogBySlug(slug);
   if (!blog) notFound();
 

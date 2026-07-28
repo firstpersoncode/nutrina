@@ -1,9 +1,12 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { setRequestLocale } from 'next-intl/server';
 import {
   getPromoByCode,
-  listActivePromos,
 } from '@/app/(customer-facing)/api/services/server.promos';
+import { listActivePromos as listActivePromosRepo } from '@/app/(customer-facing)/api/repositories/promos';
+import { getSiteConfig } from '@/app/(customer-facing)/api/services/server.site-config';
+import { buildEntityMetadata } from '@/app/(customer-facing)/lib/seo';
 import { PROMO_TEMPLATES } from '@/app/(customer-facing)/templates/promo';
 import { memo, Suspense } from 'react';
 import { PublicPromo } from '../api/repositories/types';
@@ -11,19 +14,32 @@ import { PublicPromo } from '../api/repositories/types';
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string; locale: string }>;
 }): Promise<Metadata> {
-  const { id: code } = await params;
+  const { id: code, locale } = await params;
+  setRequestLocale(locale);
   const promo = await getPromoByCode(code);
   if (!promo) return { title: 'Promo' };
-  return {
+  const { languages, defaultLanguage, companyName } = await getSiteConfig();
+  return buildEntityMetadata({
+    path: `/promo/${code}`,
+    locale,
+    defaultLocale: defaultLanguage,
+    languages,
     title: promo.metaTitle || promo.title,
-    description: promo.metaDescription || promo.description || undefined,
-  };
+    description: promo.metaDescription || promo.description,
+    keywords: promo.metaTags,
+    siteName: companyName,
+  });
 }
 
 export async function generateStaticParams() {
-  const promos = await listActivePromos({ page: 1, pageSize: 1000 });
+  const promos = await listActivePromosRepo({
+    page: 1,
+    pageSize: 1000,
+    locale: 'en',
+    defaultLocale: 'en',
+  });
   return (promos?.data ?? [])
     .filter((promo) => promo.code)
     .map((promo) => ({
@@ -48,9 +64,10 @@ const Template = memo(function PromoTemplate({
 export default async function PromoTemplates({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string; locale: string }>;
 }) {
-  const { id: code } = await params;
+  const { id: code, locale } = await params;
+  setRequestLocale(locale);
   const promo = await getPromoByCode(code);
   if (!promo) notFound();
 

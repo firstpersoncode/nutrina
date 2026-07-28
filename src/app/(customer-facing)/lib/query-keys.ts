@@ -33,6 +33,6 @@ export const queryKeys = {
       ["promos", "list", params] as const,
   },
   search: {
-    q: (term: string) => ["search", "q", term] as const,
+    q: (term: string, locale: string) => ["search", "q", term, locale] as const,
   },
 } as const;

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/app/(customer-facing)/i18n/navigation";
 import Image from "next/image";
 import { ProductCard, type ProductCardData } from "@/app/(customer-facing)/components/product-card";
 import { PromoCard, type PromoCardData } from "@/app/(customer-facing)/components/promo-card";

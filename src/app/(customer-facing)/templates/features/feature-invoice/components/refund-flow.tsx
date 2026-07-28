@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/app/(customer-facing)/i18n/navigation';
 import {
   useMutateRefundRequest,
   useMutateRefundVerify,

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import { useApiQuery } from "@/app/(customer-facing)/lib/query";
 import { queryKeys } from "@/app/(customer-facing)/lib/query-keys";
 import type { Paginated } from "@/app/(customer-facing)/lib/http";
@@ -19,15 +20,17 @@ export function useQueryProducts(
   },
   initialData?: ProductsResponse,
 ) {
+  const locale = useLocale();
   const sp = new URLSearchParams();
   sp.set("page", String(params.page));
   sp.set("pageSize", String(params.pageSize));
+  sp.set("locale", locale);
   if (params.labels?.length) sp.set("labels", params.labels.join(","));
   if (params.promo) sp.set("promo", params.promo);
   if (params.q) sp.set("q", params.q);
 
   return useApiQuery<ProductsResponse>(
-    queryKeys.products.list(params),
+    queryKeys.products.list({ ...params, locale }),
     `/v1/products?${sp.toString()}`,
     { staleTime: 60_000, initialData },
   );

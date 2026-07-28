@@ -38,6 +38,7 @@
     "leaflet": "^1.9.4",
     "midtrans-client": "^1.4.2",
     "next": "^15.1.2",
+    "next-intl": "^4.13.4",
     "pg": "^8.22.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

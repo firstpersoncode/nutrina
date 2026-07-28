@@ -13,6 +13,7 @@ import {
   type ListParams,
 } from "@/app/(operational-dashboard)/stores/list-store";
 import type { ProductRow } from "@/app/(operational-dashboard)/api/repositories/products";
+import type { ContentTranslations } from "@/app/(operational-dashboard)/lib/i18n";
 export type {  ProductRow  };
 
 const basePath = "/v1/products";
@@ -32,6 +33,7 @@ export type ProductInput = {
   relatedProducts?: string[];
   price?: number;
   promoId?: string | null;
+  translations?: ContentTranslations;
 };
 
 export const productKeys = {

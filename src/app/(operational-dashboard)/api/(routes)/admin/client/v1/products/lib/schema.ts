@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { contentTranslationsSchema } from "@/app/(operational-dashboard)/lib/i18n";
 
 export const productWriteSchema = z.object({
   title: z.string().min(1, "title required"),
@@ -17,4 +18,5 @@ export const productWriteSchema = z.object({
   price: z.number().int().nonnegative().default(0),
   // Directly-applied promo (admin-set). null clears it.
   promoId: z.string().uuid().nullable().optional(),
+  translations: contentTranslationsSchema,
 });
