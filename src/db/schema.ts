@@ -41,6 +41,46 @@ export interface SiteConfigTranslationFields {
 }
 export type SiteConfigTranslations = Record<string, SiteConfigTranslationFields>;
 
+/* ------------------------------------------------------- dynamic form config */
+// Admin-authored customer-facing form (pages/features), synced to a
+// Google Sheet tab on submit. See `pages.formConfig` / `features.formConfig`.
+
+export type FormFieldType =
+  | "text"
+  | "textarea"
+  | "number"
+  | "email"
+  | "phone"
+  | "select"
+  | "checkbox"
+  | "date"
+  | "file";
+
+export interface FormFieldSpec {
+  id: string; // stable client-generated id
+  type: FormFieldType;
+  label: string;
+  key: string; // data key + sheet column header
+  required?: boolean;
+  options?: string[]; // 'select' only
+  placeholder?: string;
+}
+
+export interface FormConfig {
+  visible: boolean;
+  displayMode: "dialog" | "inline";
+  sheetUrl?: string | null; // raw pasted tab link
+  spreadsheetId?: string | null; // parsed from sheetUrl
+  gid?: string | null; // parsed tab id from sheetUrl
+  fields: FormFieldSpec[];
+}
+
+export const defaultFormConfig: FormConfig = {
+  visible: false,
+  displayMode: "inline",
+  fields: [],
+};
+
 /* ------------------------------------------------------------------ enums */
 
 export const productStatus = pgEnum("product_status", [
@@ -376,6 +416,11 @@ export const pages = pgTable(
     metaTitle: text("meta_title"),
     metaTags: jsonb("meta_tags").$type<string[]>().notNull().default([]),
     isPrivate: boolean("is_private").notNull().default(false),
+    // Admin-authored dynamic form (Google Sheets integration). See FormConfig.
+    formConfig: jsonb("form_config")
+      .$type<FormConfig>()
+      .notNull()
+      .default(defaultFormConfig),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -410,6 +455,11 @@ export const features = pgTable(
     metaTitle: text("meta_title"),
     metaTags: jsonb("meta_tags").$type<string[]>().notNull().default([]),
     isPrivate: boolean("is_private").notNull().default(false),
+    // Admin-authored dynamic form (Google Sheets integration). See FormConfig.
+    formConfig: jsonb("form_config")
+      .$type<FormConfig>()
+      .notNull()
+      .default(defaultFormConfig),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

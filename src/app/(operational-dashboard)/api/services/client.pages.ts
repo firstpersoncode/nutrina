@@ -14,6 +14,7 @@ import {
 } from "@/app/(operational-dashboard)/stores/list-store";
 import type { PageRow } from "@/app/(operational-dashboard)/api/repositories/pages";
 import type { ContentTranslations } from "@/app/(operational-dashboard)/lib/i18n";
+import type { FormConfig } from "@/db/schema";
 export type {  PageRow  };
 
 const basePath = "/v1/pages";
@@ -30,6 +31,7 @@ export type PageInput = {
   metaDescription?: string;
   metaTags?: string[];
   translations?: ContentTranslations;
+  formConfig?: FormConfig;
 };
 
 export const pageKeys = {

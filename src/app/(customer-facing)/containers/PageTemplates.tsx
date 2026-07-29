@@ -9,6 +9,7 @@ import {
 import { getSiteConfig } from '@/app/(customer-facing)/api/services/server.site-config';
 import { buildEntityMetadata } from '@/app/(customer-facing)/lib/seo';
 import { PAGE_TEMPLATES } from '@/app/(customer-facing)/templates/pages';
+import type { FormConfig } from '@/db/schema';
 
 export async function generateMetadata({
   params,
@@ -44,13 +45,17 @@ export async function generateStaticParams() {
 const Template = memo(function PageTemplate({
   template,
   content,
+  formConfig,
+  slug,
 }: {
   template: string;
   content: Record<string, unknown>;
+  formConfig?: FormConfig;
+  slug?: string;
 }) {
   const Comp = PAGE_TEMPLATES[template];
   if (!Comp) return notFound();
-  return <Comp content={content} />;
+  return <Comp content={content} formConfig={formConfig} slug={slug} />;
 });
 
 // NOTE: This server component does NOT read `searchParams` — that would force
@@ -72,6 +77,8 @@ export default async function Pages({
       <Template
         template={page.template}
         content={page.content as Record<string, unknown>}
+        formConfig={page.formConfig as FormConfig}
+        slug={page.slug ?? undefined}
       />
     </Suspense>
   );

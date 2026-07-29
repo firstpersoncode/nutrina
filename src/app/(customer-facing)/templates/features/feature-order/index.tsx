@@ -8,6 +8,8 @@ import { signOrderLink, verifyOrderLink } from './lib/order-link';
 import { memo } from 'react';
 import { getCustomer } from '@/app/(customer-facing)/api/services/server.customers';
 import { redirect } from 'next/navigation';
+import { OrderDynamicForm } from './components/order-dynamic-form';
+import type { FormConfig } from '@/db/schema';
 
 type OrderContent = {
   title: string;
@@ -22,10 +24,14 @@ async function FeatureOrderTemplate({
   content,
   params,
   searchParams,
+  formConfig,
+  slug,
 }: {
   content: Record<string, unknown>;
   params: Promise<{ slug: string[] }>;
   searchParams?: Promise<Record<string, string | undefined>>;
+  formConfig?: FormConfig;
+  slug?: string;
 }) {
   const paths = await params;
   if (!paths.slug.length) return null;
@@ -194,6 +200,8 @@ async function FeatureOrderTemplate({
           invoicePath={invoicePath}
         />
       </div>
+
+      {slug && <OrderDynamicForm formConfig={formConfig} slug={slug} />}
     </div>
   );
 }

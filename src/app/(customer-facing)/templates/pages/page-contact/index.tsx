@@ -1,3 +1,6 @@
+import { ContactForm } from "./components/contact-form";
+import type { FormConfig } from "@/db/schema";
+
 type ContactContent = {
   title?: string;
   tagline?: string;
@@ -8,7 +11,15 @@ type ContactContent = {
   hours?: string;
 };
 
-export default function PageContactTemplate({ content }: { content: Record<string, unknown> }) {
+export default function PageContactTemplate({
+  content,
+  formConfig,
+  slug,
+}: {
+  content: Record<string, unknown>;
+  formConfig?: FormConfig;
+  slug?: string;
+}) {
   const c = content as ContactContent;
   const facts = [
     c.email && { label: "Email", value: c.email, href: `mailto:${c.email}` },
@@ -48,6 +59,8 @@ export default function PageContactTemplate({ content }: { content: Record<strin
           ))}
         </dl>
       )}
+
+      {slug && <ContactForm formConfig={formConfig} slug={slug} />}
     </div>
   );
 }

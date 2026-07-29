@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import dynamic from 'next/dynamic';
+import type { FormConfig } from '@/db/schema';
 
 export const FEATURE_TEMPLATES: Record<
   string,
@@ -7,6 +8,8 @@ export const FEATURE_TEMPLATES: Record<
     content: Record<string, unknown>;
     params: Promise<{ slug: string[] }>;
     searchParams?: Promise<Record<string, string | undefined>>;
+    formConfig?: FormConfig;
+    slug?: string;
   }>
 > = {
   'feature-order': dynamic(() => import('./feature-order')),

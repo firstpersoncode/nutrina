@@ -1,0 +1,2 @@
+ALTER TABLE "features" ADD COLUMN "form_config" jsonb DEFAULT '{"visible":false,"displayMode":"inline","fields":[]}'::jsonb NOT NULL;--> statement-breakpoint
+ALTER TABLE "pages" ADD COLUMN "form_config" jsonb DEFAULT '{"visible":false,"displayMode":"inline","fields":[]}'::jsonb NOT NULL;

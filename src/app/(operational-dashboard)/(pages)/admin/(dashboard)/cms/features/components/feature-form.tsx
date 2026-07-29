@@ -8,6 +8,10 @@ import { useSiteConfig } from "@/app/(operational-dashboard)/api/services/client
 import type { FeatureInput } from "@/app/(operational-dashboard)/api/services/client.features";
 import type { FeatureRow } from "@/app/(operational-dashboard)/api/services/client.features";
 import type { ContentTranslations } from "@/app/(operational-dashboard)/lib/i18n";
+import { FormIntegrationTrigger } from "@/app/(operational-dashboard)/components/form-integration-dialog";
+import type { FormConfig } from "@/db/schema";
+
+const emptyFormConfig: FormConfig = { visible: false, displayMode: "inline", fields: [] };
 
 const slugify = (s: string) =>
   s
@@ -50,6 +54,9 @@ export function FeatureForm({
   const [translations, setTranslations] = useState<ContentTranslations>(
     (initial?.translations as ContentTranslations) ?? {},
   );
+  const [formConfig, setFormConfig] = useState<FormConfig>(
+    (initial?.formConfig as FormConfig) ?? emptyFormConfig,
+  );
 
   const structure = getTemplate(template);
 
@@ -69,6 +76,7 @@ export function FeatureForm({
           metaDescription: (base.metaDescription as string) ?? "",
           metaTags: (base.metaTags as string[]) ?? [],
           translations,
+          formConfig,
         });
       }}
       className="space-y-4 rounded-lg border bg-white p-4"
@@ -119,6 +127,7 @@ export function FeatureForm({
           {pending ? "Saving…" : initial ? "Update" : "Create"}
         </button>
         <button type="button" onClick={onCancel} className="rounded-md border px-4 py-2 text-sm hover:bg-gray-50">Cancel</button>
+        <FormIntegrationTrigger value={formConfig} onChange={setFormConfig} />
       </div>
 
       <style jsx>{`

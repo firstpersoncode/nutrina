@@ -1,10 +1,13 @@
 import type { ComponentType } from "react";
 import dynamic from "next/dynamic";
+import type { FormConfig } from "@/db/schema";
 
 export const PAGE_TEMPLATES: Record<
   string,
   ComponentType<{
     content: Record<string, unknown>;
+    formConfig?: FormConfig;
+    slug?: string;
   }>
 > = {
   "page-home": dynamic(() => import("./page-home")),

@@ -50,6 +50,10 @@ export const env = {
     bucket: required("S3_BUCKET"),
     publicUrl: optional("S3_PUBLIC_URL"),
   }),
+  googleSheets: () => ({
+    clientEmail: required("GOOGLE_SHEETS_CLIENT_EMAIL"),
+    privateKey: required("GOOGLE_SHEETS_PRIVATE_KEY").replace(/\\n/g, "\n"),
+  }),
 };
 
 export const publicEnv = {

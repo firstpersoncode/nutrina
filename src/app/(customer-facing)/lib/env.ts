@@ -18,4 +18,16 @@ export const env = {
   }),
   jwtSecret: () => required("JWT_SECRET"),
   revalidateSecret: () => optional("REVALIDATE_SECRET", ""),
+  s3: () => ({
+    endpoint: required("S3_ENDPOINT"),
+    region: optional("S3_REGION", "auto"),
+    accessKeyId: required("S3_ACCESS_KEY_ID"),
+    secretAccessKey: required("S3_SECRET_ACCESS_KEY"),
+    bucket: required("S3_BUCKET"),
+    publicUrl: optional("S3_PUBLIC_URL"),
+  }),
+  googleSheets: () => ({
+    clientEmail: required("GOOGLE_SHEETS_CLIENT_EMAIL"),
+    privateKey: required("GOOGLE_SHEETS_PRIVATE_KEY").replace(/\\n/g, "\n"),
+  }),
 };

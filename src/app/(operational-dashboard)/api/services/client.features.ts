@@ -14,6 +14,7 @@ import {
 } from "@/app/(operational-dashboard)/stores/list-store";
 import type { FeatureRow } from "@/app/(operational-dashboard)/api/repositories/features";
 import type { ContentTranslations } from "@/app/(operational-dashboard)/lib/i18n";
+import type { FormConfig } from "@/db/schema";
 export type {  FeatureRow  };
 
 const basePath = "/v1/features";
@@ -30,6 +31,7 @@ export type FeatureInput = {
   metaDescription?: string;
   metaTags?: string[];
   translations?: ContentTranslations;
+  formConfig?: FormConfig;
 };
 
 export const featureKeys = {
