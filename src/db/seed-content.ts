@@ -3,6 +3,7 @@ import { randomInt } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { db } from './index';
 import {
+  adminConfig,
   admins,
   blogs,
   features,
@@ -222,7 +223,6 @@ async function main() {
       navigations: NAVIGATIONS,
       footerLinks: FOOTER_LINKS,
       footerText: 'Healthy meals, delivered fresh to your door.',
-      contactWhatsapp: '+6281234567890',
     })
     .onConflictDoUpdate({
       target: siteConfig.id,
@@ -230,11 +230,19 @@ async function main() {
         navigations: NAVIGATIONS,
         footerLinks: FOOTER_LINKS,
         footerText: 'Healthy meals, delivered fresh to your door.',
-        contactWhatsapp: '+6281234567890',
         updatedAt: new Date(),
       },
     });
   console.log('site config: ok');
+
+  await db
+    .insert(adminConfig)
+    .values({ id: 1, contactWhatsapp: '+6281234567890' })
+    .onConflictDoUpdate({
+      target: adminConfig.id,
+      set: { contactWhatsapp: '+6281234567890', updatedAt: new Date() },
+    });
+  console.log('admin config: ok');
 
   /* ---------------------------------------------------------- CMS pages */
   const now = new Date();

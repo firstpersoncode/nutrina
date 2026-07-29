@@ -1,23 +1,24 @@
 import "server-only";
 import { JWT } from "google-auth-library";
 import axios from "axios";
-import { env } from "@/app/(customer-facing)/lib/env";
+import { getAdminConfig } from "@/app/(customer-facing)/api/repositories/admin-config";
 
-let _client: JWT | null = null;
-
-function client(): JWT {
-  if (_client) return _client;
-  const cfg = env.googleSheets();
-  _client = new JWT({
-    email: cfg.clientEmail,
-    key: cfg.privateKey,
+/** Credentials live in `admin_config` (admin-only table). Read fresh each
+ * call — no caching — so a just-updated key/email is never stale. */
+async function client(): Promise<JWT> {
+  const cfg = await getAdminConfig();
+  if (!cfg.googleSheetsClientEmail || !cfg.googleSheetsPrivateKey) {
+    throw new Error("Google Sheets integration is not configured");
+  }
+  return new JWT({
+    email: cfg.googleSheetsClientEmail,
+    key: cfg.googleSheetsPrivateKey.replace(/\\n/g, "\n"),
     scopes: ["https://www.googleapis.com/auth/spreadsheets"],
   });
-  return _client;
 }
 
 async function accessToken(): Promise<string> {
-  const { token } = await client().getAccessToken();
+  const { token } = await (await client()).getAccessToken();
   if (!token) throw new Error("Failed to obtain Google access token");
   return token;
 }

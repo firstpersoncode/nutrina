@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/app/(operational-dashboard)/lib/auth";
 import { errorResponse, handle, ok } from "@/app/(operational-dashboard)/lib/http";
-import { env } from "@/app/(operational-dashboard)/lib/env";
+import { getAdminConfig } from "@/app/(operational-dashboard)/api/repositories/admin-config";
 import { parseSheetUrl, resolveSheetTitle } from "../lib/google-sheets";
 
 const schema = z.object({ sheetUrl: z.string().min(1) });
@@ -25,9 +25,15 @@ export async function POST(req: NextRequest) {
     try {
       const sheetTitle = await resolveSheetTitle(spreadsheetId, gid);
       return ok({ spreadsheetId, gid, sheetTitle });
-    } catch {
+    } catch (err) {
+      if (err instanceof Error && err.message.includes("not configured")) {
+        return errorResponse(err.message, 422);
+      }
+      const cfg = await getAdminConfig();
       return errorResponse(
-        `Could not access that sheet — share it (Editor) with ${env.googleSheets().clientEmail} and try again`,
+        cfg.googleSheetsClientEmail
+          ? `Could not access that sheet — share it (Editor) with ${cfg.googleSheetsClientEmail} and try again`
+          : "Could not access that sheet",
         422,
       );
     }

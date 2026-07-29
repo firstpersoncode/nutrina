@@ -13,7 +13,7 @@ import type { SiteConfigRow } from '@/app/(operational-dashboard)/api/services/c
 import type { SiteConfigTranslations } from '@/app/(operational-dashboard)/lib/i18n';
 
 // Translatable fields are rendered per-locale via LocaleTabs; non-translatable
-// fields (logo, contactWhatsapp) stay always-visible above the tabs.
+// fields (logo) stay always-visible above the tabs.
 const TRANSLATABLE_FIELDS: FieldSpec[] = [
   { type: 'text', key: 'companyName', label: 'Company name' },
   {
@@ -60,7 +60,6 @@ const TRANSLATABLE_FIELDS: FieldSpec[] = [
 
 const NON_TRANSLATABLE_FIELDS: FieldSpec[] = [
   { type: 'image', key: 'logo', label: 'Logo' },
-  { type: 'text', key: 'contactWhatsapp', label: 'Contact Whatsapp' },
 ];
 
 export function ContentConfigEditor({ initial }: { initial?: SiteConfigRow }) {
@@ -75,9 +74,6 @@ export function ContentConfigEditor({ initial }: { initial?: SiteConfigRow }) {
 
   // Non-translatable
   const [logo, setLogo] = useState<string>(String(config?.logo ?? ''));
-  const [contactWhatsapp, setContactWhatsapp] = useState<string>(
-    String(config?.contactWhatsapp ?? ''),
-  );
 
   // Base (default-language) translatable fields.
   const [base, setBase] = useState<Record<string, unknown>>({
@@ -97,7 +93,6 @@ export function ContentConfigEditor({ initial }: { initial?: SiteConfigRow }) {
     setLanguages(config.languages ?? ['en', 'id']);
     setDefaultLanguage(config.defaultLanguage ?? 'en');
     setLogo(String(config.logo ?? ''));
-    setContactWhatsapp(String(config.contactWhatsapp ?? ''));
     setBase({
       companyName: config.companyName,
       navigations: config.navigations ?? [],
@@ -112,7 +107,6 @@ export function ContentConfigEditor({ initial }: { initial?: SiteConfigRow }) {
       languages,
       defaultLanguage,
       logo: logo || null,
-      contactWhatsapp: contactWhatsapp || null,
       companyName: String(base.companyName ?? '').trim() || 'Nutrina',
       navigations: (base.navigations as SiteConfigRow['navigations']) ?? [],
       footerLinks: (base.footerLinks as SiteConfigRow['footerLinks']) ?? [],
@@ -135,10 +129,9 @@ export function ContentConfigEditor({ initial }: { initial?: SiteConfigRow }) {
       <div className='rounded-lg border bg-white p-4 space-y-4'>
         <FormBuilder
           fields={NON_TRANSLATABLE_FIELDS}
-          value={{ logo, contactWhatsapp }}
+          value={{ logo }}
           onChange={(v) => {
             setLogo((v.logo as string) ?? '');
-            setContactWhatsapp((v.contactWhatsapp as string) ?? '');
           }}
         />
 

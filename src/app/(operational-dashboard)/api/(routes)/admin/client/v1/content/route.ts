@@ -35,7 +35,6 @@ const updateSchema = z.object({
   navigations: z.array(navSchema).optional(),
   footerLinks: z.array(footerColSchema).optional(),
   footerText: z.string().nullable().optional(),
-  contactWhatsapp: z.string().nullable().optional(),
   languages: z.array(z.string().regex(LOCALE_CODE_PATTERN)).min(1).optional(),
   defaultLanguage: z.string().regex(LOCALE_CODE_PATTERN).optional(),
   translations: z.record(z.string(), siteConfigTranslationSchema).optional(),

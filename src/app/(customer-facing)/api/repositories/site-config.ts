@@ -20,7 +20,6 @@ export const getSiteConfig = cache(
       navigations: [],
       footerLinks: [],
       footerText: null,
-      contactWhatsapp: null,
       languages: ["en", "id"],
       defaultLanguage: "en",
       translations: {},

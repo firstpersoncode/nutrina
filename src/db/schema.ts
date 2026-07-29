@@ -863,7 +863,6 @@ export const siteConfig = pgTable("site_config", {
     .notNull()
     .default([]),
   footerText: text("footer_text"),
-  contactWhatsapp: text("contact_whatsapp"),
   // Configured languages (ISO 639-1 codes). First added is the default until
   // the admin changes `defaultLanguage`. `defaultLanguage` must be one of
   // `languages`; the base columns hold the default-language content.
@@ -874,6 +873,25 @@ export const siteConfig = pgTable("site_config", {
     .$type<SiteConfigTranslations>()
     .notNull()
     .default({}),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+/* ------------------------------------------------------------ admin config */
+// Single-row config managed only from the admin dashboard. Holds a mix of
+// secret integration credentials (googleSheets*) and admin-managed contact
+// info (contactWhatsapp). It's kept separate from `site_config` mainly so the
+// google-sheets secret never round-trips through the customer-facing/public
+// site-config read path — but `contactWhatsapp` here IS meant to be read (not
+// written) by customer-facing to render the public WhatsApp CTA. Callers must
+// be careful never to select/forward googleSheetsPrivateKey to the browser.
+
+export const adminConfig = pgTable("admin_config", {
+  id: integer("id").primaryKey().default(1), // enforce single row = 1
+  googleSheetsClientEmail: text("google_sheets_client_email"),
+  googleSheetsPrivateKey: text("google_sheets_private_key"),
+  contactWhatsapp: text("contact_whatsapp"),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

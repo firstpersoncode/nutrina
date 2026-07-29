@@ -9,7 +9,7 @@ import { idr } from '@/app/(customer-facing)/lib/format';
 import { env } from '@/app/(customer-facing)/lib/env';
 import { adminWaLink } from '@/app/(customer-facing)/lib/whatsapp';
 import { orderInquiryMessage } from './lib/whatsapp';
-import { getSiteConfig } from '@/app/(customer-facing)/api/services/server.site-config';
+import { getAdminConfig } from '@/app/(customer-facing)/api/services/server.admin-config';
 
 type ProductDetailContent = {
   highlights?: { text?: string }[];
@@ -57,10 +57,10 @@ export default async function ProductDetailTemplate({
 
   const productUrl = `${env.appUrl()}${productsPath}/${product.code ?? product.id}`;
 
-  const siteConfig = await getSiteConfig();
+  const { contactWhatsapp } = await getAdminConfig();
 
   const waHref = adminWaLink(
-    siteConfig?.contactWhatsapp ?? env.adminWhatsapp(),
+    contactWhatsapp ?? "",
     orderInquiryMessage(product, productUrl),
   );
 

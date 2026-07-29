@@ -3,7 +3,6 @@ import type { OrderAggregate } from '@/app/(customer-facing)/api/repositories/or
 import { getOrderByCode } from '@/app/(customer-facing)/api/services/server.orders';
 import { listActivePaymentMethods } from '@/app/(customer-facing)/api/services/server.payments';
 import { hasOpenRefundRequest } from '@/app/(customer-facing)/api/services/server.refunds';
-import { env } from '@/app/(customer-facing)/lib/env';
 import { fileUrl } from './lib/file-url';
 import { adminWaLink } from '@/app/(customer-facing)/lib/whatsapp';
 import { paymentProofMessage } from './lib/whatsapp';
@@ -12,7 +11,7 @@ import { PaymentPanel } from './components/payment-panel';
 import { RefundFlow } from './components/refund-flow';
 import { getCustomer } from '@/app/(customer-facing)/api/services/server.customers';
 import { memo } from 'react';
-import { getSiteConfig } from '@/app/(customer-facing)/api/services/server.site-config';
+import { getAdminConfig } from '@/app/(customer-facing)/api/services/server.admin-config';
 
 type InvoiceContent = {
   featuredTitle?: string;
@@ -54,10 +53,10 @@ async function FeatureInvoiceTemplate({
 
   if (!payment) notFound();
 
-  const [methods, openRequestRes, siteConfig] = await Promise.all([
+  const [methods, openRequestRes, adminConfig] = await Promise.all([
     listActivePaymentMethods(),
     hasOpenRefundRequest(order.id),
-    getSiteConfig(),
+    getAdminConfig(),
   ]);
 
   const activeRefund = order.refunds.find((r) =>
@@ -69,7 +68,7 @@ async function FeatureInvoiceTemplate({
 
   const proofWaLink = payment?.code
     ? adminWaLink(
-        siteConfig?.contactWhatsapp ?? env.adminWhatsapp(),
+        adminConfig.contactWhatsapp ?? "",
         paymentProofMessage(payment.code, payment.total),
       )
     : undefined;

@@ -10,7 +10,6 @@ function optional(key: string, fallback = ""): string {
 
 export const env = {
   appUrl: () => optional("NEXT_PUBLIC_APP_URL", "http://localhost:3000"),
-  adminWhatsapp: () => optional("ADMIN_WHATSAPP", ""),
   midtrans: () => ({
     serverKey: required("MIDTRANS_SERVER_KEY"),
     clientKey: required("MIDTRANS_CLIENT_KEY"),
@@ -25,9 +24,5 @@ export const env = {
     secretAccessKey: required("S3_SECRET_ACCESS_KEY"),
     bucket: required("S3_BUCKET"),
     publicUrl: optional("S3_PUBLIC_URL"),
-  }),
-  googleSheets: () => ({
-    clientEmail: required("GOOGLE_SHEETS_CLIENT_EMAIL"),
-    privateKey: required("GOOGLE_SHEETS_PRIVATE_KEY").replace(/\\n/g, "\n"),
   }),
 };

@@ -16,7 +16,6 @@ export type SiteConfigInput = Partial<
     | "navigations"
     | "footerLinks"
     | "footerText"
-    | "contactWhatsapp"
     | "languages"
     | "defaultLanguage"
     | "translations"

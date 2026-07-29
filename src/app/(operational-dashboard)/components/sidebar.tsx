@@ -80,6 +80,7 @@ const SCREEN_GROUPS: Record<Screen, NavGroup[]> = {
         { label: 'Blogs', href: '/admin/cms/blogs', minLevel: 0 },
         { label: 'Features', href: '/admin/cms/features', minLevel: 0 },
         { label: 'Site config', href: '/admin/cms/site-config', minLevel: 0 },
+        { label: 'Admin config', href: '/admin/cms/admin-config', minLevel: 3 },
       ],
     },
   ],

@@ -9,6 +9,7 @@ import { Header } from '@/app/(customer-facing)/components/header';
 import { Footer } from '@/app/(customer-facing)/components/footer';
 import { ContactWA } from '@/app/(customer-facing)/components/contact-whatsapp';
 import { getSiteConfig } from '@/app/(customer-facing)/api/services/server.site-config';
+import { getAdminConfig } from '@/app/(customer-facing)/api/services/server.admin-config';
 import { routing } from '@/app/(customer-facing)/i18n/routing';
 import { resolveSiteConfig } from '@/app/(customer-facing)/lib/i18n';
 import { env } from '@/app/(customer-facing)/lib/env';
@@ -67,6 +68,7 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   const config = await getSiteConfig();
+  const { contactWhatsapp } = await getAdminConfig();
   const messages = await getMessages();
 
   const resolved = resolveSiteConfig(
@@ -106,9 +108,7 @@ export default async function LocaleLayout({
                 }
                 footerText={resolved.footerText ?? config.footerText}
               />
-              {config.contactWhatsapp && (
-                <ContactWA contactWA={config.contactWhatsapp} />
-              )}
+              {contactWhatsapp && <ContactWA contactWA={contactWhatsapp} />}
             </div>
           </QueryProvider>
         </NextIntlClientProvider>
