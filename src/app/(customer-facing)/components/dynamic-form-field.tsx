@@ -1,6 +1,8 @@
 "use client";
 
 import type { FormFieldSpec } from "@/db/schema";
+import { DynamicFormLocationField } from "./dynamic-form-location-field";
+import type { LocationFieldValue } from "@/app/(customer-facing)/lib/format";
 
 /**
  * Bare input for one dynamic-form field — no wrapper, no label, no default
@@ -55,6 +57,15 @@ export function DynamicFormField({
         className={className}
         checked={Boolean(value)}
         onChange={(e) => onChange(e.target.checked)}
+      />
+    );
+  }
+  if (field.type === "location") {
+    return (
+      <DynamicFormLocationField
+        value={value as LocationFieldValue | null | undefined}
+        onChange={onChange}
+        buttonLabel={field.placeholder}
       />
     );
   }

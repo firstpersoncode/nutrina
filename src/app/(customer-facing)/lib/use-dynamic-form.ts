@@ -7,10 +7,15 @@ import type { FormConfig, FormFieldSpec } from "@/db/schema";
 type Values = Record<string, unknown>;
 export type DynamicFormStatus = "idle" | "submitting" | "success" | "error";
 
+function isLocationEmpty(v: unknown): boolean {
+  const loc = v as { lat?: unknown; lng?: unknown } | null | undefined;
+  return typeof loc?.lat !== "number" || typeof loc?.lng !== "number";
+}
+
 function validate(fields: FormFieldSpec[], values: Values): string | null {
   for (const f of fields) {
     const v = values[f.key];
-    const empty = v === undefined || v === null || v === "";
+    const empty = f.type === "location" ? isLocationEmpty(v) : v === undefined || v === null || v === "";
     if (f.required && empty) return `${f.label} is required`;
     if (empty) continue;
     if (f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v))) {

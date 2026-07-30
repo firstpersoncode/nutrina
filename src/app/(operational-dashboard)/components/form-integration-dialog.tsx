@@ -18,6 +18,7 @@ const FIELD_TYPES: { value: FormFieldType; label: string }[] = [
   { value: "checkbox", label: "Checkbox" },
   { value: "date", label: "Date" },
   { value: "file", label: "File upload" },
+  { value: "location", label: "Location (map + address)" },
 ];
 
 const slugifyKey = (s: string) =>
@@ -173,7 +174,11 @@ function FormIntegrationEditor({
             <p className="mt-1 text-sm text-red-600">{pushHeadersMut.error.message}</p>
           )}
           {pushHeadersMut.isSuccess && (
-            <p className="mt-1 text-sm text-green-700">Header row written.</p>
+            <p className="mt-1 text-sm text-green-700">
+              {pushHeadersMut.data.added > 0
+                ? `Added ${pushHeadersMut.data.added} new column${pushHeadersMut.data.added === 1 ? "" : "s"} (${pushHeadersMut.data.headers.length} total). Existing columns and data were left untouched.`
+                : "Header row already up to date — nothing changed."}
+            </p>
           )}
         </div>
       </div>
@@ -285,6 +290,17 @@ function FieldRow({
           <span className="block text-xs text-gray-500">Placeholder</span>
           <input
             className="input"
+            value={field.placeholder ?? ""}
+            onChange={(e) => onChange({ placeholder: e.target.value })}
+          />
+        </label>
+      )}
+      {field.type === "location" && (
+        <label className="block space-y-1">
+          <span className="block text-xs text-gray-500">Button caption (optional)</span>
+          <input
+            className="input"
+            placeholder="Share my location"
             value={field.placeholder ?? ""}
             onChange={(e) => onChange({ placeholder: e.target.value })}
           />

@@ -49,6 +49,30 @@ export async function resolveSheetTitle(spreadsheetId: string, gid: string): Pro
   return match.properties.title;
 }
 
+/** Reads the current row-1 header cells (empty if the row has no values yet). */
+export async function readHeaderRow(spreadsheetId: string, sheetTitle: string): Promise<string[]> {
+  const token = await accessToken();
+  const range = encodeURIComponent(`${sheetTitle}!1:1`);
+  const { data } = await axios.get(
+    `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${range}`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  return ((data?.values?.[0] ?? []) as unknown[]).map((v) => String(v ?? ""));
+}
+
+/** Additive merge: keeps every existing header (and its column position —
+ * and whatever data lives beneath it) untouched, and appends any of the
+ * desired headers not already present as new trailing columns. Never
+ * reorders or drops an existing column, so removing a field from the form
+ * builder never destroys that column's historical data. */
+export function mergeHeaderRow(existing: string[], desired: string[]): string[] {
+  const merged = [...existing];
+  for (const h of desired) {
+    if (!merged.includes(h)) merged.push(h);
+  }
+  return merged;
+}
+
 export async function writeHeaderRow(
   spreadsheetId: string,
   sheetTitle: string,

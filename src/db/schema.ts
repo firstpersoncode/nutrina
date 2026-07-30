@@ -54,7 +54,8 @@ export type FormFieldType =
   | "select"
   | "checkbox"
   | "date"
-  | "file";
+  | "file"
+  | "location";
 
 export interface FormFieldSpec {
   id: string; // stable client-generated id

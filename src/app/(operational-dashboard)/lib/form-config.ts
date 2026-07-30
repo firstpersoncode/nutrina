@@ -10,6 +10,7 @@ const formFieldTypeSchema = z.enum([
   "checkbox",
   "date",
   "file",
+  "location",
 ]);
 
 const formFieldSpecSchema = z.object({

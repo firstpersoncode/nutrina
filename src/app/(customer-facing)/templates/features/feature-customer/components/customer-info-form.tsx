@@ -4,9 +4,9 @@ import { memo, useEffect, useState } from 'react';
 import { useRouter } from '@/app/(customer-facing)/i18n/navigation';
 import { useSearchParams } from 'next/navigation';
 import { safeInternalPath } from '../lib/safe-redirect';
-import { PROVINCE_NAMES, citiesForProvince } from '../lib/id-regions';
-import { LocationPicker, type LatLng } from './location-picker';
-import type { ResolvedLocation } from './location-map';
+import { PROVINCE_NAMES, citiesForProvince } from '@/app/(customer-facing)/lib/id-regions';
+import { LocationPicker, type LatLng } from '@/app/(customer-facing)/components/location-picker';
+import type { ResolvedLocation } from '@/app/(customer-facing)/components/location-map';
 import {
   Customer,
   useMutateCustomer,

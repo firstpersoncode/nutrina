@@ -3,7 +3,8 @@ import { z } from "zod";
 import { errorResponse, handle, noStoreOk } from "@/app/(customer-facing)/lib/http";
 import { getPageBySlug } from "@/app/(customer-facing)/api/services/server.pages";
 import { getFeatureBySlug } from "@/app/(customer-facing)/api/services/server.features";
-import { resolveSheetTitle, appendRow } from "../lib/google-sheets";
+import { resolveSheetTitle, readHeaderRow, mergeHeaderRow, writeHeaderRow, appendRow } from "../lib/google-sheets";
+import { formatLocationValue, type LocationFieldValue } from "@/app/(customer-facing)/lib/format";
 import type { FormConfig, FormFieldSpec } from "@/db/schema";
 
 const schema = z.object({
@@ -12,10 +13,15 @@ const schema = z.object({
   data: z.record(z.string(), z.unknown()),
 });
 
+function isLocationEmpty(v: unknown): boolean {
+  const loc = v as { lat?: unknown; lng?: unknown } | null | undefined;
+  return typeof loc?.lat !== "number" || typeof loc?.lng !== "number";
+}
+
 function validateData(fields: FormFieldSpec[], data: Record<string, unknown>): string | null {
   for (const f of fields) {
     const v = data[f.key];
-    const empty = v === undefined || v === null || v === "";
+    const empty = f.type === "location" ? isLocationEmpty(v) : v === undefined || v === null || v === "";
     if (f.required && empty) return `${f.label} is required`;
     if (empty) continue;
     if (f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v))) {
@@ -29,6 +35,14 @@ function validateData(fields: FormFieldSpec[], data: Record<string, unknown>): s
     }
   }
   return null;
+}
+
+/** Sheet cells are plain strings — a 'location' field's {lat,lng,province,
+ * city,address} object collapses into one combined column value. */
+function toSheetValue(field: FormFieldSpec, data: Record<string, unknown>): unknown {
+  const v = data[field.key];
+  if (field.type === "location") return formatLocationValue(v as LocationFieldValue | null | undefined);
+  return v ?? "";
 }
 
 // POST /api/customer/server/v1/forms/submit — validate a dynamic-form
@@ -55,8 +69,26 @@ export async function POST(req: NextRequest) {
 
     try {
       const sheetTitle = await resolveSheetTitle(formConfig.spreadsheetId, formConfig.gid);
-      const values = formConfig.fields.map((f) => data[f.key] ?? "");
-      await appendRow(formConfig.spreadsheetId, sheetTitle, values);
+
+      // Place each field's value at its EXISTING header column (matched by
+      // label) rather than by current field-array position — so reordering
+      // or removing fields in the builder never misaligns/overwrites a
+      // column's historical data. A field not seen in the sheet yet
+      // (integration never had "push header row" run, or a brand-new field)
+      // gets appended as a new trailing column here instead.
+      const existingHeaders = await readHeaderRow(formConfig.spreadsheetId, sheetTitle);
+      const labels = formConfig.fields.map((f) => f.label);
+      const headers = mergeHeaderRow(existingHeaders, labels);
+      if (headers.length !== existingHeaders.length) {
+        await writeHeaderRow(formConfig.spreadsheetId, sheetTitle, headers);
+      }
+
+      const row = new Array(headers.length).fill("");
+      for (const f of formConfig.fields) {
+        const col = headers.indexOf(f.label);
+        if (col >= 0) row[col] = toSheetValue(f, data);
+      }
+      await appendRow(formConfig.spreadsheetId, sheetTitle, row);
     } catch (err) {
       return errorResponse(
         err instanceof Error ? err.message : "Could not submit — please try again",

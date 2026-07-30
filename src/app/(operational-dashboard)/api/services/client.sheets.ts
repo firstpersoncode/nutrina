@@ -20,9 +20,15 @@ export function useValidateSheet() {
   });
 }
 
+export interface PushHeadersResult {
+  ok: true;
+  headers: string[];
+  added: number;
+}
+
 export function usePushSheetHeaders() {
   return useMutation({
-    mutationFn: async (input: { sheetUrl: string; headers: string[] }) => {
+    mutationFn: async (input: { sheetUrl: string; headers: string[] }): Promise<PushHeadersResult> => {
       const { data } = await apiClient.post(`${basePath}/push-headers`, input);
       return data;
     },
