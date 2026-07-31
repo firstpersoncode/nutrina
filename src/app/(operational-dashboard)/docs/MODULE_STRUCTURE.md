@@ -17,7 +17,9 @@ src/app/(operational-dashboard)/
 │       ├── sign-in/      Auth flow (with co-located safe-redirect.ts)
 │       ├── access-denied/
 │       └── (dashboard)/  Route group: shared layout + all CRUD pages
-│           └── <domain>/
+│           ├── <section>/            Nav section: site | accounts | collection | orders
+│           │   └── page.tsx          Section landing page
+│           └── <section>/<domain>/
 │               ├── page.tsx          List page (thin: auth + store provider)
 │               ├── [id]/page.tsx     Detail page (thin: auth + client detail.tsx)
 │               ├── [id]/detail.tsx   Client component (fetches via React Query)

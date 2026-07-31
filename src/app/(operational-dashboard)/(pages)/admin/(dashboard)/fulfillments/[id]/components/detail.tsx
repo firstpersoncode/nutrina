@@ -19,7 +19,7 @@ export default function FulfillmentDetail({ id }: { id: string }) {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <Link href="/admin/store/orders" className="text-sm text-brand-dark hover:underline">
+        <Link href="/admin/orders/orders" className="text-sm text-brand-dark hover:underline">
           ← Orders
         </Link>
         <h1 className="text-2xl font-semibold">Fulfillment {fulfillment.code ?? fulfillment.id.slice(0, 8)}</h1>
@@ -33,7 +33,7 @@ export default function FulfillmentDetail({ id }: { id: string }) {
             k="Order"
             v={
               fulfillment.order?.code ? (
-                <Link target="_blank" href={`/admin/store/orders/${fulfillment.order.code}`} className="font-mono text-brand-dark hover:underline">
+                <Link target="_blank" href={`/admin/orders/orders/${fulfillment.order.code}`} className="font-mono text-brand-dark hover:underline">
                   {fulfillment.order.code}
                 </Link>
               ) : "—"

@@ -33,7 +33,7 @@ export default function ReceiptDetail({ id }: { id: string }) {
             k="Order"
             v={
               receipt.order?.code ? (
-                <Link target="_blank" href={`/admin/store/orders/${receipt.order.code}`} className="font-mono text-brand-dark hover:underline">
+                <Link target="_blank" href={`/admin/orders/orders/${receipt.order.code}`} className="font-mono text-brand-dark hover:underline">
                   {receipt.order.code}
                 </Link>
               ) : "—"
