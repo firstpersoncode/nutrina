@@ -4,7 +4,6 @@ import { created, errorResponse, handle, ok, parseListParams } from "@/app/(oper
 import {
   listDeliveries,
   getOrderByCode,
-  getActiveFulfillmentByOrder,
   getFinishedPaymentByOrder,
   getPrimaryAddressByOwner,
   listDeliveriesByOrder,
@@ -38,23 +37,16 @@ export async function POST(req: NextRequest) {
 
     const order = await getOrderByCode(body.orderCode);
     if (!order) return errorResponse("Order not found", 404);
-    // A delivery can only be scheduled for a paid, active order — i.e. one that
-    // has been fulfilled (fulfillment is created when the invoice is paid).
+    // A delivery can only be scheduled for a paid, active order.
     if (order.status !== "active") {
       return errorResponse(
-        "Order must be active (paid & fulfilled) to create a delivery",
-        409,
-      );
-    }
-    const fulfillment = await getActiveFulfillmentByOrder(order.id);
-    if (!fulfillment) {
-      return errorResponse(
-        "Order has no active fulfillment; cannot create a delivery",
+        "Order must be active (paid) to create a delivery",
         409,
       );
     }
 
-    // A delivery can only be created once the payment is finished.
+    // A delivery can only be created once the payment is finished. Invoice
+    // (payments) is the SSOT for the order's payment status.
     const finishedPayment = await getFinishedPaymentByOrder(order.id);
     if (!finishedPayment) {
       return errorResponse(

@@ -19,21 +19,16 @@ export interface PaymentDetail {
   finishedAt: string | null;
   cancelledAt: string | null;
   gatewayRef: string | null;
-  order:
-    | {
-        id: string;
-        customer: { name: string; email: string; phone: string } | null;
-        // Proof lives in payment_proofs, reached through the fulfillment.
-        fulfillments: {
-          paymentProofs: {
-            id: string;
-            objectKey: string | null;
-            url: string | null;
-            fileName: string | null;
-          }[];
-        }[];
-      }
-    | null;
+  order: {
+    id: string;
+    customer: { name: string; email: string; phone: string } | null;
+  } | null;
+  paymentProofs: {
+    id: string;
+    objectKey: string | null;
+    url: string | null;
+    fileName: string | null;
+  }[];
 }
 
 export function usePayment(id: string | null) {

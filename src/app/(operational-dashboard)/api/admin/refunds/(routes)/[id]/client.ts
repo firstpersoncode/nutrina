@@ -21,21 +21,16 @@ export interface RefundDetail {
   refundAt: string | null;
   cancelledAt: string | null;
   finishedAt: string | null;
-  order:
-    | {
-        id: string;
-        customer: { name: string; email: string; phone: string } | null;
-        // Proof lives in refund_proofs, reached through the receipt.
-        receipts: {
-          refundProofs: {
-            id: string;
-            objectKey: string | null;
-            url: string | null;
-            fileName: string | null;
-          }[];
-        }[];
-      }
-    | null;
+  order: {
+    id: string;
+    customer: { name: string; email: string; phone: string } | null;
+  } | null;
+  refundProofs: {
+    id: string;
+    objectKey: string | null;
+    url: string | null;
+    fileName: string | null;
+  }[];
 }
 
 export function useRefund(id: string | null) {

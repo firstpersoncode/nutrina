@@ -2,7 +2,6 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/app/(operational-dashboard)/lib/auth";
 import { errorResponse, handle, ok } from "@/app/(operational-dashboard)/lib/http";
-import { fulfillmentCode } from "@/app/(operational-dashboard)/lib/code";
 import { markPaymentPaid } from "@/app/(operational-dashboard)/api/admin/payments/repositories/payments";
 
 const schema = z.object({
@@ -12,8 +11,8 @@ const schema = z.object({
 });
 
 // POST /api/admin/payments/:id/paid — admin verifies transfer with a proof image.
-// Marks the payment paid, opens the fulfillment, and stores the proof (R2 url).
-// [id] carries the invoice (payment) CODE.
+// Marks the payment paid and stores the proof (R2 url). [id] carries the
+// invoice (payment) CODE.
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   return handle(async () => {
     const admin = await requireAdmin(3);
@@ -22,7 +21,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
     const row = await markPaymentPaid(
       id,
-      fulfillmentCode(),
       { objectKey: body.key, fileName: body.fileName, contentType: body.contentType },
       admin.sub,
     );

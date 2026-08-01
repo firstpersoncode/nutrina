@@ -114,7 +114,7 @@ function PaymentDetailPanel({ id }: { id: string }) {
           <div><span className="text-gray-500">Cancelled:</span> {dateTime(data.cancelledAt)}</div>
           <div><span className="text-gray-500">Gateway ref:</span> {data.gatewayRef ?? "—"}</div>
           {(() => {
-            const proofs = (data.order?.fulfillments ?? []).flatMap((f) => f.paymentProofs);
+            const proofs = data.paymentProofs ?? [];
             if (proofs.length === 0) return null;
             return (
               <div className="md:col-span-2">

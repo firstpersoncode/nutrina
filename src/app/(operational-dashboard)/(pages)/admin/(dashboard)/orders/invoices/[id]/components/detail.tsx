@@ -12,7 +12,7 @@ export default function Detail({ id }: { id: string }) {
   if (isLoading) return <div className="p-4 text-sm text-gray-500">Loading…</div>;
   if (!payment) return <div className="p-4 text-sm text-gray-500">Not found</div>;
 
-  const proofs = (payment.order?.fulfillments ?? []).flatMap((f) => f.paymentProofs);
+  const proofs = payment.paymentProofs ?? [];
 
   return (
     <div className="space-y-6">

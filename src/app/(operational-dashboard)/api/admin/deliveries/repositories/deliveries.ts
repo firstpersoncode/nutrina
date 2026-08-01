@@ -18,7 +18,6 @@ import {
   couriers,
   customers,
   deliveries,
-  fulfillments,
   orders,
   payments,
 } from "@/db/schema";
@@ -177,12 +176,6 @@ export async function getDelivery(id: string) {
 export async function getOrderByCode(code: string) {
   return db.query.orders.findFirst({
     where: eq(orders.code, code),
-  });
-}
-
-export async function getActiveFulfillmentByOrder(orderId: string) {
-  return db.query.fulfillments.findFirst({
-    where: and(eq(fulfillments.orderId, orderId), eq(fulfillments.status, "active")),
   });
 }
 

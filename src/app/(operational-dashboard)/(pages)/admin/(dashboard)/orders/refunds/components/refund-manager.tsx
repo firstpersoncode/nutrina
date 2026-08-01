@@ -115,7 +115,7 @@ function RefundDetailPanel({ id }: { id: string }) {
           <div><span className="text-gray-500">Finished:</span> {dateTime(data.finishedAt)}</div>
           <div><span className="text-gray-500">Cancelled:</span> {dateTime(data.cancelledAt)}</div>
           {(() => {
-            const proofs = (data.order?.receipts ?? []).flatMap((rc) => rc.refundProofs);
+            const proofs = data.refundProofs ?? [];
             if (proofs.length === 0) return null;
             return (
               <div className="md:col-span-2">

@@ -29,10 +29,10 @@ export default function Detail({ id }: { id: string }) {
     order?: {
       code: string | null;
       customer?: { name: string } | null;
-      receipts?: { refundProofs: { id: string; objectKey: string | null; url: string | null; fileName: string | null }[] }[];
     } | null;
+    refundProofs?: { id: string; objectKey: string | null; url: string | null; fileName: string | null }[];
   };
-  const proofs = (any.order?.receipts ?? []).flatMap((rc) => rc.refundProofs);
+  const proofs = any.refundProofs ?? [];
 
   return (
     <div className="space-y-6">

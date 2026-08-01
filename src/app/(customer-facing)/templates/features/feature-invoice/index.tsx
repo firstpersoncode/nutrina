@@ -136,12 +136,11 @@ async function FeatureInvoiceTemplate({
       {isPaid && (
         <div className='mt-6 space-y-3 rounded-lg border bg-green-50 p-4 text-sm text-green-800'>
           <div>Payment {payment?.status}. Thank you!</div>
-          {order.fulfillments.flatMap((f) => f.paymentProofs).length > 0 && (
+          {(payment?.paymentProofs?.length ?? 0) > 0 && (
             <div className='space-y-2'>
               <div className='font-medium'>Payment proof</div>
               <div className='flex flex-wrap gap-3'>
-                {order.fulfillments
-                  .flatMap((f) => f.paymentProofs)
+                {(payment?.paymentProofs ?? [])
                   .map((pp) => {
                     const src = fileUrl(pp.objectKey ?? pp.url);
                     return (
@@ -178,7 +177,7 @@ async function FeatureInvoiceTemplate({
               </span>
             </div>
             {(() => {
-              const proofs = order.receipts.flatMap((rc) => rc.refundProofs);
+              const proofs = activeRefund.refundProofs ?? [];
               if (proofs.length === 0) return null;
               return (
                 <div className='space-y-2'>

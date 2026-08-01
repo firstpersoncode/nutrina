@@ -14,10 +14,8 @@ const ORDER_WITH = {
   promo: true,
   items: { with: { product: true } },
   deliveries: { with: { courier: true } },
-  payments: true,
-  refunds: true,
-  fulfillments: { with: { paymentProofs: true } },
-  receipts: { with: { refundProofs: true } },
+  payments: { with: { paymentProofs: true } },
+  refunds: { with: { refundProofs: true } },
 } as const;
 
 export async function createOrderWithInvoice(input: {

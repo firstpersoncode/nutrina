@@ -137,17 +137,6 @@ export const refundStatus = pgEnum("refund_status", [
   "finished",
   "cancelled",
 ]);
-export const fulfillmentStatus = pgEnum("fulfillment_status", [
-  "active",
-  "completed",
-  "cancelled",
-]);
-// Receipt is to refunds what fulfillment is to payments.
-export const receiptStatus = pgEnum("receipt_status", [
-  "active",
-  "completed",
-  "cancelled",
-]);
 export const otpPurpose = pgEnum("otp_purpose", [
   "courier_signin",
   "refund_request",
@@ -588,8 +577,6 @@ export const payments = pgTable(
     finishedBy: uuid("finished_by").references(() => admins.id),
     cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
     cancelledBy: uuid("cancelled_by").references(() => admins.id),
-    // NOTE: payment proof is NOT stored on payments — it lives only in
-    // payment_proofs, tied to the fulfillment.
     // payment gateway reference
     gatewayRef: text("gateway_ref"),
     gatewayPayload: jsonb("gateway_payload"),
@@ -627,8 +614,6 @@ export const refunds = pgTable(
     cancelledBy: uuid("cancelled_by").references(() => admins.id),
     finishedAt: timestamp("finished_at", { withTimezone: true }),
     finishedBy: uuid("finished_by").references(() => admins.id),
-    // NOTE: refund proof is NOT stored on refunds — it lives only in
-    // refund_proofs, tied to the receipt.
   },
   (t) => ({
     orderIdx: index("refunds_order_idx").on(t.orderId),
@@ -637,41 +622,17 @@ export const refunds = pgTable(
   }),
 );
 
-/* ----------------------------------------------------------- fulfillments */
-// Created when an order's invoice is paid; tracks fulfilling the order.
-
-export const fulfillments = pgTable(
-  "fulfillments",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    code: text("code"), // user-facing FF_xxxxxxxxxx
-    orderId: uuid("order_id")
-      .notNull()
-      .references(() => orders.id, { onDelete: "cascade" }),
-    status: fulfillmentStatus("status").notNull().default("active"),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
-    completedAt: timestamp("completed_at", { withTimezone: true }),
-    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
-  },
-  (t) => ({
-    orderIdx: index("fulfillments_order_idx").on(t.orderId),
-    statusIdx: index("fulfillments_status_idx").on(t.status),
-    codeUq: uniqueIndex("fulfillments_code_uq").on(t.code),
-  }),
-);
-
 /* -------------------------------------------------------- payment proofs */
-// Admin-uploaded transfer proof (stored in R2), tied to the fulfillment.
+// Admin-uploaded transfer proof (stored in R2), tied directly to the invoice
+// (payments is the SSOT for the order's payment status).
 
 export const paymentProofs = pgTable(
   "payment_proofs",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    fulfillmentId: uuid("fulfillment_id")
+    paymentId: uuid("payment_id")
       .notNull()
-      .references(() => fulfillments.id, { onDelete: "cascade" }),
-    paymentId: uuid("payment_id").references(() => payments.id, { onDelete: "set null" }),
+      .references(() => payments.id, { onDelete: "cascade" }),
     // Store the object key (folder/filename); FE builds the URL from
     // NEXT_PUBLIC_S3_PUBLIC_URL. `url` kept nullable for legacy rows.
     objectKey: text("object_key"),
@@ -682,47 +643,21 @@ export const paymentProofs = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
-    fulfillmentIdx: index("payment_proofs_fulfillment_idx").on(t.fulfillmentId),
-  }),
-);
-
-/* --------------------------------------------------------------- receipts */
-// Created when an admin approves a refund (with proof); the refund analogue of
-// a fulfillment. Mirrors the payment → fulfillment relationship.
-
-export const receipts = pgTable(
-  "receipts",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    code: text("code"), // user-facing RC_xxxxxxxxxx
-    orderId: uuid("order_id")
-      .notNull()
-      .references(() => orders.id, { onDelete: "cascade" }),
-    status: receiptStatus("status").notNull().default("active"),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
-    completedAt: timestamp("completed_at", { withTimezone: true }),
-    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
-  },
-  (t) => ({
-    orderIdx: index("receipts_order_idx").on(t.orderId),
-    statusIdx: index("receipts_status_idx").on(t.status),
-    codeUq: uniqueIndex("receipts_code_uq").on(t.code),
+    paymentIdx: index("payment_proofs_payment_idx").on(t.paymentId),
   }),
 );
 
 /* --------------------------------------------------------- refund proofs */
-// Admin-uploaded refund proof (stored in R2), tied to the receipt. The refund
-// analogue of a payment proof.
+// Admin-uploaded payout proof (stored in R2), tied directly to the refund
+// (refunds is the SSOT for the order's payout status).
 
 export const refundProofs = pgTable(
   "refund_proofs",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    receiptId: uuid("receipt_id")
+    refundId: uuid("refund_id")
       .notNull()
-      .references(() => receipts.id, { onDelete: "cascade" }),
-    refundId: uuid("refund_id").references(() => refunds.id, { onDelete: "set null" }),
+      .references(() => refunds.id, { onDelete: "cascade" }),
     // Store the object key (folder/filename); FE builds the URL from
     // NEXT_PUBLIC_S3_PUBLIC_URL. `url` kept nullable for legacy rows.
     objectKey: text("object_key"),
@@ -733,7 +668,7 @@ export const refundProofs = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
-    receiptIdx: index("refund_proofs_receipt_idx").on(t.receiptId),
+    refundIdx: index("refund_proofs_refund_idx").on(t.refundId),
   }),
 );
 
@@ -922,31 +857,19 @@ export const ordersRelations = relations(orders, ({ one, many }) => ({
   deliveries: many(deliveries),
   payments: many(payments),
   refunds: many(refunds),
-  fulfillments: many(fulfillments),
-  receipts: many(receipts),
-}));
-
-export const fulfillmentsRelations = relations(fulfillments, ({ one, many }) => ({
-  order: one(orders, { fields: [fulfillments.orderId], references: [orders.id] }),
-  paymentProofs: many(paymentProofs),
 }));
 
 export const paymentProofsRelations = relations(paymentProofs, ({ one }) => ({
-  fulfillment: one(fulfillments, {
-    fields: [paymentProofs.fulfillmentId],
-    references: [fulfillments.id],
+  payment: one(payments, {
+    fields: [paymentProofs.paymentId],
+    references: [payments.id],
   }),
 }));
 
-export const receiptsRelations = relations(receipts, ({ one, many }) => ({
-  order: one(orders, { fields: [receipts.orderId], references: [orders.id] }),
-  refundProofs: many(refundProofs),
-}));
-
 export const refundProofsRelations = relations(refundProofs, ({ one }) => ({
-  receipt: one(receipts, {
-    fields: [refundProofs.receiptId],
-    references: [receipts.id],
+  refund: one(refunds, {
+    fields: [refundProofs.refundId],
+    references: [refunds.id],
   }),
 }));
 
@@ -966,10 +889,12 @@ export const deliveriesRelations = relations(deliveries, ({ one }) => ({
   }),
 }));
 
-export const paymentsRelations = relations(payments, ({ one }) => ({
+export const paymentsRelations = relations(payments, ({ one, many }) => ({
   order: one(orders, { fields: [payments.orderId], references: [orders.id] }),
+  paymentProofs: many(paymentProofs),
 }));
 
-export const refundsRelations = relations(refunds, ({ one }) => ({
+export const refundsRelations = relations(refunds, ({ one, many }) => ({
   order: one(orders, { fields: [refunds.orderId], references: [orders.id] }),
+  refundProofs: many(refundProofs),
 }));

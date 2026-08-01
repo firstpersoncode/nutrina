@@ -63,88 +63,35 @@ export default function Detail({ id }: { id: string }) {
         </table>
       </Section>
 
-      <Section title="Fulfillment">
-        {order.fulfillments.length === 0 ? (
-          <Empty />
-        ) : (
-          <ul className="divide-y">
-            {order.fulfillments.map((f) => (
-              <li key={f.id} className="px-4 py-2 text-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-500">
-                    {f.code ? (
-                      <a href={`/admin/fulfillments/${f.code}`} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-brand-dark hover:underline">
-                        {f.code}
-                      </a>
-                    ) : <span className="font-mono text-xs">—</span>}
-                    {" "}· started {dateTime(f.startedAt)}
-                  </span>
-                  <StatusBadge status={f.status} />
-                </div>
-                {f.paymentProofs.length > 0 && (
-                  <div className="mt-1 flex flex-wrap gap-3 text-xs">
-                    {f.paymentProofs.map((pp) => (
-                      <a key={pp.id} href={fileUrl(pp.objectKey ?? pp.url)} target="_blank" rel="noopener noreferrer" className="text-brand-dark hover:underline">
-                        Proof: {pp.fileName ?? "image"}
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
-
-      {order.receipts.length > 0 && (
-        <Section title="Receipt">
-          <ul className="divide-y">
-            {order.receipts.map((rc) => (
-              <li key={rc.id} className="px-4 py-2 text-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-500">
-                    {rc.code ? (
-                      <a href={`/admin/receipts/${rc.code}`} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-brand-dark hover:underline">
-                        {rc.code}
-                      </a>
-                    ) : <span className="font-mono text-xs">—</span>}
-                    {" "}· started {dateTime(rc.startedAt)}
-                  </span>
-                  <StatusBadge status={rc.status} />
-                </div>
-                {rc.refundProofs.length > 0 && (
-                  <div className="mt-1 flex flex-wrap gap-3 text-xs">
-                    {rc.refundProofs.map((pp) => (
-                      <a key={pp.id} href={fileUrl(pp.objectKey ?? pp.url)} target="_blank" rel="noopener noreferrer" className="text-brand-dark hover:underline">
-                        Proof: {pp.fileName ?? "image"}
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Section title="Payments">
           {order.payments.length === 0 ? <Empty /> : (
             <ul className="divide-y">
               {order.payments.map((p) => (
-                <li key={p.id} className="flex items-center justify-between px-4 py-2 text-sm">
-                  <span className="flex items-center gap-2">
-                    {p.code ? (
-                      <a href={`/admin/orders/invoices/${p.code}`} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-brand-dark hover:underline">
-                        {p.code}
-                      </a>
-                    ) : null}
-                    {idr(p.total)} · {p.method ?? "—"}
-                  </span>
-                  <span className="flex items-center gap-3">
-                    <span className="text-gray-500">{dateTime(p.paidAt)}</span>
-                    <StatusBadge status={p.status} />
-                  </span>
+                <li key={p.id} className="px-4 py-2 text-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center gap-2">
+                      {p.code ? (
+                        <a href={`/admin/orders/invoices/${p.code}`} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-brand-dark hover:underline">
+                          {p.code}
+                        </a>
+                      ) : null}
+                      {idr(p.total)} · {p.method ?? "—"}
+                    </span>
+                    <span className="flex items-center gap-3">
+                      <span className="text-gray-500">{dateTime(p.paidAt)}</span>
+                      <StatusBadge status={p.status} />
+                    </span>
+                  </div>
+                  {p.paymentProofs.length > 0 && (
+                    <div className="mt-1 flex flex-wrap gap-3 text-xs">
+                      {p.paymentProofs.map((pp) => (
+                        <a key={pp.id} href={fileUrl(pp.objectKey ?? pp.url)} target="_blank" rel="noopener noreferrer" className="text-brand-dark hover:underline">
+                          Proof: {pp.fileName ?? "image"}
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
@@ -154,16 +101,27 @@ export default function Detail({ id }: { id: string }) {
           {order.refunds.length === 0 ? <Empty /> : (
             <ul className="divide-y">
               {order.refunds.map((r) => (
-                <li key={r.id} className="flex items-center justify-between px-4 py-2 text-sm">
-                  <span>
-                    {r.code ? (
-                      <a href={`/admin/orders/refunds/${r.code}`} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-brand-dark hover:underline">
-                        {r.code}
-                      </a>
-                    ) : null}{" "}
-                    {idr(r.total)}{r.bankName ? ` · ${r.bankName}` : ""}
-                  </span>
-                  <StatusBadge status={r.status} />
+                <li key={r.id} className="px-4 py-2 text-sm">
+                  <div className="flex items-center justify-between">
+                    <span>
+                      {r.code ? (
+                        <a href={`/admin/orders/refunds/${r.code}`} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-brand-dark hover:underline">
+                          {r.code}
+                        </a>
+                      ) : null}{" "}
+                      {idr(r.total)}{r.bankName ? ` · ${r.bankName}` : ""}
+                    </span>
+                    <StatusBadge status={r.status} />
+                  </div>
+                  {r.refundProofs.length > 0 && (
+                    <div className="mt-1 flex flex-wrap gap-3 text-xs">
+                      {r.refundProofs.map((pp) => (
+                        <a key={pp.id} href={fileUrl(pp.objectKey ?? pp.url)} target="_blank" rel="noopener noreferrer" className="text-brand-dark hover:underline">
+                          Proof: {pp.fileName ?? "image"}
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

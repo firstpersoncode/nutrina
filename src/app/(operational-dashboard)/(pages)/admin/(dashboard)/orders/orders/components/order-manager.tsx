@@ -15,7 +15,6 @@ import { SearchBar } from '@/app/(operational-dashboard)/components/search-bar';
 import {
   idr,
   shortDate,
-  dateTime,
 } from '@/app/(operational-dashboard)/lib/format';
 import { fileUrl } from '@/app/(operational-dashboard)/lib/env';
 import { OrderLinkGenerator } from './order-link-generator';
@@ -193,46 +192,17 @@ function OrderDetail({ code }: { code: string }) {
 
       <Section title='Payments'>
         {any.payments.map((p: any) => (
-          <Row
-            key={p.id}
-            l={
-              p.code ? (
-                <a
-                  href={`/admin/orders/invoices/${p.code}`}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                  className='font-mono text-brand-dark hover:underline'
-                >
-                  {p.code}
-                </a>
-              ) : (
-                '—'
-              )
-            }
-            r={
-              <span className='flex items-center gap-3'>
-                {idr(p.total)}
-                <StatusBadge status={p.status} />
-              </span>
-            }
-          />
-        ))}
-      </Section>
-
-      {any.refunds.length > 0 && (
-        <Section title='Refunds'>
-          {any.refunds.map((r: any) => (
+          <div key={p.id} className='space-y-1'>
             <Row
-              key={r.id}
               l={
-                r.code ? (
+                p.code ? (
                   <a
-                    href={`/admin/orders/refunds/${r.code}`}
+                    href={`/admin/orders/invoices/${p.code}`}
                     target='_blank'
                     rel='noopener noreferrer'
                     className='font-mono text-brand-dark hover:underline'
                   >
-                    {r.code}
+                    {p.code}
                   </a>
                 ) : (
                   '—'
@@ -240,75 +210,40 @@ function OrderDetail({ code }: { code: string }) {
               }
               r={
                 <span className='flex items-center gap-3'>
-                  {idr(r.total)}
-                  <StatusBadge status={r.status} />
+                  {idr(p.total)}
+                  <StatusBadge status={p.status} />
                 </span>
               }
             />
-          ))}
-        </Section>
-      )}
-
-      <Section title='Fulfillment'>
-        {any.fulfillments.length === 0 ? (
-          <Empty />
-        ) : (
-          any.fulfillments.map((f: any) => (
-            <div key={f.id} className='space-y-1'>
-              <Row
-                l={
-                  f.code ? (
-                    <a
-                      href={`/admin/fulfillments/${f.code}`}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className='font-mono text-brand-dark hover:underline'
-                    >
-                      {f.code}
-                    </a>
-                  ) : (
-                    '—'
-                  )
-                }
-                r={
-                  <span className='flex items-center gap-3'>
-                    <span className='text-xs text-gray-500'>
-                      started {dateTime(f.startedAt)}
-                    </span>
-                    <StatusBadge status={f.status} />
-                  </span>
-                }
-              />
-              {f.paymentProofs?.map((pp: any) => (
-                <a
-                  key={pp.id}
-                  href={fileUrl(pp.objectKey ?? pp.url)}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                  className='block text-xs text-brand-dark hover:underline'
-                >
-                  Proof: {pp.fileName ?? 'image'}
-                </a>
-              ))}
-            </div>
-          ))
-        )}
+            {p.paymentProofs?.map((pp: any) => (
+              <a
+                key={pp.id}
+                href={fileUrl(pp.objectKey ?? pp.url)}
+                target='_blank'
+                rel='noopener noreferrer'
+                className='block text-xs text-brand-dark hover:underline'
+              >
+                Proof: {pp.fileName ?? 'image'}
+              </a>
+            ))}
+          </div>
+        ))}
       </Section>
 
-      {any.receipts.length > 0 && (
-        <Section title='Receipt'>
-          {any.receipts.map((rc: any) => (
-            <div key={rc.id} className='space-y-1'>
+      {any.refunds.length > 0 && (
+        <Section title='Refunds'>
+          {any.refunds.map((r: any) => (
+            <div key={r.id} className='space-y-1'>
               <Row
                 l={
-                  rc.code ? (
+                  r.code ? (
                     <a
-                      href={`/admin/receipts/${rc.code}`}
+                      href={`/admin/orders/refunds/${r.code}`}
                       target='_blank'
                       rel='noopener noreferrer'
                       className='font-mono text-brand-dark hover:underline'
                     >
-                      {rc.code}
+                      {r.code}
                     </a>
                   ) : (
                     '—'
@@ -316,14 +251,12 @@ function OrderDetail({ code }: { code: string }) {
                 }
                 r={
                   <span className='flex items-center gap-3'>
-                    <span className='text-xs text-gray-500'>
-                      started {dateTime(rc.startedAt)}
-                    </span>
-                    <StatusBadge status={rc.status} />
+                    {idr(r.total)}
+                    <StatusBadge status={r.status} />
                   </span>
                 }
               />
-              {rc.refundProofs?.map((pp: any) => (
+              {r.refundProofs?.map((pp: any) => (
                 <a
                   key={pp.id}
                   href={fileUrl(pp.objectKey ?? pp.url)}
@@ -365,7 +298,4 @@ function Row({ l, r }: { l: React.ReactNode; r: React.ReactNode }) {
       <span>{r}</span>
     </div>
   );
-}
-function Empty() {
-  return <span className='text-gray-400'>None</span>;
 }

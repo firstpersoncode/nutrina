@@ -69,10 +69,8 @@ export async function getOrderDetail(code: string) {
       promo: true,
       items: { with: { product: true } },
       deliveries: { with: { courier: true } },
-      payments: true,
-      refunds: true,
-      fulfillments: { with: { paymentProofs: true } },
-      receipts: { with: { refundProofs: true } },
+      payments: { with: { paymentProofs: true } },
+      refunds: { with: { refundProofs: true } },
     },
   });
 }

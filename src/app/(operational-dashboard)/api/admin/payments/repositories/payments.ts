@@ -1,7 +1,7 @@
 import "server-only";
 import { and, count, eq, ilike, notInArray, or, type SQL } from "drizzle-orm";
 import { db, withTransaction } from "@/db";
-import { customers, fulfillments, orders, paymentProofs, payments } from "@/db/schema";
+import { customers, orders, paymentProofs, payments } from "@/db/schema";
 import { paginated, type Paginated } from "@/app/(operational-dashboard)/lib/http";
 import { orderClause, pickSort } from "@/app/(operational-dashboard)/lib/query";
 
@@ -90,17 +90,11 @@ export async function listPayments(
 }
 
 export async function getPayment(id: string) {
-  // Payment proof is sourced via the order's fulfillment (payment_proofs), never
-  // stored on the payment itself.
   return db.query.payments.findFirst({
     where: eq(payments.code, id),
     with: {
-      order: {
-        with: {
-          customer: true,
-          fulfillments: { with: { paymentProofs: true } },
-        },
-      },
+      order: { with: { customer: true } },
+      paymentProofs: true,
     },
   });
 }
@@ -130,7 +124,6 @@ export async function finishPayment(code: string, finishedBy: string) {
 
 export async function markPaymentPaid(
   code: string,
-  fulfillmentCodeValue: string,
   proof: { objectKey: string; fileName?: string; contentType?: string },
   uploadedBy: string,
 ) {
@@ -142,28 +135,12 @@ export async function markPaymentPaid(
       .returning();
     if (!paid) return null;
 
-    let [ff] = await tx
-      .select({ id: fulfillments.id })
-      .from(fulfillments)
-      .where(eq(fulfillments.orderId, paid.orderId))
-      .limit(1);
-    if (!ff) {
-      [ff] = await tx
-        .insert(fulfillments)
-        .values({
-          code: fulfillmentCodeValue,
-          orderId: paid.orderId,
-          status: "active",
-        })
-        .returning({ id: fulfillments.id });
-      await tx
-        .update(orders)
-        .set({ status: "active" })
-        .where(and(eq(orders.id, paid.orderId), eq(orders.status, "pending")));
-    }
+    await tx
+      .update(orders)
+      .set({ status: "active" })
+      .where(and(eq(orders.id, paid.orderId), eq(orders.status, "pending")));
 
     await tx.insert(paymentProofs).values({
-      fulfillmentId: ff.id,
       paymentId: paid.id,
       objectKey: proof.objectKey,
       fileName: proof.fileName,

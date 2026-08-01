@@ -1,7 +1,7 @@
 import "server-only";
 import { and, count, eq, ilike, ne, notInArray, or, type SQL } from "drizzle-orm";
 import { db, withTransaction } from "@/db";
-import { customerRefundRequests, customers, orders, receipts, refundProofs, refunds } from "@/db/schema";
+import { customerRefundRequests, customers, orders, refundProofs, refunds } from "@/db/schema";
 import { paginated, type Paginated } from "@/app/(operational-dashboard)/lib/http";
 import { orderClause, pickSort } from "@/app/(operational-dashboard)/lib/query";
 
@@ -83,17 +83,11 @@ export async function listRefunds(
 }
 
 export async function getRefund(id: string) {
-  // Refund proof is sourced via the order's receipt (refund_proofs), never
-  // stored on the refund itself.
   return db.query.refunds.findFirst({
     where: eq(refunds.code, id),
     with: {
-      order: {
-        with: {
-          customer: true,
-          receipts: { with: { refundProofs: true } },
-        },
-      },
+      order: { with: { customer: true } },
+      refundProofs: true,
     },
   });
 }
@@ -135,7 +129,6 @@ export async function finishRefund(code: string, finishedBy: string) {
 
 export async function markRefundRefunded(
   code: string,
-  receiptCodeValue: string,
   proof: { objectKey: string; fileName?: string; contentType?: string },
   uploadedBy: string,
 ) {
@@ -148,24 +141,7 @@ export async function markRefundRefunded(
       .returning();
     if (!refunded) return null;
 
-    let [rc] = await tx
-      .select({ id: receipts.id })
-      .from(receipts)
-      .where(eq(receipts.orderId, refunded.orderId))
-      .limit(1);
-    if (!rc) {
-      [rc] = await tx
-        .insert(receipts)
-        .values({
-          code: receiptCodeValue,
-          orderId: refunded.orderId,
-          status: "active",
-        })
-        .returning({ id: receipts.id });
-    }
-
     await tx.insert(refundProofs).values({
-      receiptId: rc.id,
       refundId: refunded.id,
       objectKey: proof.objectKey,
       fileName: proof.fileName,
