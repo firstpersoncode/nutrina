@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useSignOut } from '@/app/(operational-dashboard)/api/services/client.auth';
+import { useSignOut } from '@/app/(operational-dashboard)/api/admin/admins/(routes)/client';
 
 export type Screen = 'site' | 'accounts' | 'collection' | 'orders';
 

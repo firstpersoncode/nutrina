@@ -5,9 +5,11 @@ import { usePromoStore } from "@/app/(operational-dashboard)/stores/promos/conte
 import {
   usePromos,
   useCreatePromo,
+} from "@/app/(operational-dashboard)/api/admin/promos/(routes)/client";
+import {
   useUpdatePromo,
   useDeletePromo,
-} from "@/app/(operational-dashboard)/api/services/client.promos";
+} from "@/app/(operational-dashboard)/api/admin/promos/(routes)/[id]/client";
 import {
   DataTable,
   type Column,
@@ -15,7 +17,7 @@ import {
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { SearchBar } from "@/app/(operational-dashboard)/components/search-bar";
 import { PromoForm } from "./promo-form";
-import type { PromoRow } from "@/app/(operational-dashboard)/api/services/client.promos";
+import type { PromoRow } from "@/app/(operational-dashboard)/api/admin/promos/(routes)/client";
 
 export function PromoManager({ canDelete }: { canDelete: boolean }) {
   const store = usePromoStore();

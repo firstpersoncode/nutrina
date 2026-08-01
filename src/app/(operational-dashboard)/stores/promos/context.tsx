@@ -1,7 +1,7 @@
 "use client";
 
 import { createListStore } from "@/app/(operational-dashboard)/stores/list-store";
-import type { PromoRow } from "@/app/(operational-dashboard)/api/services/client.promos";
+import type { PromoRow } from "@/app/(operational-dashboard)/api/admin/promos/(routes)/client";
 
 const store = createListStore<PromoRow>("Promo");
 

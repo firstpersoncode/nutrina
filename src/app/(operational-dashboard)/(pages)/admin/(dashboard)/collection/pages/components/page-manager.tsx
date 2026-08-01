@@ -5,10 +5,12 @@ import { usePageStore } from "@/app/(operational-dashboard)/stores/pages/context
 import {
   usePages,
   useCreatePage,
+} from "@/app/(operational-dashboard)/api/admin/pages/(routes)/client";
+import {
   useUpdatePage,
   useDeletePage,
-  usePublishPage,
-} from "@/app/(operational-dashboard)/api/services/client.pages";
+} from "@/app/(operational-dashboard)/api/admin/pages/(routes)/[id]/client";
+import { usePublishPage } from "@/app/(operational-dashboard)/api/admin/pages/(routes)/[id]/publish/client";
 import {
   DataTable,
   type Column,
@@ -18,7 +20,7 @@ import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { SearchBar } from "@/app/(operational-dashboard)/components/search-bar";
 import { shortDate } from "@/app/(operational-dashboard)/lib/format";
 import { PageForm } from "./page-form";
-import type { PageRow } from "@/app/(operational-dashboard)/api/services/client.pages";
+import type { PageRow } from "@/app/(operational-dashboard)/api/admin/pages/(routes)/client";
 
 export function PageManager() {
   const store = usePageStore();

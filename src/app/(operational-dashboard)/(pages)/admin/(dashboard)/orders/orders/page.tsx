@@ -1,6 +1,6 @@
 "use client";
 
-import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/admin/admins/(routes)/client";
 import { OrderStoreProvider } from "@/app/(operational-dashboard)/stores/orders/context";
 import { OrderManager } from "./components/order-manager";
 import type { ListParams } from "@/app/(operational-dashboard)/stores/list-store";

@@ -1,14 +1,12 @@
 "use client";
 
-import {
-  useDeliveryScreen,
-  usePickDelivery,
-  useDeliverDelivery,
-} from "@/app/(delivery-dashboard)/api/services/client.deliveries";
+import { useDeliveryScreen } from "@/app/(delivery-dashboard)/api/courier/deliveries/(routes)/client";
 import type {
   CourierDelivery,
   DeliveryScreen,
-} from "@/app/(delivery-dashboard)/api/services/client.deliveries";
+} from "@/app/(delivery-dashboard)/api/courier/deliveries/(routes)/client";
+import { usePickDelivery } from "@/app/(delivery-dashboard)/api/courier/deliveries/(routes)/[id]/pick/client";
+import { useDeliverDelivery } from "@/app/(delivery-dashboard)/api/courier/deliveries/(routes)/[id]/deliver/client";
 import { SlideToDeliver } from "./slide-to-deliver";
 
 const fmt = (d: Date | string | null) =>

@@ -8,9 +8,9 @@ import {
 } from "@/app/(operational-dashboard)/templates/promo-templates";
 import { LocaleTabs } from "@/app/(operational-dashboard)/components/locale-tabs";
 import { TranslatableContentFields } from "@/app/(operational-dashboard)/components/translatable-content-fields";
-import { useSiteConfig } from "@/app/(operational-dashboard)/api/services/client.content";
-import type { PromoInput } from "@/app/(operational-dashboard)/api/services/client.promos";
-import type { PromoRow } from "@/app/(operational-dashboard)/api/services/client.promos";
+import { useSiteConfig } from "@/app/(operational-dashboard)/api/admin/site-config/(routes)/client";
+import type { PromoInput } from "@/app/(operational-dashboard)/api/admin/promos/(routes)/client";
+import type { PromoRow } from "@/app/(operational-dashboard)/api/admin/promos/(routes)/client";
 import type { ContentTranslations } from "@/app/(operational-dashboard)/lib/i18n";
 
 const csv = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);

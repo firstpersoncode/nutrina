@@ -8,9 +8,9 @@ import {
 } from "@/app/(operational-dashboard)/templates/blog-templates";
 import { LocaleTabs } from "@/app/(operational-dashboard)/components/locale-tabs";
 import { TranslatableContentFields } from "@/app/(operational-dashboard)/components/translatable-content-fields";
-import { useSiteConfig } from "@/app/(operational-dashboard)/api/services/client.content";
-import type { BlogInput } from "@/app/(operational-dashboard)/api/services/client.blogs";
-import type { BlogRow } from "@/app/(operational-dashboard)/api/services/client.blogs";
+import { useSiteConfig } from "@/app/(operational-dashboard)/api/admin/site-config/(routes)/client";
+import type { BlogInput } from "@/app/(operational-dashboard)/api/admin/blogs/(routes)/client";
+import type { BlogRow } from "@/app/(operational-dashboard)/api/admin/blogs/(routes)/client";
 import type { ContentTranslations } from "@/app/(operational-dashboard)/lib/i18n";
 
 const csv = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);

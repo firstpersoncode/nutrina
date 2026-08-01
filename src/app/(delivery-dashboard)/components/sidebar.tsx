@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCourierSignOut } from "@/app/(delivery-dashboard)/api/services/client.auth";
+import { useCourierSignOut } from "@/app/(delivery-dashboard)/api/courier/couriers/(routes)/auth/client";
 
 const NAV = [
   { label: "Delivery", href: "/courier/delivery" },

@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useGenerateOrderLink } from "@/app/(operational-dashboard)/api/services/client.orders";
-import { useProduct } from "@/app/(operational-dashboard)/api/services/client.products";
+import { useGenerateOrderLink } from "@/app/(operational-dashboard)/api/admin/orders/(routes)/link/client";
+import { useProduct } from "@/app/(operational-dashboard)/api/admin/products/(routes)/[id]/client";
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { idr } from "@/app/(operational-dashboard)/lib/format";
-import type { ProductRow } from "@/app/(operational-dashboard)/api/services/client.products";
+import type { ProductRow } from "@/app/(operational-dashboard)/api/admin/products/(routes)/client";
 
 export function OrderLinkGenerator() {
   const [open, setOpen] = useState(false);

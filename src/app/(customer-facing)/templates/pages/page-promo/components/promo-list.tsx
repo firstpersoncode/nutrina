@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useQueryPromos, type PromosResponse } from "@/app/(customer-facing)/api/services/client.promos";
+import { useQueryPromos, type PromosResponse } from "@/app/(customer-facing)/api/customer/promos/(routes)/client";
 import { PromoCard } from "@/app/(customer-facing)/components/promo-card";
 import { PromoTabs } from "./promo-tabs";
 import { Pager } from "@/app/(customer-facing)/components/pager";

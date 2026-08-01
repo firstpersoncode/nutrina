@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useSignIn } from "@/app/(operational-dashboard)/api/services/client.auth";
+import { useSignIn } from "@/app/(operational-dashboard)/api/admin/admins/(routes)/client";
 import { safeInternalPath } from "../lib/safe-redirect";
 
 export function SignInForm() {

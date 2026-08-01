@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useCurrentCourier } from "@/app/(delivery-dashboard)/api/services/client.auth";
-import { useBranding } from "@/app/(delivery-dashboard)/api/services/client.site-config";
+import { useCurrentCourier } from "@/app/(delivery-dashboard)/api/courier/couriers/(routes)/auth/client";
+import { useBranding } from "@/app/(delivery-dashboard)/api/courier/site-config/(routes)/client";
 import { Sidebar } from "@/app/(delivery-dashboard)/components/sidebar";
 import { LocationGate } from "@/app/(delivery-dashboard)/components/location-gate";
 

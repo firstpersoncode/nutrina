@@ -1,17 +1,17 @@
 import { notFound } from 'next/navigation';
-import type { OrderAggregate } from '@/app/(customer-facing)/api/repositories/orders';
-import { getOrderByCode } from '@/app/(customer-facing)/api/services/server.orders';
-import { listActivePaymentMethods } from '@/app/(customer-facing)/api/services/server.payments';
-import { hasOpenRefundRequest } from '@/app/(customer-facing)/api/services/server.refunds';
+import type { OrderAggregate } from '@/app/(customer-facing)/api/customer/orders/repositories/orders';
+import { getOrderByCode } from '@/app/(customer-facing)/api/customer/orders/server';
+import { listActivePaymentMethods } from '@/app/(customer-facing)/api/customer/payments/server';
+import { hasOpenRefundRequest } from '@/app/(customer-facing)/api/customer/refunds/server';
 import { fileUrl } from './lib/file-url';
 import { adminWaLink } from '@/app/(customer-facing)/lib/whatsapp';
 import { paymentProofMessage } from './lib/whatsapp';
 import { idr, shortDate } from '@/app/(customer-facing)/lib/format';
 import { PaymentPanel } from './components/payment-panel';
 import { RefundFlow } from './components/refund-flow';
-import { getCustomer } from '@/app/(customer-facing)/api/services/server.customers';
+import { getCustomer } from '@/app/(customer-facing)/api/customer/customers/server';
 import { memo } from 'react';
-import { getAdminConfig } from '@/app/(customer-facing)/api/services/server.admin-config';
+import { getAdminConfig } from '@/app/(customer-facing)/api/customer/admin-config/server';
 
 type InvoiceContent = {
   featuredTitle?: string;

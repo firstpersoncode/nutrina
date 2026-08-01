@@ -1,6 +1,6 @@
 "use client";
 
-import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/admin/admins/(routes)/client";
 import { DeliveryStoreProvider } from "@/app/(operational-dashboard)/stores/deliveries/context";
 import { DeliveryManager } from "./components/delivery-manager";
 import type { ListParams } from "@/app/(operational-dashboard)/stores/list-store";

@@ -1,12 +1,12 @@
 import { Link } from '@/app/(customer-facing)/i18n/navigation';
-import { getProductByCode } from '@/app/(customer-facing)/api/services/server.products';
+import { getProductByCode } from '@/app/(customer-facing)/api/customer/products/server';
 import { activePromoOf } from '@/app/(customer-facing)/lib/promo';
 import { applyDiscount } from '@/app/(customer-facing)/lib/order-pricing';
 import { idr } from '@/app/(customer-facing)/lib/format';
 import { OrderForm } from './components/order-form';
 import { signOrderLink, verifyOrderLink } from './lib/order-link';
 import { memo } from 'react';
-import { getCustomer } from '@/app/(customer-facing)/api/services/server.customers';
+import { getCustomer } from '@/app/(customer-facing)/api/customer/customers/server';
 import { redirect } from 'next/navigation';
 import { OrderDynamicForm } from './components/order-dynamic-form';
 import type { FormConfig } from '@/db/schema';

@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useDeliveryStore } from "@/app/(operational-dashboard)/stores/deliveries/context";
 import {
   useDeliveries,
-  useDelivery,
   useCreateDelivery,
-} from "@/app/(operational-dashboard)/api/services/client.deliveries";
+} from "@/app/(operational-dashboard)/api/admin/deliveries/(routes)/client";
+import { useDelivery } from "@/app/(operational-dashboard)/api/admin/deliveries/(routes)/[id]/client";
 import {
   DataTable,
   type Column,
@@ -17,7 +17,7 @@ import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { SearchBar } from "@/app/(operational-dashboard)/components/search-bar";
 import { dateTime } from "@/app/(operational-dashboard)/lib/format";
 import { DeliveryActions } from "./delivery-actions";
-import type { DeliveryListRow } from "@/app/(operational-dashboard)/api/services/client.deliveries";
+import type { DeliveryListRow } from "@/app/(operational-dashboard)/api/admin/deliveries/(routes)/client";
 
 export function DeliveryManager() {
   const store = useDeliveryStore();

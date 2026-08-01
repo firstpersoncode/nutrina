@@ -10,10 +10,10 @@ import type { ResolvedLocation } from '@/app/(customer-facing)/components/locati
 import {
   Customer,
   useMutateCustomer,
-  useMutateCreateAddress,
-  useMutateUpdateAddress,
   useQueryCustomer,
-} from '@/app/(customer-facing)/api/services/client.customers';
+} from '@/app/(customer-facing)/api/customer/customers/(routes)/client';
+import { useMutateCreateAddress } from '@/app/(customer-facing)/api/customer/customers/(routes)/address/client';
+import { useMutateUpdateAddress } from '@/app/(customer-facing)/api/customer/customers/(routes)/address/[id]/client';
 
 export const CustomerInfoForm = memo(function CustomerInfoForm({
   customer: initialCustomer,

@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { Link } from "@/app/(customer-facing)/i18n/navigation";
-import { useQuerySearch } from "@/app/(customer-facing)/api/services/client.search";
+import { useQuerySearch } from "@/app/(customer-facing)/api/customer/search/(routes)/client";
 import { ProductCard } from "@/app/(customer-facing)/components/product-card";
 import { PromoCard } from "@/app/(customer-facing)/components/promo-card";
 import { BlogCard } from "@/app/(customer-facing)/components/blog-card";

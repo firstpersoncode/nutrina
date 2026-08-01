@@ -1,6 +1,6 @@
 "use client";
 
-import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/admin/admins/(routes)/client";
 import { CourierStoreProvider } from "@/app/(operational-dashboard)/stores/couriers/context";
 import { CourierManager } from "./components/courier-manager";
 import type { ListParams } from "@/app/(operational-dashboard)/stores/list-store";

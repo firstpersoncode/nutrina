@@ -5,10 +5,12 @@ import { useBlogStore } from "@/app/(operational-dashboard)/stores/blogs/context
 import {
   useBlogs,
   useCreateBlog,
+} from "@/app/(operational-dashboard)/api/admin/blogs/(routes)/client";
+import {
   useUpdateBlog,
   useDeleteBlog,
-  usePublishBlog,
-} from "@/app/(operational-dashboard)/api/services/client.blogs";
+} from "@/app/(operational-dashboard)/api/admin/blogs/(routes)/[id]/client";
+import { usePublishBlog } from "@/app/(operational-dashboard)/api/admin/blogs/(routes)/[id]/publish/client";
 import {
   DataTable,
   type Column,
@@ -17,7 +19,7 @@ import { StatusBadge } from "@/app/(operational-dashboard)/components/status-bad
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { shortDate } from "@/app/(operational-dashboard)/lib/format";
 import { BlogForm } from "./blog-form";
-import type { BlogRow } from "@/app/(operational-dashboard)/api/services/client.blogs";
+import type { BlogRow } from "@/app/(operational-dashboard)/api/admin/blogs/(routes)/client";
 
 export function BlogManager() {
   const store = useBlogStore();

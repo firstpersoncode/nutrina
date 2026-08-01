@@ -1,9 +1,9 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useQueryBlogs } from '@/app/(customer-facing)/api/services/client.blogs';
+import { useQueryBlogs } from '@/app/(customer-facing)/api/customer/blogs/(routes)/client';
 import type { Paginated } from '@/app/(customer-facing)/lib/http';
-import type { PublicBlog } from '@/app/(customer-facing)/api/repositories/types';
+import type { PublicBlog } from '@/app/(customer-facing)/lib/types';
 import { BlogCard } from '@/app/(customer-facing)/components/blog-card';
 import { Pager } from '@/app/(customer-facing)/components/pager';
 import { useMemo } from 'react';

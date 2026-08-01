@@ -1,6 +1,6 @@
 import 'server-only';
 import type { NextRequest } from 'next/server';
-import { getSiteConfig } from '@/app/(customer-facing)/api/repositories/site-config';
+import { getSiteConfig } from '@/app/(customer-facing)/api/customer/site-config/repositories/site-config';
 import { SUPPORTED_LOCALES } from '@/app/(customer-facing)/lib/i18n';
 
 const SUPPORTED = new Set(SUPPORTED_LOCALES.map((l) => l.code));

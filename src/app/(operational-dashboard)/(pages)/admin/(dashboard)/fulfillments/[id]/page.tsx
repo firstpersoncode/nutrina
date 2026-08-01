@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/admin/admins/(routes)/client";
 import FulfillmentDetail from "./components/detail";
 
 export default function FulfillmentDetailPage() {

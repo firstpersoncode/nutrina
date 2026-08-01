@@ -4,7 +4,7 @@
  * which must never be imported into client components.
  */
 import { getLocale } from 'next-intl/server';
-import { getSiteConfig } from '@/app/(customer-facing)/api/services/server.site-config';
+import { getSiteConfig } from '@/app/(customer-facing)/api/customer/site-config/server';
 
 /**
  * Returns `{ locale, defaultLocale }` for the current request.

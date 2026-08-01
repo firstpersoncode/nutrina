@@ -1,11 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import {
-  usePrepareDelivery,
-  useCancelDelivery,
-  useFinishDelivery,
-} from "@/app/(operational-dashboard)/api/services/client.deliveries";
+import { usePrepareDelivery } from "@/app/(operational-dashboard)/api/admin/deliveries/(routes)/[id]/prepare/client";
+import { useCancelDelivery } from "@/app/(operational-dashboard)/api/admin/deliveries/(routes)/[id]/cancel/client";
+import { useFinishDelivery } from "@/app/(operational-dashboard)/api/admin/deliveries/(routes)/[id]/finish/client";
 
 // Shared delivery CTAs — used in the list row and the detail modal.
 export function DeliveryActions({

@@ -3,12 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRefundRequestStore } from "@/app/(operational-dashboard)/stores/refund-requests/context";
+import { useRefundRequests } from "@/app/(operational-dashboard)/api/admin/refunds/(routes)/requests/client";
 import {
-  useRefundRequests,
   useApproveRefundRequest,
-  useRejectRefundRequest,
   type ApproveResult,
-} from "@/app/(operational-dashboard)/api/services/client.refund-requests";
+} from "@/app/(operational-dashboard)/api/admin/refunds/(routes)/requests/[id]/approve/client";
+import { useRejectRefundRequest } from "@/app/(operational-dashboard)/api/admin/refunds/(routes)/requests/[id]/reject/client";
 import {
   DataTable,
   type Column,
@@ -16,7 +16,7 @@ import {
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { StatusBadge } from "@/app/(operational-dashboard)/components/status-badge";
 import { dateTime } from "@/app/(operational-dashboard)/lib/format";
-import type { RefundRequestRow } from "@/app/(operational-dashboard)/api/services/client.refund-requests";
+import type { RefundRequestRow } from "@/app/(operational-dashboard)/api/admin/refunds/(routes)/requests/client";
 
 export function RefundRequestManager() {
   const store = useRefundRequestStore();

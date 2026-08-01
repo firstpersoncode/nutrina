@@ -3,15 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
-import {
-  useRefundRefunded,
-  useFinishRefund,
-  useCancelRefund,
-} from "@/app/(operational-dashboard)/api/services/client.refunds";
+import { useRefundRefunded } from "@/app/(operational-dashboard)/api/admin/refunds/(routes)/[id]/refunded/client";
+import { useFinishRefund } from "@/app/(operational-dashboard)/api/admin/refunds/(routes)/[id]/finish/client";
+import { useCancelRefund } from "@/app/(operational-dashboard)/api/admin/refunds/(routes)/[id]/cancel/client";
 import {
   usePresignUpload,
   putToStorage,
-} from "@/app/(operational-dashboard)/api/services/client.uploads";
+} from "@/app/(operational-dashboard)/api/admin/integration/r2/uploads/(routes)/presign/client";
 
 // Shared refund CTAs — used in the list row and the detail modal.
 export function RefundActions({ code, status }: { code: string; status: string }) {

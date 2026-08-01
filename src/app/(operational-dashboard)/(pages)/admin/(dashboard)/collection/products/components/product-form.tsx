@@ -4,14 +4,14 @@ import { useState } from "react";
 import { ImageUploader } from "@/app/(operational-dashboard)/components/image-uploader";
 import { LocaleTabs } from "@/app/(operational-dashboard)/components/locale-tabs";
 import { TranslatableContentFields } from "@/app/(operational-dashboard)/components/translatable-content-fields";
-import { useSiteConfig } from "@/app/(operational-dashboard)/api/services/client.content";
+import { useSiteConfig } from "@/app/(operational-dashboard)/api/admin/site-config/(routes)/client";
 import {
   PRODUCT_TEMPLATE_NAMES,
   getProductTemplate,
 } from "@/app/(operational-dashboard)/templates/product-templates";
-import { usePromos } from "@/app/(operational-dashboard)/api/services/client.promos";
-import type { ProductInput } from "@/app/(operational-dashboard)/api/services/client.products";
-import type { ProductRow } from "@/app/(operational-dashboard)/api/services/client.products";
+import { usePromos } from "@/app/(operational-dashboard)/api/admin/promos/(routes)/client";
+import type { ProductInput } from "@/app/(operational-dashboard)/api/admin/products/(routes)/client";
+import type { ProductRow } from "@/app/(operational-dashboard)/api/admin/products/(routes)/client";
 import type { ContentTranslations } from "@/app/(operational-dashboard)/lib/i18n";
 
 const csv = (s: string) =>

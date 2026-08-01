@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCancelOrder } from "@/app/(operational-dashboard)/api/services/client.orders";
+import { useCancelOrder } from "@/app/(operational-dashboard)/api/admin/orders/(routes)/[id]/cancel/client";
 
 // Shared order CTAs — used in the list row, the detail modal, and the page.
 export function OrderActions({ code, status }: { code: string; status: string }) {

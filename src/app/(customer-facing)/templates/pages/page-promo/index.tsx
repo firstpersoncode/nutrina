@@ -5,8 +5,8 @@ import {
 import {
   listActivePromos,
   getActivePromoLabels,
-} from '@/app/(customer-facing)/api/services/server.promos';
-import type { PromosResponse } from '@/app/(customer-facing)/api/services/client.promos';
+} from '@/app/(customer-facing)/api/customer/promos/server';
+import type { PromosResponse } from '@/app/(customer-facing)/api/customer/promos/(routes)/client';
 import PromoList from './components/promo-list';
 
 type PromoPageContent = {

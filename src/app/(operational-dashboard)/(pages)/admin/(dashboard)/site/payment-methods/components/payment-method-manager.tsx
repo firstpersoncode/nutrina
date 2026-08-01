@@ -4,11 +4,13 @@ import { useState } from "react";
 import {
   usePaymentMethods,
   useCreatePaymentMethod,
-  useUpdatePaymentMethod,
-  useDeletePaymentMethod,
   type PaymentMethodRow,
   type PaymentMethodInput,
-} from "@/app/(operational-dashboard)/api/services/client.payment-methods";
+} from "@/app/(operational-dashboard)/api/admin/payment-methods/(routes)/client";
+import {
+  useUpdatePaymentMethod,
+  useDeletePaymentMethod,
+} from "@/app/(operational-dashboard)/api/admin/payment-methods/(routes)/[id]/client";
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 
 export function PaymentMethodManager({ initial }: { initial?: PaymentMethodRow[] }) {

@@ -2,10 +2,8 @@
 
 import { useState } from 'react';
 import { useOrderStore } from '@/app/(operational-dashboard)/stores/orders/context';
-import {
-  useOrders,
-  useOrder,
-} from '@/app/(operational-dashboard)/api/services/client.orders';
+import { useOrders } from '@/app/(operational-dashboard)/api/admin/orders/(routes)/client';
+import { useOrder } from '@/app/(operational-dashboard)/api/admin/orders/(routes)/[id]/client';
 import { OrderActions } from './order-actions';
 import {
   DataTable,
@@ -21,7 +19,7 @@ import {
 } from '@/app/(operational-dashboard)/lib/format';
 import { fileUrl } from '@/app/(operational-dashboard)/lib/env';
 import { OrderLinkGenerator } from './order-link-generator';
-import type { OrderListRow } from '@/app/(operational-dashboard)/api/services/client.orders';
+import type { OrderListRow } from '@/app/(operational-dashboard)/api/admin/orders/(routes)/client';
 
 export function OrderManager() {
   const store = useOrderStore();

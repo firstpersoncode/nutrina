@@ -5,10 +5,12 @@ import { useFeatureStore } from "@/app/(operational-dashboard)/stores/features/c
 import {
   useFeatures,
   useCreateFeature,
+} from "@/app/(operational-dashboard)/api/admin/features/(routes)/client";
+import {
   useUpdateFeature,
   useDeleteFeature,
-  usePublishFeature,
-} from "@/app/(operational-dashboard)/api/services/client.features";
+} from "@/app/(operational-dashboard)/api/admin/features/(routes)/[id]/client";
+import { usePublishFeature } from "@/app/(operational-dashboard)/api/admin/features/(routes)/[id]/publish/client";
 import {
   DataTable,
   type Column,
@@ -18,7 +20,7 @@ import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { SearchBar } from "@/app/(operational-dashboard)/components/search-bar";
 import { shortDate } from "@/app/(operational-dashboard)/lib/format";
 import { FeatureForm } from "./feature-form";
-import type { FeatureRow } from "@/app/(operational-dashboard)/api/services/client.features";
+import type { FeatureRow } from "@/app/(operational-dashboard)/api/admin/features/(routes)/client";
 
 export function FeatureManager() {
   const store = useFeatureStore();

@@ -4,13 +4,17 @@ import { useEffect, useState } from 'react';
 import { useCustomerStore } from '@/app/(operational-dashboard)/stores/customers/context';
 import {
   useCustomers,
-  useCustomer,
   useCreateCustomer,
+} from '@/app/(operational-dashboard)/api/admin/customers/(routes)/client';
+import {
+  useCustomer,
   useUpdateCustomer,
   useDeleteCustomer,
+} from '@/app/(operational-dashboard)/api/admin/customers/(routes)/[id]/client';
+import {
   useGenerateLead,
   useGetLeadURL,
-} from '@/app/(operational-dashboard)/api/services/client.customers';
+} from '@/app/(operational-dashboard)/api/admin/customers/(routes)/lead/client';
 import {
   DataTable,
   type Column,
@@ -18,7 +22,7 @@ import {
 import { Modal } from '@/app/(operational-dashboard)/components/modal';
 import { shortDate } from '@/app/(operational-dashboard)/lib/format';
 import { publicEnv } from '@/app/(operational-dashboard)/lib/env';
-import type { CustomerRow } from '@/app/(operational-dashboard)/api/services/client.customers';
+import type { CustomerRow } from '@/app/(operational-dashboard)/api/admin/customers/(routes)/client';
 
 export function CustomerManager({ canDelete }: { canDelete: boolean }) {
   const store = useCustomerStore();

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useReceipt } from "@/app/(operational-dashboard)/api/services/client.receipts";
+import { useReceipt } from "@/app/(operational-dashboard)/api/admin/receipts/(routes)/[id]/client";
 import { StatusBadge } from "@/app/(operational-dashboard)/components/status-badge";
 import { dateTime } from "@/app/(operational-dashboard)/lib/format";
 import { fileUrl } from "@/app/(operational-dashboard)/lib/env";

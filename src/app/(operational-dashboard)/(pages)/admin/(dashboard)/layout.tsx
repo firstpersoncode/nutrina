@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { useCurrentAdmin } from "@/app/(operational-dashboard)/api/services/client.auth";
-import { useSiteConfig } from "@/app/(operational-dashboard)/api/services/client.content";
+import { useCurrentAdmin } from "@/app/(operational-dashboard)/api/admin/admins/(routes)/client";
+import { useSiteConfig } from "@/app/(operational-dashboard)/api/admin/site-config/(routes)/client";
 import { Sidebar, resolveScreen } from "@/app/(operational-dashboard)/components/sidebar";
 import { TopNavbar } from "@/app/(operational-dashboard)/components/top-navbar";
 

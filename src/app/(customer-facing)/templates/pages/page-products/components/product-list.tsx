@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useQueryProducts, type ProductsResponse } from "@/app/(customer-facing)/api/services/client.products";
+import { useQueryProducts, type ProductsResponse } from "@/app/(customer-facing)/api/customer/products/(routes)/client";
 import { ProductCard } from "@/app/(customer-facing)/components/product-card";
 import { ProductFilters, type FilterChip } from "./product-filters";
 import { Pager } from "@/app/(customer-facing)/components/pager";

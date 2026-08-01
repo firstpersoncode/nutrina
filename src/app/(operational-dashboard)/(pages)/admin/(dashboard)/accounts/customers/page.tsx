@@ -1,9 +1,9 @@
 "use client";
 
-import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/admin/admins/(routes)/client";
 import { CustomerStoreProvider } from "@/app/(operational-dashboard)/stores/customers/context";
 import { CustomerManager } from "./components/customer-manager";
-import type { CustomerListParams } from "@/app/(operational-dashboard)/api/services/client.customers";
+import type { CustomerListParams } from "@/app/(operational-dashboard)/api/admin/customers/(routes)/client";
 
 const DEFAULT_PARAMS: CustomerListParams = {
   page: 1,

@@ -5,8 +5,8 @@ import { setRequestLocale } from 'next-intl/server';
 import {
   getAllPages,
   getPageBySlug,
-} from '@/app/(customer-facing)/api/services/server.pages';
-import { getSiteConfig } from '@/app/(customer-facing)/api/services/server.site-config';
+} from '@/app/(customer-facing)/api/customer/pages/server';
+import { getSiteConfig } from '@/app/(customer-facing)/api/customer/site-config/server';
 import { buildEntityMetadata } from '@/app/(customer-facing)/lib/seo';
 import { PAGE_TEMPLATES } from '@/app/(customer-facing)/templates/pages';
 import type { FormConfig } from '@/db/schema';

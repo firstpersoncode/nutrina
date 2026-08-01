@@ -1,6 +1,6 @@
 "use client";
 
-import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/admin/admins/(routes)/client";
 import { RefundRequestStoreProvider } from "@/app/(operational-dashboard)/stores/refund-requests/context";
 import { RefundRequestManager } from "./components/refund-request-manager";
 import type { ListParams } from "@/app/(operational-dashboard)/stores/list-store";

@@ -5,16 +5,18 @@ import { useCourierStore } from "@/app/(operational-dashboard)/stores/couriers/c
 import {
   useCouriers,
   useCreateCourier,
+  type CourierRow,
+} from "@/app/(operational-dashboard)/api/admin/couriers/(routes)/client";
+import {
   useUpdateCourier,
   useDeleteCourier,
-} from "@/app/(operational-dashboard)/api/services/client.couriers";
+} from "@/app/(operational-dashboard)/api/admin/couriers/(routes)/[id]/client";
 import {
   DataTable,
   type Column,
 } from "@/app/(operational-dashboard)/components/data-table";
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { shortDate } from "@/app/(operational-dashboard)/lib/format";
-import type { CourierRow } from "@/app/(operational-dashboard)/api/services/client.couriers";
 
 const columns: Column<CourierRow>[] = [
   { key: "name", header: "Name", sortable: true },

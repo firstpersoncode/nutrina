@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePayment } from "@/app/(operational-dashboard)/api/services/client.payments";
+import { usePayment } from "@/app/(operational-dashboard)/api/admin/payments/(routes)/[id]/client";
 import { StatusBadge } from "@/app/(operational-dashboard)/components/status-badge";
 import { idr, dateTime } from "@/app/(operational-dashboard)/lib/format";
 import { fileUrl } from "@/app/(operational-dashboard)/lib/env";

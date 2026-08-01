@@ -1,6 +1,6 @@
 "use client";
 
-import { useRequireCourierPage } from "@/app/(delivery-dashboard)/api/services/client.auth";
+import { useRequireCourierPage } from "@/app/(delivery-dashboard)/api/courier/couriers/(routes)/auth/client";
 import { DeliveryBoard } from "./components/delivery-board";
 
 export default function DeliveryPage() {

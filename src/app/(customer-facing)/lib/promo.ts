@@ -1,4 +1,4 @@
-import type { ProductWithPromo, PublicPromo } from "@/app/(customer-facing)/api/repositories/types";
+import type { ProductWithPromo, PublicPromo } from "@/app/(customer-facing)/lib/types";
 
 /** Active promo directly applied to a product (null if none or inactive). */
 export function activePromoOf(product: ProductWithPromo): PublicPromo | null {

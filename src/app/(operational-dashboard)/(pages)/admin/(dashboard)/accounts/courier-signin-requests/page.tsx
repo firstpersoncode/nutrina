@@ -1,6 +1,6 @@
 "use client";
 
-import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/services/client.auth";
+import { useRequireAdminPage } from "@/app/(operational-dashboard)/api/admin/admins/(routes)/client";
 import { CourierSigninRequestStoreProvider } from "@/app/(operational-dashboard)/stores/courier-signin-requests/context";
 import { CourierSigninRequestManager } from "./components/courier-signin-request-manager";
 import type { ListParams } from "@/app/(operational-dashboard)/stores/list-store";

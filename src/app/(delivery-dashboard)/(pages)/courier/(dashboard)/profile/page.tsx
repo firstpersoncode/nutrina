@@ -1,6 +1,6 @@
 "use client";
 
-import { useRequireCourierPage } from "@/app/(delivery-dashboard)/api/services/client.auth";
+import { useRequireCourierPage } from "@/app/(delivery-dashboard)/api/courier/couriers/(routes)/auth/client";
 import { ProfileForm } from "./components/profile-form";
 
 export default function ProfilePage() {

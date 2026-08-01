@@ -5,9 +5,11 @@ import { useProductStore } from "@/app/(operational-dashboard)/stores/products/c
 import {
   useProducts,
   useCreateProduct,
+} from "@/app/(operational-dashboard)/api/admin/products/(routes)/client";
+import {
   useUpdateProduct,
   useDeleteProduct,
-} from "@/app/(operational-dashboard)/api/services/client.products";
+} from "@/app/(operational-dashboard)/api/admin/products/(routes)/[id]/client";
 import {
   DataTable,
   type Column,
@@ -15,7 +17,7 @@ import {
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
 import { SearchBar } from "@/app/(operational-dashboard)/components/search-bar";
 import { ProductForm } from "./product-form";
-import type { ProductRow } from "@/app/(operational-dashboard)/api/services/client.products";
+import type { ProductRow } from "@/app/(operational-dashboard)/api/admin/products/(routes)/client";
 import { useSearchParams } from "next/navigation";
 
 const idr = (n: number) => `Rp${n.toLocaleString("id-ID")}`;

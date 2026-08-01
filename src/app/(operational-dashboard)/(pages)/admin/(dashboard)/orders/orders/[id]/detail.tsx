@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useOrder } from "@/app/(operational-dashboard)/api/services/client.orders";
-import type { OrderDetail } from "@/app/(operational-dashboard)/api/services/client.orders";
+import { useOrder } from "@/app/(operational-dashboard)/api/admin/orders/(routes)/[id]/client";
+import type { OrderDetail } from "@/app/(operational-dashboard)/api/admin/orders/(routes)/[id]/client";
 import { StatusBadge } from "@/app/(operational-dashboard)/components/status-badge";
 import { idr, dateTime, shortDate } from "@/app/(operational-dashboard)/lib/format";
 import { fileUrl } from "@/app/(operational-dashboard)/lib/env";

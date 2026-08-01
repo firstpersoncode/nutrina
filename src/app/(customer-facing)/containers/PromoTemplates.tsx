@@ -3,13 +3,13 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import {
   getPromoByCode,
-} from '@/app/(customer-facing)/api/services/server.promos';
-import { listActivePromos as listActivePromosRepo } from '@/app/(customer-facing)/api/repositories/promos';
-import { getSiteConfig } from '@/app/(customer-facing)/api/services/server.site-config';
+} from '@/app/(customer-facing)/api/customer/promos/server';
+import { listActivePromos as listActivePromosRepo } from '@/app/(customer-facing)/api/customer/promos/repositories/promos';
+import { getSiteConfig } from '@/app/(customer-facing)/api/customer/site-config/server';
 import { buildEntityMetadata } from '@/app/(customer-facing)/lib/seo';
 import { PROMO_TEMPLATES } from '@/app/(customer-facing)/templates/promo';
 import { memo, Suspense } from 'react';
-import { PublicPromo } from '../api/repositories/types';
+import { PublicPromo } from '../lib/types';
 
 export async function generateMetadata({
   params,

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import {
   useAdminConfig,
   useUpdateAdminConfig,
-} from "@/app/(operational-dashboard)/api/services/client.admin-config";
+} from "@/app/(operational-dashboard)/api/admin/admin-config/(routes)/client";
 
 export function ContactWhatsappEditor() {
   const { data, isLoading } = useAdminConfig();

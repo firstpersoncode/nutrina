@@ -3,15 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Modal } from "@/app/(operational-dashboard)/components/modal";
-import {
-  useMarkPaid,
-  useFinishPayment,
-  useCancelPayment,
-} from "@/app/(operational-dashboard)/api/services/client.payments";
+import { useMarkPaid } from "@/app/(operational-dashboard)/api/admin/payments/(routes)/[id]/paid/client";
+import { useFinishPayment } from "@/app/(operational-dashboard)/api/admin/payments/(routes)/[id]/finish/client";
+import { useCancelPayment } from "@/app/(operational-dashboard)/api/admin/payments/(routes)/[id]/cancel/client";
 import {
   usePresignUpload,
   putToStorage,
-} from "@/app/(operational-dashboard)/api/services/client.uploads";
+} from "@/app/(operational-dashboard)/api/admin/integration/r2/uploads/(routes)/presign/client";
 
 // Shared payment CTAs — used in the list row, the detail modal, and the page.
 export function PaymentActions({ code, status }: { code: string; status: string }) {
