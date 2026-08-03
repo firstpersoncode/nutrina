@@ -11,19 +11,20 @@ plus a unified invalidation strategy.
 Server Component
       │
       ▼
-api/services/server.*.ts        ← Layer 2 (React cache() + Next.js Data Cache)
+api/customer/<domain>/server.ts   ← Layer 2 (React cache() + Next.js Data Cache)
       │
       ▼
-api/repositories/*.ts           ← Layer 1 (Redis)
+api/customer/<domain>/repositories/*.ts   ← Layer 1 (Redis)
       │
       ▼
 Database (PostgreSQL)
 ```
 
-Client components fetch through `api/services/client.*.ts` (Layer 5) which
-hit `api/(routes)/customer/client/v1/**` route handlers that return HTTP
-cache headers (Layer 3 + 4). Server components never call internal API
-routes (Rule 1) — they go through the service → repository stack.
+Client components fetch through `api/customer/<domain>/(routes)/client.ts`
+(Layer 5) which hit `api/customer/<domain>/(routes)/route.ts` handlers that
+return HTTP cache headers (Layer 3 + 4). Server components never call
+internal API routes (Rule 1) — they go through `server.ts` → repository stack
+directly (in-process, no HTTP roundtrip).
 
 ## The five layers
 
@@ -66,7 +67,7 @@ routes (Rule 1) — they go through the service → repository stack.
 
 - **File:** `lib/http.ts` — `cachedOk(data, { sMaxage, swr, maxAge })`.
 - **Applied to:** every public-catalog GET route handler
-  (`api/(routes)/customer/server/v1/**`).
+  (`api/customer/<domain>/(routes)/route.ts`).
 - Emits `Cache-Control: public, max-age=<browser>, s-maxage=<CDN>,
   stale-while-revalidate=<swr>`. CDN serves fresh for `s-maxage`, then
   stale-while-revalidate in the background.
@@ -111,7 +112,7 @@ routes (Rule 1) — they go through the service → repository stack.
   - refund verify → `cacheTags.orders` + `cacheTags.refunds` + per-order tags
 - **On-demand (external):** catalog content is often mutated by other
   modules (admin dashboard). The secret-protected route
-  `POST /api/customer/server/v1/revalidate` accepts `{ tags, paths }` and
+  `POST /api/customer/revalidate` accepts `{ tags, paths }` and
   runs the same `revalidate(...)` flow. Tags are whitelisted via
   `TAG_ALIASES` to prevent purging unrelated entries.
   - Auth: `Authorization: Bearer <REVALIDATE_SECRET>` env var.
@@ -132,8 +133,8 @@ All keys and tags live in `lib/cacheKeys.ts`:
 
 | Rule | Status |
 |------|--------|
-| 1. Server components never call internal API routes | Services call handlers/repositories directly |
-| 2. API routes contain no business logic | Handlers delegate to repositories; routes only validate + set headers |
+| 1. Server components never call internal API routes | `server.ts` calls repositories directly, in-process |
+| 2. API routes contain no business logic | `route.ts` delegates to repositories; routes only validate + set headers |
 | 3. All DB access through service/repository layer | Repositories are the only `@/db` importers |
 | 4. Redis logic abstracted | Only `lib/cache.ts` touches the Redis client |
 | 5. Reusable `cache(key, ttl, fn, tags?)` helper | Single primitive in `lib/cache.ts` |
@@ -151,21 +152,22 @@ All keys and tags live in `lib/cacheKeys.ts`:
 | `lib/query-keys.ts` | 5 | React Query key factory |
 | `lib/query.ts` | 5 | `useApiQuery` helper |
 | `components/query-provider.tsx` | 5 | QueryClient defaults |
-| `api/repositories/*.ts` | 1 | DB reads wrapped in `cache(...)` |
-| `api/services/server.*.ts` | 2 | Public catalog wrapped in `withNextCache` |
-| `api/(routes)/.../route.ts` | 3, 4 | GET handlers set cache headers |
-| `api/services/client.*.ts` | 5 | React Query hooks (shared keys) |
+| `api/customer/<domain>/repositories/*.ts` | 1 | DB reads wrapped in `cache(...)` |
+| `api/customer/<domain>/server.ts` | 2 | Public catalog wrapped in `withNextCache` |
+| `api/customer/<domain>/(routes)/route.ts` | 3, 4 | GET handlers set cache headers |
+| `api/customer/<domain>/(routes)/client.ts` | 5 | React Query hooks (shared keys) |
 
 ## Extending (new feature)
 
 1. Add key/tag/TTL entries to `lib/cacheKeys.ts`.
-2. Create a repository in `api/repositories/` wrapping reads in `cache(...)`.
-3. Create a server service in `api/services/server.*.ts` — wrap public reads
-   in `withNextCache(...)` + React `cache()`.
+2. Create a repository in `api/customer/<domain>/repositories/` wrapping reads
+   in `cache(...)`.
+3. Create/extend `api/customer/<domain>/server.ts` — wrap public reads in
+   `withNextCache(...)` + React `cache()`.
 4. Add a GET route handler returning `cachedOk(...)` (or `noStoreOk` for
    user-specific data).
 5. Call `revalidate({ tags })` in any mutating route handler.
-6. For client fetching, add a hook in `client.*.ts` using `useApiQuery` +
-   `queryKeys`.
+6. For client fetching, add a hook in the path-appropriate `client.ts` using
+   `useApiQuery` + `queryKeys` (centralized in `lib/query-keys.ts`).
 
 No feature needs to reinvent caching.

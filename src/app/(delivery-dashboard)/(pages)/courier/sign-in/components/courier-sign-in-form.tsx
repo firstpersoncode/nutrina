@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  useRequestCourierOtp,
-  useVerifyCourierOtp,
-} from "@/app/(delivery-dashboard)/api/services/client.auth";
+import { useRequestCourierOtp } from "@/app/(delivery-dashboard)/api/courier/couriers/(routes)/auth/request/client";
+import { useVerifyCourierOtp } from "@/app/(delivery-dashboard)/api/courier/couriers/(routes)/auth/verify/client";
 import { safeInternalPath } from "@/app/(delivery-dashboard)/lib/safe-redirect";
 
 export function CourierSignInForm() {

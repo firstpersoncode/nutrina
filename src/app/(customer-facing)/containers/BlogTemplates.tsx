@@ -3,12 +3,12 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import {
   getBlogBySlug,
-} from '@/app/(customer-facing)/api/services/server.blogs';
-import { listPublishedBlogs as listPublishedBlogsRepo } from '@/app/(customer-facing)/api/repositories/blogs';
-import { getSiteConfig } from '@/app/(customer-facing)/api/services/server.site-config';
+} from '@/app/(customer-facing)/api/customer/blogs/server';
+import { listPublishedBlogs as listPublishedBlogsRepo } from '@/app/(customer-facing)/api/customer/blogs/repositories/blogs';
+import { getSiteConfig } from '@/app/(customer-facing)/api/customer/site-config/server';
 import { buildEntityMetadata } from '@/app/(customer-facing)/lib/seo';
 import { BLOG_TEMPLATES } from '@/app/(customer-facing)/templates/blog';
-import { PublicBlog } from '../api/repositories/types';
+import { PublicBlog } from '../lib/types';
 import { memo, Suspense } from 'react';
 
 export async function generateMetadata({

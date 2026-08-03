@@ -1,7 +1,7 @@
 "use client";
 
 import { createListStore } from "@/app/(operational-dashboard)/stores/list-store";
-import type { BlogRow } from "@/app/(operational-dashboard)/api/services/client.blogs";
+import type { BlogRow } from "@/app/(operational-dashboard)/api/admin/blogs/(routes)/client";
 
 const store = createListStore<BlogRow>("Blog");
 

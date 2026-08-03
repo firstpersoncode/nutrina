@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import type { ProductWithPromo } from "@/app/(customer-facing)/api/repositories/types";
+import type { ProductWithPromo } from "@/app/(customer-facing)/lib/types";
 import dynamic from "next/dynamic";
 
 // FE render registry: map a product's template name → its render component

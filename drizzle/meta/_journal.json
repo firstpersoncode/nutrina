@@ -64,6 +64,20 @@
       "when": 1785348697147,
       "tag": "0008_crazy_wallow",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1785559334645,
+      "tag": "0009_spooky_captain_midlands",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1785718555693,
+      "tag": "0010_consolidate_configs",
+      "breakpoints": true
     }
   ]
 }

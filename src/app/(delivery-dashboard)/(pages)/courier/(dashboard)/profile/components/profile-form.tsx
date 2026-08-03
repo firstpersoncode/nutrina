@@ -5,7 +5,7 @@ import {
   useCourierProfile,
   useUpdateCourierProfile,
   type CourierRow,
-} from "@/app/(delivery-dashboard)/api/services/client.profile";
+} from "@/app/(delivery-dashboard)/api/courier/couriers/(routes)/profile/client";
 
 export function ProfileForm({ initial }: { initial?: CourierRow }) {
   const { data } = useCourierProfile(initial);

@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 import { Modal } from "./modal";
-import {
-  useValidateSheet,
-  usePushSheetHeaders,
-} from "@/app/(operational-dashboard)/api/services/client.sheets";
+import { useValidateSheet } from "@/app/(operational-dashboard)/api/admin/integration/google/google-sheets/(routes)/validate/client";
+import { usePushSheetHeaders } from "@/app/(operational-dashboard)/api/admin/integration/google/google-sheets/(routes)/push-headers/client";
 import type { FormConfig, FormFieldSpec, FormFieldType } from "@/db/schema";
 
 const FIELD_TYPES: { value: FormFieldType; label: string }[] = [

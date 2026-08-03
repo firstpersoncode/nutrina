@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { isGeoGranted, getPositionAndPlace } from "@/app/(delivery-dashboard)/lib/geo";
-import { useRecordLocation } from "@/app/(delivery-dashboard)/api/services/client.location";
+import { useRecordLocation } from "@/app/(delivery-dashboard)/api/courier/couriers/(routes)/location/client";
 
 export function LocationGate() {
   const pathname = usePathname();

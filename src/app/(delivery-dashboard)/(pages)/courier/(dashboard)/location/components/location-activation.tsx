@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getPositionAndPlace } from "@/app/(delivery-dashboard)/lib/geo";
-import { useRecordLocation } from "@/app/(delivery-dashboard)/api/services/client.location";
+import { useRecordLocation } from "@/app/(delivery-dashboard)/api/courier/couriers/(routes)/location/client";
 import { safeInternalPath } from "@/app/(delivery-dashboard)/lib/safe-redirect";
 
 export function LocationActivation() {

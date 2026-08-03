@@ -2,10 +2,8 @@
 
 import { memo, useState } from 'react';
 import { useRouter } from '@/app/(customer-facing)/i18n/navigation';
-import {
-  useMutateRefundRequest,
-  useMutateRefundVerify,
-} from '@/app/(customer-facing)/api/services/client.refunds';
+import { useMutateRefundRequest } from '@/app/(customer-facing)/api/customer/refunds/(routes)/request/client';
+import { useMutateRefundVerify } from '@/app/(customer-facing)/api/customer/refunds/(routes)/verify/client';
 
 type Phase = 'idle' | 'otp';
 

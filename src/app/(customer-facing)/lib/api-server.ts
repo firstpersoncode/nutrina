@@ -1,1 +1,1 @@
-export const BASE_URL = "/api/customer/server"
+export const BASE_URL = "/api/customer"

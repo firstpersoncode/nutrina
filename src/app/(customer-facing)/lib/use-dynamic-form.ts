@@ -55,7 +55,7 @@ export function useDynamicForm({
     setUploading((prev) => ({ ...prev, [key]: true }));
     setError(null);
     try {
-      const { data } = await apiClient.post("/v1/uploads/presign", {
+      const { data } = await apiClient.post("/integration/r2/uploads/presign", {
         fileName: file.name,
         contentType: file.type,
       });
@@ -79,7 +79,7 @@ export function useDynamicForm({
     }
     setStatus("submitting");
     try {
-      await apiClient.post("/v1/forms/submit", { entityType, slug, data: values });
+      await apiClient.post("/integration/google/google-sheets/submit", { entityType, slug, data: values });
       setStatus("success");
       setValues({});
     } catch (err) {

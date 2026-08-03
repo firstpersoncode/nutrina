@@ -1,7 +1,7 @@
-import { getCustomer } from '@/app/(customer-facing)/api/services/server.customers';
+import { getCustomer } from '@/app/(customer-facing)/api/customer/customers/server';
 import { CustomerInfoForm } from './components/customer-info-form';
 import { memo } from 'react';
-import { authenticateWithToken } from '@/app/(customer-facing)/api/services/server.auth';
+import { authenticateWithToken } from '@/app/(customer-facing)/api/customer/customers/(routes)/token/server';
 import { redirect } from 'next/navigation';
 import { verifyCustomerLink } from './lib/customer-link';
 

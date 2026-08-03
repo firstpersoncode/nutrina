@@ -5,8 +5,8 @@ import {
 import {
   listActiveProducts,
   getActiveProductLabels,
-} from '@/app/(customer-facing)/api/services/server.products';
-import type { ProductsResponse } from '@/app/(customer-facing)/api/services/client.products';
+} from '@/app/(customer-facing)/api/customer/products/server';
+import type { ProductsResponse } from '@/app/(customer-facing)/api/customer/products/(routes)/client';
 import ProductList from './components/product-list';
 
 type ProductsPageContent = {

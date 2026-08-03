@@ -1,7 +1,7 @@
 import { Link } from '@/app/(customer-facing)/i18n/navigation';
 import Image from 'next/image';
-import type { PublicPromo } from '@/app/(customer-facing)/api/repositories/types';
-import { getProductsForPromo } from '@/app/(customer-facing)/api/services/server.promos';
+import type { PublicPromo } from '@/app/(customer-facing)/lib/types';
+import { getProductsForPromo } from '@/app/(customer-facing)/api/customer/promos/server';
 import { idr } from '@/app/(customer-facing)/lib/format';
 
 type PromoDetailContent = {

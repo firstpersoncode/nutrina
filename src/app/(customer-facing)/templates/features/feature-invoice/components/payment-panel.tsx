@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useEffect, useState } from 'react';
-import { useMutatePaymentMethod } from '@/app/(customer-facing)/api/services/client.payments';
+import { useMutatePaymentMethod } from '@/app/(customer-facing)/api/customer/payments/(routes)/method/client';
 import { idr } from '@/app/(customer-facing)/lib/format';
 
 interface Method {

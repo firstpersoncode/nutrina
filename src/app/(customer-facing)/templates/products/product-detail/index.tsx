@@ -1,15 +1,15 @@
 import { Link } from '@/app/(customer-facing)/i18n/navigation';
 import Image from 'next/image';
-import type { ProductWithPromo } from '@/app/(customer-facing)/api/repositories/types';
+import type { ProductWithPromo } from '@/app/(customer-facing)/lib/types';
 import { activePromoOf } from '@/app/(customer-facing)/lib/promo';
-import { getRelatedProducts } from '@/app/(customer-facing)/api/services/server.products';
+import { getRelatedProducts } from '@/app/(customer-facing)/api/customer/products/server';
 import { applyDiscount } from '@/app/(customer-facing)/lib/order-pricing';
 import { ProductCard } from '@/app/(customer-facing)/components/product-card';
 import { idr } from '@/app/(customer-facing)/lib/format';
 import { env } from '@/app/(customer-facing)/lib/env';
 import { adminWaLink } from '@/app/(customer-facing)/lib/whatsapp';
 import { orderInquiryMessage } from './lib/whatsapp';
-import { getAdminConfig } from '@/app/(customer-facing)/api/services/server.admin-config';
+import { getAdminConfig } from '@/app/(customer-facing)/api/customer/admin-config/server';
 
 type ProductDetailContent = {
   highlights?: { text?: string }[];

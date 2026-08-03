@@ -1,7 +1,7 @@
 "use client";
 
 import { createListStore } from "@/app/(operational-dashboard)/stores/list-store";
-import type { PaymentListRow } from "@/app/(operational-dashboard)/api/services/client.payments";
+import type { PaymentListRow } from "@/app/(operational-dashboard)/api/admin/payments/repositories/payments";
 
 const store = createListStore<PaymentListRow>("Payment");
 

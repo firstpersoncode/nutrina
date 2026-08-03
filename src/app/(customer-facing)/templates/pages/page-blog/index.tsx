@@ -2,9 +2,9 @@ import {
   BlogCard,
   type BlogCardData,
 } from '@/app/(customer-facing)/components/blog-card';
-import { listPublishedBlogs } from '@/app/(customer-facing)/api/services/server.blogs';
+import { listPublishedBlogs } from '@/app/(customer-facing)/api/customer/blogs/server';
 import type { Paginated } from '@/app/(customer-facing)/lib/http';
-import type { PublicBlog } from '@/app/(customer-facing)/api/repositories/types';
+import type { PublicBlog } from '@/app/(customer-facing)/lib/types';
 import BlogList from './components/blog-list';
 import { memo } from 'react';
 

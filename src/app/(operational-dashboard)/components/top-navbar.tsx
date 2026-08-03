@@ -2,13 +2,15 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { resolveScreen, type Screen } from '@/app/(operational-dashboard)/components/sidebar';
+import {
+  resolveScreen,
+  SCREENS,
+  type Screen,
+} from '@/app/(operational-dashboard)/components/sidebar';
 
-const NAV_ITEMS: { screen: Screen; label: string; href: string }[] = [
-  { screen: 'store', label: 'Store', href: '/admin/store' },
-  { screen: 'finance', label: 'Finance', href: '/admin/finance' },
-  { screen: 'cms', label: 'CMS', href: '/admin/cms' },
-];
+const NAV_ITEMS: { screen: Screen; label: string; href: string }[] = (
+  ['site', 'accounts', 'collection', 'orders'] as Screen[]
+).map((screen) => ({ screen, ...SCREENS[screen] }));
 
 export function TopNavbar() {
   const pathname = usePathname();

@@ -8,8 +8,8 @@ import {
   type ReactNode,
 } from "react";
 import type { Paginated } from "@/app/(operational-dashboard)/lib/http";
-import type { CustomerRow } from "@/app/(operational-dashboard)/api/services/client.customers";
-import type { CustomerListParams } from "@/app/(operational-dashboard)/api/services/client.customers";
+import type { CustomerRow } from "@/app/(operational-dashboard)/api/admin/customers/(routes)/client";
+import type { CustomerListParams } from "@/app/(operational-dashboard)/api/admin/customers/(routes)/client";
 
 interface CustomerStoreValue {
   params: CustomerListParams;

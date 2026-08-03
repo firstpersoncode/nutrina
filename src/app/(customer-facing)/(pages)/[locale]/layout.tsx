@@ -8,8 +8,8 @@ import { QueryProvider } from '@/app/(customer-facing)/components/query-provider
 import { Header } from '@/app/(customer-facing)/components/header';
 import { Footer } from '@/app/(customer-facing)/components/footer';
 import { ContactWA } from '@/app/(customer-facing)/components/contact-whatsapp';
-import { getSiteConfig } from '@/app/(customer-facing)/api/services/server.site-config';
-import { getAdminConfig } from '@/app/(customer-facing)/api/services/server.admin-config';
+import { getSiteConfig } from '@/app/(customer-facing)/api/customer/site-config/server';
+import { getAdminConfig } from '@/app/(customer-facing)/api/customer/admin-config/server';
 import { routing } from '@/app/(customer-facing)/i18n/routing';
 import { resolveSiteConfig } from '@/app/(customer-facing)/lib/i18n';
 import { env } from '@/app/(customer-facing)/lib/env';

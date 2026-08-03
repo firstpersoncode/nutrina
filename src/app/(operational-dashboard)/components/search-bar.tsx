@@ -46,7 +46,7 @@ export function SearchBar({
           onClick={() => {
             setQ('');
             onSearch('');
-            router.push('/admin/store/products');
+            router.push('/admin/collection/products');
           }}
           className='rounded-md border px-3 py-2 text-sm text-gray-500 hover:bg-gray-50'
         >

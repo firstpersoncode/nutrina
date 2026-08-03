@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useCurrentAdmin } from "@/app/(operational-dashboard)/api/services/client.auth";
+import { useCurrentAdmin } from "@/app/(operational-dashboard)/api/admin/admins/(routes)/client";
 import { SignInForm } from "./components/sign-in-form";
 
 export default function AdminSignInPage() {

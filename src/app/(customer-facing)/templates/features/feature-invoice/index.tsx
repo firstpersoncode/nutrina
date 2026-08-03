@@ -1,17 +1,17 @@
 import { notFound } from 'next/navigation';
-import type { OrderAggregate } from '@/app/(customer-facing)/api/repositories/orders';
-import { getOrderByCode } from '@/app/(customer-facing)/api/services/server.orders';
-import { listActivePaymentMethods } from '@/app/(customer-facing)/api/services/server.payments';
-import { hasOpenRefundRequest } from '@/app/(customer-facing)/api/services/server.refunds';
+import type { OrderAggregate } from '@/app/(customer-facing)/api/customer/orders/repositories/orders';
+import { getOrderByCode } from '@/app/(customer-facing)/api/customer/orders/server';
+import { listActivePaymentMethods } from '@/app/(customer-facing)/api/customer/payments/server';
+import { hasOpenRefundRequest } from '@/app/(customer-facing)/api/customer/refunds/server';
 import { fileUrl } from './lib/file-url';
 import { adminWaLink } from '@/app/(customer-facing)/lib/whatsapp';
 import { paymentProofMessage } from './lib/whatsapp';
 import { idr, shortDate } from '@/app/(customer-facing)/lib/format';
 import { PaymentPanel } from './components/payment-panel';
 import { RefundFlow } from './components/refund-flow';
-import { getCustomer } from '@/app/(customer-facing)/api/services/server.customers';
+import { getCustomer } from '@/app/(customer-facing)/api/customer/customers/server';
 import { memo } from 'react';
-import { getAdminConfig } from '@/app/(customer-facing)/api/services/server.admin-config';
+import { getAdminConfig } from '@/app/(customer-facing)/api/customer/admin-config/server';
 
 type InvoiceContent = {
   featuredTitle?: string;
@@ -136,12 +136,11 @@ async function FeatureInvoiceTemplate({
       {isPaid && (
         <div className='mt-6 space-y-3 rounded-lg border bg-green-50 p-4 text-sm text-green-800'>
           <div>Payment {payment?.status}. Thank you!</div>
-          {order.fulfillments.flatMap((f) => f.paymentProofs).length > 0 && (
+          {(payment?.paymentProofs?.length ?? 0) > 0 && (
             <div className='space-y-2'>
               <div className='font-medium'>Payment proof</div>
               <div className='flex flex-wrap gap-3'>
-                {order.fulfillments
-                  .flatMap((f) => f.paymentProofs)
+                {(payment?.paymentProofs ?? [])
                   .map((pp) => {
                     const src = fileUrl(pp.objectKey ?? pp.url);
                     return (
@@ -178,7 +177,7 @@ async function FeatureInvoiceTemplate({
               </span>
             </div>
             {(() => {
-              const proofs = order.receipts.flatMap((rc) => rc.refundProofs);
+              const proofs = activeRefund.refundProofs ?? [];
               if (proofs.length === 0) return null;
               return (
                 <div className='space-y-2'>

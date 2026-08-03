@@ -1,8 +1,8 @@
 import { notFound } from 'next/navigation';
 import { Suspense, memo } from 'react';
 import { setRequestLocale } from 'next-intl/server';
-import { getFeatureBySlug } from '@/app/(customer-facing)/api/services/server.features';
-import { getSiteConfig } from '@/app/(customer-facing)/api/services/server.site-config';
+import { getFeatureBySlug } from '@/app/(customer-facing)/api/customer/features/server';
+import { getSiteConfig } from '@/app/(customer-facing)/api/customer/site-config/server';
 import { buildEntityMetadata } from '@/app/(customer-facing)/lib/seo';
 import { FEATURE_TEMPLATES } from '@/app/(customer-facing)/templates/features';
 import { Metadata } from 'next';

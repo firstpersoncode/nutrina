@@ -7,7 +7,7 @@ import axios, { AxiosError, AxiosInstance } from "axios";
 // NEXT_PUBLIC_APP_URL (a scheme-less value there would make the browser
 // resolve requests relative to the current page path).
 
-const baseURL = "/api/admin/client";
+const baseURL = "/api/admin";
 export function createApiClient(): AxiosInstance {
   const instance = axios.create({
     baseURL,

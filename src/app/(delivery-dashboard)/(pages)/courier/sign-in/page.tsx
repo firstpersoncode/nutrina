@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useCurrentCourier } from "@/app/(delivery-dashboard)/api/services/client.auth";
+import { useCurrentCourier } from "@/app/(delivery-dashboard)/api/courier/couriers/(routes)/auth/client";
 import { CourierSignInForm } from "./components/courier-sign-in-form";
 
 export default function CourierSignInPage() {

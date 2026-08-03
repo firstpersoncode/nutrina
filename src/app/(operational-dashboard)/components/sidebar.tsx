@@ -3,9 +3,9 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useSignOut } from '@/app/(operational-dashboard)/api/services/client.auth';
+import { useSignOut } from '@/app/(operational-dashboard)/api/admin/admins/(routes)/client';
 
-export type Screen = 'store' | 'finance' | 'cms';
+export type Screen = 'site' | 'accounts' | 'collection' | 'orders';
 
 interface NavItem {
   label: string;
@@ -18,69 +18,67 @@ interface NavGroup {
   items: NavItem[];
 }
 
-const SCREENS: Record<Screen, { label: string; href: string }> = {
-  store: { label: 'Store', href: '/admin/store' },
-  finance: { label: 'Finance', href: '/admin/finance' },
-  cms: { label: 'CMS', href: '/admin/cms' },
+export const SCREENS: Record<Screen, { label: string; href: string }> = {
+  site: { label: 'Site', href: '/admin/site' },
+  accounts: { label: 'Accounts', href: '/admin/accounts' },
+  collection: { label: 'Collection', href: '/admin/collection' },
+  orders: { label: 'Orders', href: '/admin/orders' },
 };
 
 const SCREEN_GROUPS: Record<Screen, NavGroup[]> = {
-  store: [
+  site: [
     {
-      label: 'Users',
+      label: 'Site',
       items: [
-        { label: 'Customers', href: '/admin/store/customers', minLevel: 1 },
-        { label: 'Couriers', href: '/admin/store/couriers', minLevel: 1 },
+        { label: 'Site config', href: '/admin/site/site-config', minLevel: 0 },
+        { label: 'Admin config', href: '/admin/site/admin-config', minLevel: 3 },
+        {
+          label: 'Payment methods',
+          href: '/admin/site/payment-methods',
+          minLevel: 3,
+        },
+      ],
+    },
+  ],
+  accounts: [
+    {
+      label: 'Accounts',
+      items: [
+        { label: 'Customers', href: '/admin/accounts/customers', minLevel: 1 },
+        { label: 'Couriers', href: '/admin/accounts/couriers', minLevel: 1 },
         {
           label: 'Courier sign-in requests',
-          href: '/admin/store/courier-signin-requests',
+          href: '/admin/accounts/courier-signin-requests',
           minLevel: 1,
         },
       ],
     },
+  ],
+  collection: [
     {
-      label: 'Catalog',
+      label: 'Collection',
       items: [
-        { label: 'Products', href: '/admin/store/products', minLevel: 0 },
-        { label: 'Promo', href: '/admin/store/promos', minLevel: 0 },
+        { label: 'Pages', href: '/admin/collection/pages', minLevel: 0 },
+        { label: 'Blogs', href: '/admin/collection/blogs', minLevel: 0 },
+        { label: 'Features', href: '/admin/collection/features', minLevel: 0 },
+        { label: 'Products', href: '/admin/collection/products', minLevel: 0 },
+        { label: 'Promo', href: '/admin/collection/promos', minLevel: 0 },
       ],
     },
+  ],
+  orders: [
     {
       label: 'Orders',
       items: [
-        { label: 'Orders', href: '/admin/store/orders', minLevel: 2 },
-        { label: 'Deliveries', href: '/admin/store/deliveries', minLevel: 2 },
-      ],
-    },
-  ],
-  finance: [
-    {
-      label: 'Finance',
-      items: [
-        { label: 'Invoices', href: '/admin/finance/payments', minLevel: 3 },
-        { label: 'Refunds', href: '/admin/finance/refunds', minLevel: 3 },
+        { label: 'Orders', href: '/admin/orders/orders', minLevel: 2 },
+        { label: 'Invoices', href: '/admin/orders/invoices', minLevel: 3 },
+        { label: 'Refunds', href: '/admin/orders/refunds', minLevel: 3 },
         {
           label: 'Refund requests',
-          href: '/admin/finance/refund-requests',
+          href: '/admin/orders/refund-requests',
           minLevel: 3,
         },
-        {
-          label: 'Payment methods',
-          href: '/admin/finance/payment-methods',
-          minLevel: 3,
-        },
-      ],
-    },
-  ],
-  cms: [
-    {
-      label: 'CMS',
-      items: [
-        { label: 'Pages', href: '/admin/cms/pages', minLevel: 0 },
-        { label: 'Blogs', href: '/admin/cms/blogs', minLevel: 0 },
-        { label: 'Features', href: '/admin/cms/features', minLevel: 0 },
-        { label: 'Site config', href: '/admin/cms/site-config', minLevel: 0 },
-        { label: 'Admin config', href: '/admin/cms/admin-config', minLevel: 3 },
+        { label: 'Deliveries', href: '/admin/orders/deliveries', minLevel: 2 },
       ],
     },
   ],
@@ -91,9 +89,10 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 export function resolveScreen(pathname: string): Screen | null {
-  if (pathname.startsWith('/admin/store')) return 'store';
-  if (pathname.startsWith('/admin/finance')) return 'finance';
-  if (pathname.startsWith('/admin/cms')) return 'cms';
+  if (pathname.startsWith('/admin/site')) return 'site';
+  if (pathname.startsWith('/admin/accounts')) return 'accounts';
+  if (pathname.startsWith('/admin/collection')) return 'collection';
+  if (pathname.startsWith('/admin/orders')) return 'orders';
   return null;
 }
 

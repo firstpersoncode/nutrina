@@ -2,7 +2,7 @@
 
 import { memo, useState } from 'react';
 import { useRouter } from '@/app/(customer-facing)/i18n/navigation';
-import { useCreateOrder } from '@/app/(customer-facing)/api/services/client.orders';
+import { useCreateOrder } from '@/app/(customer-facing)/api/customer/orders/(routes)/client';
 
 const DURATIONS = [
   { value: 'week', label: '1 week' },

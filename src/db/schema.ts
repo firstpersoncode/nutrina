@@ -137,17 +137,6 @@ export const refundStatus = pgEnum("refund_status", [
   "finished",
   "cancelled",
 ]);
-export const fulfillmentStatus = pgEnum("fulfillment_status", [
-  "active",
-  "completed",
-  "cancelled",
-]);
-// Receipt is to refunds what fulfillment is to payments.
-export const receiptStatus = pgEnum("receipt_status", [
-  "active",
-  "completed",
-  "cancelled",
-]);
 export const otpPurpose = pgEnum("otp_purpose", [
   "courier_signin",
   "refund_request",
@@ -588,8 +577,6 @@ export const payments = pgTable(
     finishedBy: uuid("finished_by").references(() => admins.id),
     cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
     cancelledBy: uuid("cancelled_by").references(() => admins.id),
-    // NOTE: payment proof is NOT stored on payments — it lives only in
-    // payment_proofs, tied to the fulfillment.
     // payment gateway reference
     gatewayRef: text("gateway_ref"),
     gatewayPayload: jsonb("gateway_payload"),
@@ -627,8 +614,6 @@ export const refunds = pgTable(
     cancelledBy: uuid("cancelled_by").references(() => admins.id),
     finishedAt: timestamp("finished_at", { withTimezone: true }),
     finishedBy: uuid("finished_by").references(() => admins.id),
-    // NOTE: refund proof is NOT stored on refunds — it lives only in
-    // refund_proofs, tied to the receipt.
   },
   (t) => ({
     orderIdx: index("refunds_order_idx").on(t.orderId),
@@ -637,41 +622,17 @@ export const refunds = pgTable(
   }),
 );
 
-/* ----------------------------------------------------------- fulfillments */
-// Created when an order's invoice is paid; tracks fulfilling the order.
-
-export const fulfillments = pgTable(
-  "fulfillments",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    code: text("code"), // user-facing FF_xxxxxxxxxx
-    orderId: uuid("order_id")
-      .notNull()
-      .references(() => orders.id, { onDelete: "cascade" }),
-    status: fulfillmentStatus("status").notNull().default("active"),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
-    completedAt: timestamp("completed_at", { withTimezone: true }),
-    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
-  },
-  (t) => ({
-    orderIdx: index("fulfillments_order_idx").on(t.orderId),
-    statusIdx: index("fulfillments_status_idx").on(t.status),
-    codeUq: uniqueIndex("fulfillments_code_uq").on(t.code),
-  }),
-);
-
 /* -------------------------------------------------------- payment proofs */
-// Admin-uploaded transfer proof (stored in R2), tied to the fulfillment.
+// Admin-uploaded transfer proof (stored in R2), tied directly to the invoice
+// (payments is the SSOT for the order's payment status).
 
 export const paymentProofs = pgTable(
   "payment_proofs",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    fulfillmentId: uuid("fulfillment_id")
+    paymentId: uuid("payment_id")
       .notNull()
-      .references(() => fulfillments.id, { onDelete: "cascade" }),
-    paymentId: uuid("payment_id").references(() => payments.id, { onDelete: "set null" }),
+      .references(() => payments.id, { onDelete: "cascade" }),
     // Store the object key (folder/filename); FE builds the URL from
     // NEXT_PUBLIC_S3_PUBLIC_URL. `url` kept nullable for legacy rows.
     objectKey: text("object_key"),
@@ -682,47 +643,21 @@ export const paymentProofs = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
-    fulfillmentIdx: index("payment_proofs_fulfillment_idx").on(t.fulfillmentId),
-  }),
-);
-
-/* --------------------------------------------------------------- receipts */
-// Created when an admin approves a refund (with proof); the refund analogue of
-// a fulfillment. Mirrors the payment → fulfillment relationship.
-
-export const receipts = pgTable(
-  "receipts",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    code: text("code"), // user-facing RC_xxxxxxxxxx
-    orderId: uuid("order_id")
-      .notNull()
-      .references(() => orders.id, { onDelete: "cascade" }),
-    status: receiptStatus("status").notNull().default("active"),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
-    completedAt: timestamp("completed_at", { withTimezone: true }),
-    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
-  },
-  (t) => ({
-    orderIdx: index("receipts_order_idx").on(t.orderId),
-    statusIdx: index("receipts_status_idx").on(t.status),
-    codeUq: uniqueIndex("receipts_code_uq").on(t.code),
+    paymentIdx: index("payment_proofs_payment_idx").on(t.paymentId),
   }),
 );
 
 /* --------------------------------------------------------- refund proofs */
-// Admin-uploaded refund proof (stored in R2), tied to the receipt. The refund
-// analogue of a payment proof.
+// Admin-uploaded payout proof (stored in R2), tied directly to the refund
+// (refunds is the SSOT for the order's payout status).
 
 export const refundProofs = pgTable(
   "refund_proofs",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    receiptId: uuid("receipt_id")
+    refundId: uuid("refund_id")
       .notNull()
-      .references(() => receipts.id, { onDelete: "cascade" }),
-    refundId: uuid("refund_id").references(() => refunds.id, { onDelete: "set null" }),
+      .references(() => refunds.id, { onDelete: "cascade" }),
     // Store the object key (folder/filename); FE builds the URL from
     // NEXT_PUBLIC_S3_PUBLIC_URL. `url` kept nullable for legacy rows.
     objectKey: text("object_key"),
@@ -733,7 +668,7 @@ export const refundProofs = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
-    receiptIdx: index("refund_proofs_receipt_idx").on(t.receiptId),
+    refundIdx: index("refund_proofs_refund_idx").on(t.refundId),
   }),
 );
 
@@ -825,78 +760,88 @@ export const customerRefundRequests = pgTable(
   }),
 );
 
-/* ------------------------------------------------------- payment methods */
-// Admin-configured bank-transfer accounts shown to customers on the invoice.
+/* ------------------------------------------------------------------ configs */
+// Single key-value table replacing the old `payment_methods` / `site_config` /
+// `admin_config` tables. Each row is one named config blob; the shape of
+// `value` is owned by whichever module reads/writes that key (see the
+// Site/Admin/PaymentMethods*Value types below and each module's own
+// repository, which is the only place that should import this table).
 
-export const paymentMethods = pgTable(
-  "payment_methods",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    bankName: text("bank_name").notNull(),
-    accountName: text("account_name").notNull(),
-    accountNumber: text("account_number").notNull(),
-    note: text("note"),
-    isActive: boolean("is_active").notNull().default(true),
-    sortOrder: integer("sort_order").notNull().default(0),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  },
-  (t) => ({
-    activeIdx: index("payment_methods_active_idx").on(t.isActive),
-  }),
-);
+export const configs = pgTable("configs", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
 
-/* ---------------------------------------------------- content / site config */
-// Single-row config for customer-facing curated content.
+/** Well-known keys stored in `configs`. */
+export const CONFIG_KEYS = {
+  siteConfig: "site_config",
+  adminConfig: "admin_config",
+  paymentMethods: "payment_methods",
+} as const;
 
 // Global branding + chrome. Page content itself lives in CMS pages.
-export const siteConfig = pgTable("site_config", {
-  id: integer("id").primaryKey().default(1), // enforce single row = 1
-  companyName: text("company_name").notNull().default("Nutrina"),
-  logo: text("logo"), // brand image url (FE + dashboards)
+export interface SiteConfigValue {
+  companyName: string;
+  logo: string | null; // brand image url (FE + dashboards)
   // Header navigation; items with children render as dropdowns.
-  navigations: jsonb("navigations")
-    .$type<{ label: string; href: string; children?: { label: string; href: string }[] }[]>()
-    .notNull()
-    .default([]),
+  navigations: { label: string; href: string; children?: { label: string; href: string }[] }[];
   // Footer link columns.
-  footerLinks: jsonb("footer_links")
-    .$type<{ title: string; links: { label: string; href: string }[] }[]>()
-    .notNull()
-    .default([]),
-  footerText: text("footer_text"),
+  footerLinks: { title: string; links: { label: string; href: string }[] }[];
+  footerText: string | null;
   // Configured languages (ISO 639-1 codes). First added is the default until
   // the admin changes `defaultLanguage`. `defaultLanguage` must be one of
   // `languages`; the base columns hold the default-language content.
-  languages: jsonb("languages").$type<string[]>().notNull().default(["en", "id"]),
-  defaultLanguage: text("default_language").notNull().default("en"),
+  languages: string[];
+  defaultLanguage: string;
   // Per-locale overrides for non-default languages (see ContentTranslations).
-  translations: jsonb("translations")
-    .$type<SiteConfigTranslations>()
-    .notNull()
-    .default({}),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
+  translations: SiteConfigTranslations;
+}
 
-/* ------------------------------------------------------------ admin config */
-// Single-row config managed only from the admin dashboard. Holds a mix of
-// secret integration credentials (googleSheets*) and admin-managed contact
-// info (contactWhatsapp). It's kept separate from `site_config` mainly so the
+export const siteConfigDefaults: SiteConfigValue = {
+  companyName: "Nutrina",
+  logo: null,
+  navigations: [],
+  footerLinks: [],
+  footerText: null,
+  languages: ["en", "id"],
+  defaultLanguage: "en",
+  translations: {},
+};
+
+// Managed only from the admin dashboard. Holds a mix of secret integration
+// credentials (googleSheets*) and admin-managed contact info
+// (contactWhatsapp). It's kept separate from siteConfig mainly so the
 // google-sheets secret never round-trips through the customer-facing/public
 // site-config read path — but `contactWhatsapp` here IS meant to be read (not
 // written) by customer-facing to render the public WhatsApp CTA. Callers must
-// be careful never to select/forward googleSheetsPrivateKey to the browser.
+// be careful never to forward googleSheetsPrivateKey to the browser.
+export interface AdminConfigValue {
+  googleSheetsClientEmail: string | null;
+  googleSheetsPrivateKey: string | null;
+  contactWhatsapp: string | null;
+}
 
-export const adminConfig = pgTable("admin_config", {
-  id: integer("id").primaryKey().default(1), // enforce single row = 1
-  googleSheetsClientEmail: text("google_sheets_client_email"),
-  googleSheetsPrivateKey: text("google_sheets_private_key"),
-  contactWhatsapp: text("contact_whatsapp"),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
+export const adminConfigDefaults: AdminConfigValue = {
+  googleSheetsClientEmail: null,
+  googleSheetsPrivateKey: null,
+  contactWhatsapp: null,
+};
+
+// Admin-configured bank-transfer accounts shown to customers on the invoice.
+// Stored as a JSON array under one `configs` row (key: payment_methods).
+export interface PaymentMethodItem {
+  id: string;
+  bankName: string;
+  accountName: string;
+  accountNumber: string;
+  note: string | null;
+  isActive: boolean;
+  sortOrder: number;
+  createdAt: string; // ISO timestamp
+}
 
 /* --------------------------------------------------------------- relations */
 
@@ -922,31 +867,19 @@ export const ordersRelations = relations(orders, ({ one, many }) => ({
   deliveries: many(deliveries),
   payments: many(payments),
   refunds: many(refunds),
-  fulfillments: many(fulfillments),
-  receipts: many(receipts),
-}));
-
-export const fulfillmentsRelations = relations(fulfillments, ({ one, many }) => ({
-  order: one(orders, { fields: [fulfillments.orderId], references: [orders.id] }),
-  paymentProofs: many(paymentProofs),
 }));
 
 export const paymentProofsRelations = relations(paymentProofs, ({ one }) => ({
-  fulfillment: one(fulfillments, {
-    fields: [paymentProofs.fulfillmentId],
-    references: [fulfillments.id],
+  payment: one(payments, {
+    fields: [paymentProofs.paymentId],
+    references: [payments.id],
   }),
 }));
 
-export const receiptsRelations = relations(receipts, ({ one, many }) => ({
-  order: one(orders, { fields: [receipts.orderId], references: [orders.id] }),
-  refundProofs: many(refundProofs),
-}));
-
 export const refundProofsRelations = relations(refundProofs, ({ one }) => ({
-  receipt: one(receipts, {
-    fields: [refundProofs.receiptId],
-    references: [receipts.id],
+  refund: one(refunds, {
+    fields: [refundProofs.refundId],
+    references: [refunds.id],
   }),
 }));
 
@@ -966,10 +899,12 @@ export const deliveriesRelations = relations(deliveries, ({ one }) => ({
   }),
 }));
 
-export const paymentsRelations = relations(payments, ({ one }) => ({
+export const paymentsRelations = relations(payments, ({ one, many }) => ({
   order: one(orders, { fields: [payments.orderId], references: [orders.id] }),
+  paymentProofs: many(paymentProofs),
 }));
 
-export const refundsRelations = relations(refunds, ({ one }) => ({
+export const refundsRelations = relations(refunds, ({ one, many }) => ({
   order: one(orders, { fields: [refunds.orderId], references: [orders.id] }),
+  refundProofs: many(refundProofs),
 }));

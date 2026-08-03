@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { useUploadFile } from "@/app/(operational-dashboard)/api/services/client.uploads";
+import { useUploadFile } from "@/app/(operational-dashboard)/api/admin/integration/r2/uploads/(routes)/client";
 
 interface ImageUploaderProps {
   value: string[];

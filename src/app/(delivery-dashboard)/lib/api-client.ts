@@ -2,7 +2,7 @@
 
 import axios, { AxiosError, AxiosInstance } from "axios";
 
-const baseURL = "/api/courier/client";
+const baseURL = "/api/courier";
 
 export function createApiClient(): AxiosInstance {
   const instance = axios.create({
