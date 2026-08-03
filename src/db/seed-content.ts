@@ -3,14 +3,16 @@ import { randomInt } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { db } from './index';
 import {
-  adminConfig,
   admins,
   blogs,
+  configs,
+  CONFIG_KEYS,
   features,
   pages,
   products,
   promos,
-  siteConfig,
+  siteConfigDefaults,
+  type SiteConfigValue,
 } from './schema';
 
 /**
@@ -215,32 +217,47 @@ async function main() {
     },
     { title: 'Articles', links: [{ label: 'Blog', href: '/blog' }] },
   ];
+  // Merge onto whatever's already stored so a re-run never clobbers fields
+  // an admin has since edited via the dashboard (logo, languages, secrets, …).
+  const [existingSiteConfig] = await db
+    .select()
+    .from(configs)
+    .where(eq(configs.key, CONFIG_KEYS.siteConfig))
+    .limit(1);
+  const siteConfigValue: SiteConfigValue = {
+    ...siteConfigDefaults,
+    ...((existingSiteConfig?.value as Partial<SiteConfigValue>) ?? {}),
+    companyName: 'Nutrina',
+    navigations: NAVIGATIONS,
+    footerLinks: FOOTER_LINKS,
+    footerText: 'Healthy meals, delivered fresh to your door.',
+  };
   await db
-    .insert(siteConfig)
-    .values({
-      id: 1,
-      companyName: 'Nutrina',
-      navigations: NAVIGATIONS,
-      footerLinks: FOOTER_LINKS,
-      footerText: 'Healthy meals, delivered fresh to your door.',
-    })
+    .insert(configs)
+    .values({ key: CONFIG_KEYS.siteConfig, value: siteConfigValue })
     .onConflictDoUpdate({
-      target: siteConfig.id,
-      set: {
-        navigations: NAVIGATIONS,
-        footerLinks: FOOTER_LINKS,
-        footerText: 'Healthy meals, delivered fresh to your door.',
-        updatedAt: new Date(),
-      },
+      target: configs.key,
+      set: { value: siteConfigValue, updatedAt: new Date() },
     });
   console.log('site config: ok');
 
+  const [existingAdminConfig] = await db
+    .select()
+    .from(configs)
+    .where(eq(configs.key, CONFIG_KEYS.adminConfig))
+    .limit(1);
+  const adminConfigValue = {
+    googleSheetsClientEmail: null,
+    googleSheetsPrivateKey: null,
+    ...((existingAdminConfig?.value as Record<string, unknown>) ?? {}),
+    contactWhatsapp: '+6281234567890',
+  };
   await db
-    .insert(adminConfig)
-    .values({ id: 1, contactWhatsapp: '+6281234567890' })
+    .insert(configs)
+    .values({ key: CONFIG_KEYS.adminConfig, value: adminConfigValue })
     .onConflictDoUpdate({
-      target: adminConfig.id,
-      set: { contactWhatsapp: '+6281234567890', updatedAt: new Date() },
+      target: configs.key,
+      set: { value: adminConfigValue, updatedAt: new Date() },
     });
   console.log('admin config: ok');
 

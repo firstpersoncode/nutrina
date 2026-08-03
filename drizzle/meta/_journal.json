@@ -71,6 +71,13 @@
       "when": 1785559334645,
       "tag": "0009_spooky_captain_midlands",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1785718555693,
+      "tag": "0010_consolidate_configs",
+      "breakpoints": true
     }
   ]
 }

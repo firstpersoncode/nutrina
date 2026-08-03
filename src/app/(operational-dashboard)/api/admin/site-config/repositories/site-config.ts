@@ -3,26 +3,18 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import {
   blogs,
+  configs,
+  CONFIG_KEYS,
   features,
   pages,
   products,
   promos,
-  siteConfig,
+  siteConfigDefaults,
+  type SiteConfigValue,
 } from "@/db/schema";
 import type { ContentTranslations } from "@/app/(operational-dashboard)/lib/i18n";
 
-export type SiteConfigRow = typeof siteConfig.$inferSelect;
-
-const DEFAULTS = {
-  id: 1 as const,
-  companyName: "Nutrina",
-  logo: null as string | null,
-  navigations: [] as { label: string; href: string; children?: { label: string; href: string }[] }[],
-  footerLinks: [] as { title: string; links: { label: string; href: string }[] }[],
-  footerText: null as string | null,
-  languages: ["en", "id"] as string[],
-  defaultLanguage: "en" as string,
-};
+export type SiteConfigRow = SiteConfigValue & { updatedAt: Date };
 
 const CONTENT_TABLES = [
   { table: pages, name: "pages" },
@@ -43,22 +35,32 @@ const BASE_KEYS = [
 
 /** Read the singleton site config, creating a default row if missing. */
 export async function getSiteConfig(): Promise<SiteConfigRow> {
-  const [row] = await db.select().from(siteConfig).where(eq(siteConfig.id, 1)).limit(1);
-  if (row) return row;
+  const [row] = await db
+    .select()
+    .from(configs)
+    .where(eq(configs.key, CONFIG_KEYS.siteConfig))
+    .limit(1);
+  if (row) return { ...siteConfigDefaults, ...(row.value as SiteConfigValue), updatedAt: row.updatedAt };
 
   const [created] = await db
-    .insert(siteConfig)
-    .values(DEFAULTS)
-    .onConflictDoNothing({ target: siteConfig.id })
+    .insert(configs)
+    .values({ key: CONFIG_KEYS.siteConfig, value: siteConfigDefaults })
+    .onConflictDoNothing({ target: configs.key })
     .returning();
-  if (created) return created;
+  if (created) {
+    return { ...siteConfigDefaults, ...(created.value as SiteConfigValue), updatedAt: created.updatedAt };
+  }
 
-  const [existing] = await db.select().from(siteConfig).where(eq(siteConfig.id, 1)).limit(1);
-  return existing;
+  const [existing] = await db
+    .select()
+    .from(configs)
+    .where(eq(configs.key, CONFIG_KEYS.siteConfig))
+    .limit(1);
+  return { ...siteConfigDefaults, ...(existing.value as SiteConfigValue), updatedAt: existing.updatedAt };
 }
 
 export async function updateSiteConfig(
-  patch: Partial<Omit<SiteConfigRow, "id" | "createdAt" | "updatedAt">>,
+  patch: Partial<SiteConfigValue>,
 ): Promise<SiteConfigRow> {
   const current = await getSiteConfig();
 
@@ -112,11 +114,13 @@ export async function updateSiteConfig(
     });
   }
 
-  await getSiteConfig();
+  const { updatedAt: _updatedAt, ...currentValue } = current;
+  const nextValue: SiteConfigValue = { ...currentValue, ...patch };
+
   const [row] = await db
-    .update(siteConfig)
-    .set({ ...patch, updatedAt: new Date() })
-    .where(eq(siteConfig.id, 1))
+    .update(configs)
+    .set({ value: nextValue, updatedAt: new Date() })
+    .where(eq(configs.key, CONFIG_KEYS.siteConfig))
     .returning();
-  return row;
+  return { ...(row.value as SiteConfigValue), updatedAt: row.updatedAt };
 }

@@ -760,78 +760,88 @@ export const customerRefundRequests = pgTable(
   }),
 );
 
-/* ------------------------------------------------------- payment methods */
-// Admin-configured bank-transfer accounts shown to customers on the invoice.
+/* ------------------------------------------------------------------ configs */
+// Single key-value table replacing the old `payment_methods` / `site_config` /
+// `admin_config` tables. Each row is one named config blob; the shape of
+// `value` is owned by whichever module reads/writes that key (see the
+// Site/Admin/PaymentMethods*Value types below and each module's own
+// repository, which is the only place that should import this table).
 
-export const paymentMethods = pgTable(
-  "payment_methods",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    bankName: text("bank_name").notNull(),
-    accountName: text("account_name").notNull(),
-    accountNumber: text("account_number").notNull(),
-    note: text("note"),
-    isActive: boolean("is_active").notNull().default(true),
-    sortOrder: integer("sort_order").notNull().default(0),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  },
-  (t) => ({
-    activeIdx: index("payment_methods_active_idx").on(t.isActive),
-  }),
-);
+export const configs = pgTable("configs", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
 
-/* ---------------------------------------------------- content / site config */
-// Single-row config for customer-facing curated content.
+/** Well-known keys stored in `configs`. */
+export const CONFIG_KEYS = {
+  siteConfig: "site_config",
+  adminConfig: "admin_config",
+  paymentMethods: "payment_methods",
+} as const;
 
 // Global branding + chrome. Page content itself lives in CMS pages.
-export const siteConfig = pgTable("site_config", {
-  id: integer("id").primaryKey().default(1), // enforce single row = 1
-  companyName: text("company_name").notNull().default("Nutrina"),
-  logo: text("logo"), // brand image url (FE + dashboards)
+export interface SiteConfigValue {
+  companyName: string;
+  logo: string | null; // brand image url (FE + dashboards)
   // Header navigation; items with children render as dropdowns.
-  navigations: jsonb("navigations")
-    .$type<{ label: string; href: string; children?: { label: string; href: string }[] }[]>()
-    .notNull()
-    .default([]),
+  navigations: { label: string; href: string; children?: { label: string; href: string }[] }[];
   // Footer link columns.
-  footerLinks: jsonb("footer_links")
-    .$type<{ title: string; links: { label: string; href: string }[] }[]>()
-    .notNull()
-    .default([]),
-  footerText: text("footer_text"),
+  footerLinks: { title: string; links: { label: string; href: string }[] }[];
+  footerText: string | null;
   // Configured languages (ISO 639-1 codes). First added is the default until
   // the admin changes `defaultLanguage`. `defaultLanguage` must be one of
   // `languages`; the base columns hold the default-language content.
-  languages: jsonb("languages").$type<string[]>().notNull().default(["en", "id"]),
-  defaultLanguage: text("default_language").notNull().default("en"),
+  languages: string[];
+  defaultLanguage: string;
   // Per-locale overrides for non-default languages (see ContentTranslations).
-  translations: jsonb("translations")
-    .$type<SiteConfigTranslations>()
-    .notNull()
-    .default({}),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
+  translations: SiteConfigTranslations;
+}
 
-/* ------------------------------------------------------------ admin config */
-// Single-row config managed only from the admin dashboard. Holds a mix of
-// secret integration credentials (googleSheets*) and admin-managed contact
-// info (contactWhatsapp). It's kept separate from `site_config` mainly so the
+export const siteConfigDefaults: SiteConfigValue = {
+  companyName: "Nutrina",
+  logo: null,
+  navigations: [],
+  footerLinks: [],
+  footerText: null,
+  languages: ["en", "id"],
+  defaultLanguage: "en",
+  translations: {},
+};
+
+// Managed only from the admin dashboard. Holds a mix of secret integration
+// credentials (googleSheets*) and admin-managed contact info
+// (contactWhatsapp). It's kept separate from siteConfig mainly so the
 // google-sheets secret never round-trips through the customer-facing/public
 // site-config read path — but `contactWhatsapp` here IS meant to be read (not
 // written) by customer-facing to render the public WhatsApp CTA. Callers must
-// be careful never to select/forward googleSheetsPrivateKey to the browser.
+// be careful never to forward googleSheetsPrivateKey to the browser.
+export interface AdminConfigValue {
+  googleSheetsClientEmail: string | null;
+  googleSheetsPrivateKey: string | null;
+  contactWhatsapp: string | null;
+}
 
-export const adminConfig = pgTable("admin_config", {
-  id: integer("id").primaryKey().default(1), // enforce single row = 1
-  googleSheetsClientEmail: text("google_sheets_client_email"),
-  googleSheetsPrivateKey: text("google_sheets_private_key"),
-  contactWhatsapp: text("contact_whatsapp"),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
+export const adminConfigDefaults: AdminConfigValue = {
+  googleSheetsClientEmail: null,
+  googleSheetsPrivateKey: null,
+  contactWhatsapp: null,
+};
+
+// Admin-configured bank-transfer accounts shown to customers on the invoice.
+// Stored as a JSON array under one `configs` row (key: payment_methods).
+export interface PaymentMethodItem {
+  id: string;
+  bankName: string;
+  accountName: string;
+  accountNumber: string;
+  note: string | null;
+  isActive: boolean;
+  sortOrder: number;
+  createdAt: string; // ISO timestamp
+}
 
 /* --------------------------------------------------------------- relations */
 

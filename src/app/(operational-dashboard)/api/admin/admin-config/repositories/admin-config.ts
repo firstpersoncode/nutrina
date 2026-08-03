@@ -1,41 +1,47 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { adminConfig } from "@/db/schema";
+import { adminConfigDefaults, configs, CONFIG_KEYS, type AdminConfigValue } from "@/db/schema";
 
-export type AdminConfigRow = typeof adminConfig.$inferSelect;
-
-const DEFAULTS = {
-  id: 1 as const,
-  googleSheetsClientEmail: null as string | null,
-  googleSheetsPrivateKey: null as string | null,
-  contactWhatsapp: null as string | null,
-};
+export type AdminConfigRow = AdminConfigValue & { updatedAt: Date };
 
 /** Read the singleton admin config, creating a default row if missing. */
 export async function getAdminConfig(): Promise<AdminConfigRow> {
-  const [row] = await db.select().from(adminConfig).where(eq(adminConfig.id, 1)).limit(1);
-  if (row) return row;
+  const [row] = await db
+    .select()
+    .from(configs)
+    .where(eq(configs.key, CONFIG_KEYS.adminConfig))
+    .limit(1);
+  if (row) return { ...adminConfigDefaults, ...(row.value as AdminConfigValue), updatedAt: row.updatedAt };
 
   const [created] = await db
-    .insert(adminConfig)
-    .values(DEFAULTS)
-    .onConflictDoNothing({ target: adminConfig.id })
+    .insert(configs)
+    .values({ key: CONFIG_KEYS.adminConfig, value: adminConfigDefaults })
+    .onConflictDoNothing({ target: configs.key })
     .returning();
-  if (created) return created;
+  if (created) {
+    return { ...adminConfigDefaults, ...(created.value as AdminConfigValue), updatedAt: created.updatedAt };
+  }
 
-  const [existing] = await db.select().from(adminConfig).where(eq(adminConfig.id, 1)).limit(1);
-  return existing;
+  const [existing] = await db
+    .select()
+    .from(configs)
+    .where(eq(configs.key, CONFIG_KEYS.adminConfig))
+    .limit(1);
+  return { ...adminConfigDefaults, ...(existing.value as AdminConfigValue), updatedAt: existing.updatedAt };
 }
 
 export async function updateAdminConfig(
-  patch: Partial<Omit<AdminConfigRow, "id" | "updatedAt">>,
+  patch: Partial<AdminConfigValue>,
 ): Promise<AdminConfigRow> {
-  await getAdminConfig();
+  const current = await getAdminConfig();
+  const { updatedAt: _updatedAt, ...currentValue } = current;
+  const nextValue: AdminConfigValue = { ...currentValue, ...patch };
+
   const [row] = await db
-    .update(adminConfig)
-    .set({ ...patch, updatedAt: new Date() })
-    .where(eq(adminConfig.id, 1))
+    .update(configs)
+    .set({ value: nextValue, updatedAt: new Date() })
+    .where(eq(configs.key, CONFIG_KEYS.adminConfig))
     .returning();
-  return row;
+  return { ...(row.value as AdminConfigValue), updatedAt: row.updatedAt };
 }
