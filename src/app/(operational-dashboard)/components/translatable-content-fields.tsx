@@ -1,7 +1,7 @@
 'use client';
 
 import { FormBuilder } from '@/app/(operational-dashboard)/components/form-builder';
-import type { FieldSpec } from '@/app/(operational-dashboard)/templates/page-templates';
+import type { FieldSpec } from '@/app/(operational-dashboard)/templates/page';
 
 const csv = (s: string) =>
   s.split(',').map((x) => x.trim()).filter(Boolean);

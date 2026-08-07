@@ -1,7 +1,7 @@
-import Pages, {
+import PageTemplates, {
   generateMetadata,
   generateStaticParams,
 } from '@/app/(customer-facing)/containers/PageTemplates';
 
 export { generateMetadata, generateStaticParams };
-export default Pages;
+export default PageTemplates;

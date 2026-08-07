@@ -8,7 +8,7 @@ import {
 import { FormBuilder } from '@/app/(operational-dashboard)/components/form-builder';
 import { LanguagesEditor } from '@/app/(operational-dashboard)/components/languages-editor';
 import { LocaleTabs } from '@/app/(operational-dashboard)/components/locale-tabs';
-import type { FieldSpec } from '@/app/(operational-dashboard)/templates/page-templates';
+import type { FieldSpec } from '@/app/(operational-dashboard)/templates/page';
 import type { SiteConfigRow } from '@/app/(operational-dashboard)/api/admin/site-config/(routes)/client';
 import type { SiteConfigTranslations } from '@/app/(operational-dashboard)/lib/i18n';
 

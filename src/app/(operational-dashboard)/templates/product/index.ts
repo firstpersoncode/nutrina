@@ -1,4 +1,4 @@
-import type { TemplateStructure } from "../page-templates/types";
+import type { TemplateStructure } from "../types";
 import { NAME as PRODUCT_DETAIL, STRUCTURE as PRODUCT_DETAIL_T } from "./product-detail";
 
 // Developer registry for PRODUCT templates: create the file, register it here,

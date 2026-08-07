@@ -8,7 +8,7 @@ import { useSiteConfig } from "@/app/(operational-dashboard)/api/admin/site-conf
 import {
   PRODUCT_TEMPLATE_NAMES,
   getProductTemplate,
-} from "@/app/(operational-dashboard)/templates/product-templates";
+} from "@/app/(operational-dashboard)/templates/product";
 import { usePromos } from "@/app/(operational-dashboard)/api/admin/promos/(routes)/client";
 import type { ProductInput } from "@/app/(operational-dashboard)/api/admin/products/(routes)/client";
 import type { ProductRow } from "@/app/(operational-dashboard)/api/admin/products/(routes)/client";

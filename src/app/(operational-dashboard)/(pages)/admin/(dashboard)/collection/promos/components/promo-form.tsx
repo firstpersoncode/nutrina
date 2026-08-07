@@ -5,7 +5,7 @@ import { ImageUploader } from "@/app/(operational-dashboard)/components/image-up
 import {
   PROMO_TEMPLATE_NAMES,
   getPromoTemplate,
-} from "@/app/(operational-dashboard)/templates/promo-templates";
+} from "@/app/(operational-dashboard)/templates/promo";
 import { LocaleTabs } from "@/app/(operational-dashboard)/components/locale-tabs";
 import { TranslatableContentFields } from "@/app/(operational-dashboard)/components/translatable-content-fields";
 import { useSiteConfig } from "@/app/(operational-dashboard)/api/admin/site-config/(routes)/client";

@@ -4,7 +4,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { getFeatureBySlug } from '@/app/(customer-facing)/api/customer/features/server';
 import { getSiteConfig } from '@/app/(customer-facing)/api/customer/site-config/server';
 import { buildEntityMetadata } from '@/app/(customer-facing)/lib/seo';
-import { FEATURE_TEMPLATES } from '@/app/(customer-facing)/templates/features';
+import { FEATURE_TEMPLATES } from '@/app/(customer-facing)/templates/feature';
 import { Metadata } from 'next';
 import type { FormConfig } from '@/db/schema';
 

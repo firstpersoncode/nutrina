@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TEMPLATE_NAMES, getTemplate } from "@/app/(operational-dashboard)/templates/feature-templates";
+import { TEMPLATE_NAMES, getTemplate } from "@/app/(operational-dashboard)/templates/feature";
 import { LocaleTabs } from "@/app/(operational-dashboard)/components/locale-tabs";
 import { TranslatableContentFields } from "@/app/(operational-dashboard)/components/translatable-content-fields";
 import { useSiteConfig } from "@/app/(operational-dashboard)/api/admin/site-config/(routes)/client";

@@ -36,7 +36,7 @@ const ROOT = join(dirname(new URL(import.meta.url).pathname), '..');
 const FE = join(ROOT, 'src/app/(customer-facing)/templates');
 const BE = join(ROOT, 'src/app/(operational-dashboard)/templates');
 
-type GroupKey = 'blog' | 'pages' | 'products' | 'promo' | 'features';
+type GroupKey = 'blog' | 'page' | 'product' | 'promo' | 'feature';
 
 interface GroupSpec {
   /** folder under the customer-facing templates dir */
@@ -68,7 +68,7 @@ const GROUPS: Record<GroupKey, GroupSpec> = {
   blog: {
     feDir: 'blog',
     feRegistry: 'BLOG_TEMPLATES',
-    beDir: 'blog-templates',
+    beDir: 'blog',
     beRegistry: 'BLOG_TEMPLATES',
     prefix: 'blog-',
     destructure: ['blog', 'content'],
@@ -76,11 +76,11 @@ const GROUPS: Record<GroupKey, GroupSpec> = {
     imports: [`import type { BlogMeta } from '@/app/(customer-facing)/templates/blog';`],
     formEntity: null,
   },
-  pages: {
-    feDir: 'pages',
+  page: {
+    feDir: 'page',
     feRegistry: 'PAGE_TEMPLATES',
-    beDir: 'page-templates',
-    beRegistry: 'TEMPLATES',
+    beDir: 'page',
+    beRegistry: 'PAGE_TEMPLATES',
     prefix: 'page-',
     destructure: ['content', 'formConfig', 'slug'],
     propsType: [
@@ -91,10 +91,10 @@ const GROUPS: Record<GroupKey, GroupSpec> = {
     imports: [`import type { FormConfig } from '@/db/schema';`],
     formEntity: 'page',
   },
-  products: {
-    feDir: 'products',
+  product: {
+    feDir: 'product',
     feRegistry: 'PRODUCT_TEMPLATES',
-    beDir: 'product-templates',
+    beDir: 'product',
     beRegistry: 'PRODUCT_TEMPLATES',
     prefix: 'product-',
     destructure: ['product', 'content'],
@@ -107,7 +107,7 @@ const GROUPS: Record<GroupKey, GroupSpec> = {
   promo: {
     feDir: 'promo',
     feRegistry: 'PROMO_TEMPLATES',
-    beDir: 'promo-templates',
+    beDir: 'promo',
     beRegistry: 'PROMO_TEMPLATES',
     prefix: 'promo-',
     destructure: ['promo', 'content'],
@@ -117,11 +117,11 @@ const GROUPS: Record<GroupKey, GroupSpec> = {
     ],
     formEntity: null,
   },
-  features: {
-    feDir: 'features',
+  feature: {
+    feDir: 'feature',
     feRegistry: 'FEATURE_TEMPLATES',
-    beDir: 'feature-templates',
-    beRegistry: 'TEMPLATES',
+    beDir: 'feature',
+    beRegistry: 'FEATURE_TEMPLATES',
     prefix: 'feature-',
     // `params`/`searchParams` are available but left out of the destructure so
     // the scaffold has no unused bindings.

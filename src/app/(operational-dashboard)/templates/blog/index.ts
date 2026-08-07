@@ -1,4 +1,4 @@
-import type { TemplateStructure } from "../page-templates/types";
+import type { TemplateStructure } from "../types";
 import { NAME as BLOG_POST, STRUCTURE as BLOG_POST_T } from "./blog-post";
 
 // Developer registry for BLOG templates: create the file, register it here,

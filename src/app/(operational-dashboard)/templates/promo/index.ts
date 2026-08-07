@@ -1,4 +1,4 @@
-import type { TemplateStructure } from "../page-templates/types";
+import type { TemplateStructure } from "../types";
 import { NAME as PROMO_DETAIL, STRUCTURE as PROMO_DETAIL_T } from "./promo-detail";
 
 // Developer registry for PROMO templates: create the file, register it here,

@@ -1,4 +1,4 @@
-import type { TemplateStructure } from '../page-templates/types';
+import type { TemplateStructure } from '../types';
 
 export const NAME = 'feature-invoice';
 

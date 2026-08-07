@@ -1,4 +1,4 @@
-import type { TemplateStructure } from "./types";
+import type { TemplateStructure } from "../types";
 import { NAME as PAGE_HOME, STRUCTURE as PAGE_HOME_T } from "./page-home";
 import { NAME as PAGE_ABOUT, STRUCTURE as PAGE_ABOUT_T } from "./page-about";
 import { NAME as PAGE_CONTACT, STRUCTURE as PAGE_CONTACT_T } from "./page-contact";
@@ -8,7 +8,7 @@ import { NAME as PAGE_BLOG, STRUCTURE as PAGE_BLOG_T } from "./page-blog";
 import { NAME as PAGE_SEARCH, STRUCTURE as PAGE_SEARCH_T } from "./page-search";
 
 // Developer registry: to add a template, create its file and register it here.
-export const TEMPLATES: Record<string, TemplateStructure> = {
+export const PAGE_TEMPLATES: Record<string, TemplateStructure> = {
   [PAGE_HOME]: PAGE_HOME_T,
   [PAGE_ABOUT]: PAGE_ABOUT_T,
   [PAGE_CONTACT]: PAGE_CONTACT_T,
@@ -18,10 +18,10 @@ export const TEMPLATES: Record<string, TemplateStructure> = {
   [PAGE_SEARCH]: PAGE_SEARCH_T,
 };
 
-export const TEMPLATE_NAMES: string[] = Object.keys(TEMPLATES);
+export const TEMPLATE_NAMES: string[] = Object.keys(PAGE_TEMPLATES);
 
 export function getTemplate(name: string): TemplateStructure | null {
-  return TEMPLATES[name] ?? null;
+  return PAGE_TEMPLATES[name] ?? null;
 }
 
-export type { EntityKind, FieldSpec, TemplateStructure } from "./types";
+export type { EntityKind, FieldSpec, TemplateStructure } from "../types";

@@ -7,7 +7,7 @@ import {
 import { listActiveProducts as listActiveProductsRepo } from '@/app/(customer-facing)/api/customer/products/repositories/products';
 import { getSiteConfig } from '@/app/(customer-facing)/api/customer/site-config/server';
 import { buildEntityMetadata } from '@/app/(customer-facing)/lib/seo';
-import { PRODUCT_TEMPLATES } from '@/app/(customer-facing)/templates/products';
+import { PRODUCT_TEMPLATES } from '@/app/(customer-facing)/templates/product';
 import { memo, Suspense } from 'react';
 import { ProductWithPromo } from '../lib/types';
 

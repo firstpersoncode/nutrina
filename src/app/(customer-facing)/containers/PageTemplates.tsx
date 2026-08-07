@@ -8,7 +8,7 @@ import {
 } from '@/app/(customer-facing)/api/customer/pages/server';
 import { getSiteConfig } from '@/app/(customer-facing)/api/customer/site-config/server';
 import { buildEntityMetadata } from '@/app/(customer-facing)/lib/seo';
-import { PAGE_TEMPLATES } from '@/app/(customer-facing)/templates/pages';
+import { PAGE_TEMPLATES } from '@/app/(customer-facing)/templates/page';
 import type { FormConfig } from '@/db/schema';
 
 export async function generateMetadata({
@@ -62,7 +62,7 @@ const Template = memo(function PageTemplate({
 // the entire [...slug] route dynamic (no-store). Templates that need query
 // params read them client-side via useSearchParams() in their own client
 // components, wrapped in <Suspense> to satisfy static generation.
-export default async function Pages({
+export default async function PageTemplates({
   params,
 }: {
   params: Promise<{ slug?: string[]; locale: string }>;

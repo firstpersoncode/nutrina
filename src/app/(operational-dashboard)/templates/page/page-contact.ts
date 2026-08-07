@@ -1,4 +1,4 @@
-import type { TemplateStructure } from "./types";
+import type { TemplateStructure } from "../types";
 
 export const NAME = "page-contact";
 
