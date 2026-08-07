@@ -3,6 +3,7 @@ import Image from 'next/image';
 import type { PublicPromo } from '@/app/(customer-facing)/lib/types';
 import { getProductsForPromo } from '@/app/(customer-facing)/api/customer/promos/server';
 import { idr } from '@/app/(customer-facing)/lib/format';
+import { PromoDynamicForm } from './components/promo-dynamic-form';
 
 type PromoDetailContent = {
   pitch?: string;
@@ -109,6 +110,8 @@ export default async function PromoDetailTemplate({
           </ul>
         </section>
       )}
+
+      <PromoDynamicForm formConfig={promo.formConfig} slug={promo.code} />
     </div>
   );
 }

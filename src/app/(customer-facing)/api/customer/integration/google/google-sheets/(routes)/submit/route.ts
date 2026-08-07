@@ -3,15 +3,27 @@ import { z } from "zod";
 import { errorResponse, handle, noStoreOk } from "@/app/(customer-facing)/lib/http";
 import { getPageBySlug } from "@/app/(customer-facing)/api/customer/pages/server";
 import { getFeatureBySlug } from "@/app/(customer-facing)/api/customer/features/server";
+import { getBlogBySlug } from "@/app/(customer-facing)/api/customer/blogs/server";
+import { getPromoByCode } from "@/app/(customer-facing)/api/customer/promos/server";
+import { getProductByCode } from "@/app/(customer-facing)/api/customer/products/server";
 import { resolveSheetTitle, readHeaderRow, mergeHeaderRow, writeHeaderRow, appendRow } from "@/app/(customer-facing)/api/customer/integration/google/google-sheets/lib/google-sheets";
 import { formatLocationValue, type LocationFieldValue } from "@/app/(customer-facing)/lib/format";
 import type { FormConfig, FormFieldSpec } from "@/db/schema";
 
 const schema = z.object({
-  entityType: z.enum(["page", "feature"]),
+  entityType: z.enum(["page", "feature", "blog", "promo", "product"]),
+  // slug for page/feature/blog, code for promo/product — same opaque identifier.
   slug: z.string().min(1),
   data: z.record(z.string(), z.unknown()),
 });
+
+const entityLookup = {
+  page: getPageBySlug,
+  feature: getFeatureBySlug,
+  blog: getBlogBySlug,
+  promo: getPromoByCode,
+  product: getProductByCode,
+} as const;
 
 function isLocationEmpty(v: unknown): boolean {
   const loc = v as { lat?: unknown; lng?: unknown } | null | undefined;
@@ -52,8 +64,7 @@ export async function POST(req: NextRequest) {
   return handle(async () => {
     const { entityType, slug, data } = schema.parse(await req.json());
 
-    const entity =
-      entityType === "page" ? await getPageBySlug(slug) : await getFeatureBySlug(slug);
+    const entity = await entityLookup[entityType](slug);
     if (!entity) return errorResponse("Not found", 404);
 
     const formConfig = entity.formConfig as FormConfig;

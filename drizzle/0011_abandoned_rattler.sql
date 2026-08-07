@@ -1,0 +1,3 @@
+ALTER TABLE "blogs" ADD COLUMN "form_config" jsonb DEFAULT '{"visible":false,"displayMode":"inline","fields":[]}'::jsonb NOT NULL;--> statement-breakpoint
+ALTER TABLE "products" ADD COLUMN "form_config" jsonb DEFAULT '{"visible":false,"displayMode":"inline","fields":[]}'::jsonb NOT NULL;--> statement-breakpoint
+ALTER TABLE "promos" ADD COLUMN "form_config" jsonb DEFAULT '{"visible":false,"displayMode":"inline","fields":[]}'::jsonb NOT NULL;

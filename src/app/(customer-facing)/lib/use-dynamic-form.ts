@@ -39,7 +39,7 @@ export function useDynamicForm({
   slug,
 }: {
   formConfig?: FormConfig | null;
-  entityType: "page" | "feature";
+  entityType: "page" | "feature" | "blog" | "promo" | "product";
   slug: string;
 }) {
   const [values, setValues] = useState<Values>({});

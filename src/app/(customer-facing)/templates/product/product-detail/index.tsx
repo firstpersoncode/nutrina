@@ -10,6 +10,7 @@ import { env } from '@/app/(customer-facing)/lib/env';
 import { adminWaLink } from '@/app/(customer-facing)/lib/whatsapp';
 import { orderInquiryMessage } from './lib/whatsapp';
 import { getAdminConfig } from '@/app/(customer-facing)/api/customer/admin-config/server';
+import { ProductDynamicForm } from './components/product-dynamic-form';
 
 type ProductDetailContent = {
   highlights?: { text?: string }[];
@@ -218,6 +219,10 @@ export default async function ProductDetailTemplate({
             ))}
           </div>
         </section>
+      )}
+
+      {product.code && (
+        <ProductDynamicForm formConfig={product.formConfig} slug={product.code} />
       )}
     </div>
   );

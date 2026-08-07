@@ -9,6 +9,7 @@ import {
 } from "@/app/(operational-dashboard)/stores/list-store";
 import type { PromoRow } from "@/app/(operational-dashboard)/api/admin/promos/repositories/promos";
 import type { ContentTranslations } from "@/app/(operational-dashboard)/lib/i18n";
+import type { FormConfig } from "@/db/schema";
 export type {  PromoRow  };
 
 const basePath = "/promos";
@@ -28,6 +29,7 @@ export type PromoInput = {
   discountPercent?: number;
   discountAmount?: number;
   translations?: ContentTranslations;
+  formConfig?: FormConfig;
 };
 
 export const promoKeys = {

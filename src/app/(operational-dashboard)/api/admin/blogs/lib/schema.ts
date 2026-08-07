@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { contentTranslationsSchema } from "@/app/(operational-dashboard)/lib/i18n";
+import { formConfigSchema } from "@/app/(operational-dashboard)/lib/form-config";
 
 export const blogWriteSchema = z.object({
   title: z.string().min(1, "title required"),
@@ -20,4 +21,5 @@ export const blogWriteSchema = z.object({
   metaDescription: z.string().optional(),
   metaTags: z.array(z.string()).default([]),
   translations: contentTranslationsSchema,
+  formConfig: formConfigSchema,
 });

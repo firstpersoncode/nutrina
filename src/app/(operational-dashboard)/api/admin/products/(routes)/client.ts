@@ -14,6 +14,7 @@ import {
 } from "@/app/(operational-dashboard)/stores/list-store";
 import type { ProductRow } from "@/app/(operational-dashboard)/api/admin/products/repositories/products";
 import type { ContentTranslations } from "@/app/(operational-dashboard)/lib/i18n";
+import type { FormConfig } from "@/db/schema";
 export type { ProductRow };
 
 const basePath = "/products";
@@ -34,6 +35,7 @@ export type ProductInput = {
   price?: number;
   promoId?: string | null;
   translations?: ContentTranslations;
+  formConfig?: FormConfig;
 };
 
 export const productKeys = {

@@ -283,6 +283,11 @@ export const products = pgTable(
     promoId: uuid("promo_id").references(() => promos.id, {
       onDelete: "set null",
     }),
+    // Admin-authored dynamic form (Google Sheets integration). See FormConfig.
+    formConfig: jsonb("form_config")
+      .$type<FormConfig>()
+      .notNull()
+      .default(defaultFormConfig),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -319,6 +324,11 @@ export const promos = pgTable(
     metaDescription: text("meta_description"),
     metaTitle: text("meta_title"),
     metaTags: jsonb("meta_tags").$type<string[]>().notNull().default([]),
+    // Admin-authored dynamic form (Google Sheets integration). See FormConfig.
+    formConfig: jsonb("form_config")
+      .$type<FormConfig>()
+      .notNull()
+      .default(defaultFormConfig),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -368,6 +378,11 @@ export const blogs = pgTable(
     metaDescription: text("meta_description"),
     metaTitle: text("meta_title"),
     metaTags: jsonb("meta_tags").$type<string[]>().notNull().default([]),
+    // Admin-authored dynamic form (Google Sheets integration). See FormConfig.
+    formConfig: jsonb("form_config")
+      .$type<FormConfig>()
+      .notNull()
+      .default(defaultFormConfig),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

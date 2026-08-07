@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { contentTranslationsSchema } from "@/app/(operational-dashboard)/lib/i18n";
+import { formConfigSchema } from "@/app/(operational-dashboard)/lib/form-config";
 
 export const productWriteSchema = z.object({
   title: z.string().min(1, "title required"),
@@ -19,4 +20,5 @@ export const productWriteSchema = z.object({
   // Directly-applied promo (admin-set). null clears it.
   promoId: z.string().uuid().nullable().optional(),
   translations: contentTranslationsSchema,
+  formConfig: formConfigSchema,
 });

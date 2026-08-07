@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { contentTranslationsSchema } from "@/app/(operational-dashboard)/lib/i18n";
+import { formConfigSchema } from "@/app/(operational-dashboard)/lib/form-config";
 
 export const promoWriteSchema = z.object({
   code: z.string().min(1, "code required"),
@@ -16,4 +17,5 @@ export const promoWriteSchema = z.object({
   discountPercent: z.number().int().min(0).max(100).optional(),
   discountAmount: z.number().int().nonnegative().optional(),
   translations: contentTranslationsSchema,
+  formConfig: formConfigSchema,
 });

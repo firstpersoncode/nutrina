@@ -14,6 +14,7 @@ import {
 } from "@/app/(operational-dashboard)/stores/list-store";
 import type { BlogRow } from "@/app/(operational-dashboard)/api/admin/blogs/repositories/blogs";
 import type { ContentTranslations } from "@/app/(operational-dashboard)/lib/i18n";
+import type { FormConfig } from "@/db/schema";
 export type { BlogRow };
 
 const basePath = "/blogs";
@@ -31,6 +32,7 @@ export type BlogInput = {
   metaDescription?: string;
   metaTags?: string[];
   translations?: ContentTranslations;
+  formConfig?: FormConfig;
 };
 
 export const blogKeys = {

@@ -1,5 +1,7 @@
 import Image from "next/image";
 import { shortDate } from "@/app/(customer-facing)/lib/format";
+import { BlogCommentForm } from "./components/blog-comment-form";
+import type { FormConfig } from "@/db/schema";
 
 export interface BlogMeta {
   title: string;
@@ -7,6 +9,8 @@ export interface BlogMeta {
   pictures: string[];
   labels: string[];
   publishedAt: Date | string | null;
+  slug: string;
+  formConfig?: FormConfig;
 }
 
 type BlogPostContent = {
@@ -72,6 +76,8 @@ export default function BlogPostTemplate({
           <p className="mt-2 font-medium">{c.takeaway}</p>
         </aside>
       )}
+
+      <BlogCommentForm formConfig={blog.formConfig} slug={blog.slug} />
     </article>
   );
 }
